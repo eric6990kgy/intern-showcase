@@ -183,7 +183,7 @@ dl.steps dt{border-radius:2px}dl.steps dt.r{background:var(--hl);color:#111}
 <div id="vig"></div>
 <div id="labels"></div>
 <header><b><i><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="#FAF054" d="M1 4h8v6.5H1zM9.6 6.2h2.6l2.3 2.6v1.7H9.6z"/><circle cx="4" cy="11.6" r="1.6" fill="#FAF054"/><circle cx="11.6" cy="11.6" r="1.6" fill="#FAF054"/></svg></i><span>實習成果發表 · IT 物流解決方案團隊</span></b><nav id="rail" aria-label="站點"></nav><div id="prog"></div></header>
-<section id="panel"><div id="pbody" aria-live="polite"></div><div class="pfoot"><small><kbd>←</kbd> <kbd>→</kbd> 翻頁</small><button id="prev" aria-label="上一站">←</button><button id="next" aria-label="下一站">下一站 →</button></div></section>
+<section id="panel"><div id="pbody" aria-live="polite"></div><div class="pfoot"><small><kbd>←</kbd> <kbd>→</kbd> 翻頁 · 拖曳地圖可轉動</small><button id="prev" aria-label="上一站">←</button><button id="next" aria-label="下一站">下一站 →</button></div></section>
 <aside id="screen"></aside>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -362,15 +362,32 @@ store(37.5,-24.5,1.2);
 const net=new THREE.Group();S.add(net);
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const spurXZ=[],storeXZ=[],rs=[planned,drive].flatMap(c=>c.getSpacedPoints(120)),fleet=[];
+const PER=26,FV=11,OB=[[-24,13,-14,18],[-33,1.5,-27,7.5],[17,-17,23,-11]];
+const segHit=(a,b)=>{const x0=Math.min(a[0],b[0])-.8,x1=Math.max(a[0],b[0])+.8,z0=Math.min(a[1],b[1])-.8,z1=Math.max(a[1],b[1])+.8;return OB.some(o=>x0<o[2]&&x1>o[0]&&z0<o[3]&&z1>o[1])};
+function route(X,z,side,k){for(let t=0;t<40;t++){const zH=(k+t)%2?0:32,X1=[0,16,32,48,64][Math.floor(rnd()*5)],zH2=[0,16,32][Math.floor(rnd()*3)],D=[[-41.5,28.2],[-36,28.2],[-36,zH]];
+ let P=zH2===zH?D.concat([[X,zH],[X,z],[X+side*2.6,z]]):D.concat([[X1,zH],[X1,zH2],[X,zH2],[X,z],[X+side*2.6,z]]);
+ P=P.filter((q,i)=>!i||q[0]!==P[i-1][0]||q[1]!==P[i-1][1]);let bad=false,L=0;
+ for(let i=1;i<P.length;i++){L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(segHit(P[i-1],P[i]))bad=true;
+  if(i>1&&(P[i-1][0]-P[i-2][0])*(P[i][0]-P[i-1][0])+(P[i-1][1]-P[i-2][1])*(P[i][1]-P[i-1][1])<0)bad=true}
+ if(!bad&&L<FV*(PER-2.5))return P}return null}
 const ribM=new THREE.MeshBasicMaterial({color:'#111111',transparent:true,opacity:.3,depthWrite:false});
 for(const cx of [-8,8,24,40,56,72])for(const cz of [-24,-8,8,24,40]){const side=cx===-8?-1:1,X=cx-side*8,x=X+side*6.2,z=cz+(cx<=8?(side<0?-3:3):0)+(rnd()-.5)*(cx<=8?1:5);
  if(rs.some(q=>(q.x-x)**2+(q.z-z)**2<20)||(x>14&&x<41&&z<-10&&z>-29)||Math.hypot(x-37.5,z+24.5)<7||Math.hypot(x+6,z-28)<6.5||Math.hypot(x-22,z-22)<8)continue;
- storeXZ.push([x,z]);spurXZ.push([X+side*2.6,z]);store(x,z,.75,net,side>0?-Math.PI/2:Math.PI/2);
- const P=[[-41.5,28.2],[-36,28.2],[-36,32],[X,32],[X,z],[X+side*2.6,z]],pts=[];
+ const P=route(X,z,side,fleet.length);if(!P)continue;
+ storeXZ.push([x,z]);spurXZ.push([X+side*2.6,z]);store(x,z,.75,net,side>0?-Math.PI/2:Math.PI/2);const pts=[];
  for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.5));for(let m=0;m<n;m++)pts.push(new THREE.Vector3(a[0]+(b[0]-a[0])*m/n,.14,a[1]+(b[1]-a[1])*m/n))}
- pts.push(new THREE.Vector3(P[5][0],.14,P[5][1]));
+ pts.push(new THREE.Vector3(P[P.length-1][0],.14,P[P.length-1][1]));
  const segs=[];let cum=0;for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),m=new THREE.Mesh(box,ribM);m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);net.add(m);segs.push({m,a,b,len,c0:cum});cum+=len}
- const tr=truck('#FAF054','#111111',null,1);tr.scale.setScalar(1);net.add(tr);fleet.push({tr,pts,segs,L:cum})}
+ const tr=truck('#FAF054','#111111',null,1);tr.scale.setScalar(1);net.add(tr);fleet.push({tr,pts,segs,L:cum,ta:Math.min(cum/FV+1.2,PER-.2)})}
+{const DT=.05,NS=Math.round(PER/DT),pos=(f,tt)=>{if(tt<.3||tt>f.ta-.3)return null;const n=f.pts.length,sp=Math.min(tt*FV/.5,n-1),j=Math.min(Math.floor(sp),n-2),fr=sp-j,a=f.pts[j],b=f.pts[j+1];
+  const x=a.x+(b.x-a.x)*fr,z=a.z+(b.z-a.z)*fr,h=Math.atan2(b.x-a.x,b.z-a.z),c=Math.cos(h),sn=Math.sin(h);return {x,z,q:[[.9,1.95],[-.9,1.95],[-.9,-1.95],[.9,-1.95]].map(([u,w])=>[x+u*c+w*sn,z-u*sn+w*c])}};
+ const sepAx=(A,B)=>{for(const P of [A,B])for(let k=0;k<2;k++){const ax=-(P[k+1][1]-P[k][1]),az=P[k+1][0]-P[k][0];let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+   for(const q of A){const v=q[0]*ax+q[1]*az;a0=Math.min(a0,v);a1=Math.max(a1,v)}for(const q of B){const v=q[0]*ax+q[1]*az;b0=Math.min(b0,v);b1=Math.max(b1,v)}if(a1<b0||b1<a0)return true}return false};
+ const placed=[];fleet.forEach(f=>{f.Q=[];for(let k=0;k<NS;k++)f.Q.push(pos(f,k*DT));f.off=-1;
+  for(let c=0;c<NS&&f.off<0;c+=1){let ok=true;for(let k=0;k<NS&&ok;k++){const A=f.Q[(k-c+NS)%NS];if(!A)continue;
+    for(const g of placed){const B=g.Q[(k-g.sh+NS)%NS];if(B&&Math.abs(A.x-B.x)<5&&Math.abs(A.z-B.z)<5&&!sepAx(A.q,B.q)){ok=false;break}}}
+   if(ok){f.off=c*DT;f.sh=c;placed.push(f)}}
+  if(f.off<0){f.skip=true;f.tr.visible=false;f.segs.forEach(g=>g.m.visible=false)}})}
 
 // city blocks, kept clear of routes and sites
 const sam=[planned,drive].flatMap(c=>c.getSpacedPoints(160));
@@ -416,11 +433,17 @@ const tags=[...labels.children];
 
 function shot(i){const p=drive.getPointAt(T[5]);i=[0,1,1,1,2,3,4,5,6,7][i];
  return [[V(-6,58,48),V(-14,8,0)],[V(-30,24,22),V(-51,5,5)],[V(-26,40,17),V(-42,23,1)],[V(p.x+10,p.z+20,19),V(p.x+2,p.z-1,1)],[V(24,16,30),V(17,-11,0)],[V(36,8,16),V(24,-8,1)],[V(46,0,22),V(34,-22,1)],[V(0,82,98),V(-2,2,0)]][i].map(v=>v.clone())}
-const camPos=new THREE.Vector3(),look=new THREE.Vector3();
+const camPos=new THREE.Vector3(),look=new THREE.Vector3(),orb={yaw:0,pitch:0,zoom:1,ty:0,tp:0,tz:1,drag:null},sph=new THREE.Spherical(),ov=new THREE.Vector3();
+{const cv=R.domElement;cv.style.touchAction='none';cv.style.cursor='grab';
+ cv.addEventListener('pointerdown',e=>{orb.drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+ cv.addEventListener('pointermove',e=>{if(!orb.drag)return;orb.ty-=(e.clientX-orb.drag[0])*.006;orb.tp=Math.max(-.7,Math.min(.6,orb.tp-(e.clientY-orb.drag[1])*.005));orb.drag=[e.clientX,e.clientY]});
+ const up=()=>{orb.drag=null;cv.style.cursor='grab'};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();orb.tz=Math.max(.45,Math.min(1.8,orb.tz*Math.exp(e.deltaY*.0012)))},{passive:false});
+ cv.addEventListener('dblclick',()=>{orb.ty=orb.tp=0;orb.tz=1})}
 {const s=shot(0);camPos.copy(s[0]);look.copy(s[1])}
 const mv={from:0,to:0,t0:0,dur:1};let truckT=0;
 
-function enter(){st.after=false;clearTimeout(flipT);
+function enter(){st.after=false;clearTimeout(flipT);orb.ty=orb.tp=0;orb.tz=1;
  const c=CH[st.ch];if(reduce&&c.scr)st.after=true;sm=c.sim?Object.assign({},c.sim):null;if(sm)sm.Q=calc().S;paint();
  pb.scrollTop=0;scrBox.scrollTop=0;if(!reduce)document.querySelectorAll('.kpis strong').forEach(el=>{const m=el.textContent.match(/^(\d+)(.*)$/);if(!m)return;const end=+m[1],t0=performance.now()+250;el.textContent='0'+m[2];const f=n=>{const k=cl((n-t0)/1200);el.textContent=Math.round(end*(1-(1-k)**3))+m[2];if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});[pb,scrBox].forEach(e=>{e.classList.remove('in');void e.offsetWidth;e.classList.add('in')});clearTimeout(inT);inT=setTimeout(()=>[pb,scrBox].forEach(e=>e.classList.remove('in')),1100);
  if(c.scr&&!c.scr.only&&!reduce)flipT=setTimeout(()=>flip(true),2200);
@@ -450,16 +473,17 @@ function frame(now){const dt=Math.min(.1,(now-(last||now))/1000);last=now;
  if(!reduce)clouds.forEach(c=>{c.position.x+=dt*1.6;if(c.position.x>160)c.position.x=-160});
  {const si=LB.findIndex(l=>l[4].includes(st.ch)),on=si>=0&&st.ch!==6;pulse.forEach((m,j)=>{m.visible=on;if(!on)return;const k=reduce?.3:(now/1700+j*.5)%1;m.position.x=LB[si][1];m.position.z=LB[si][2];m.scale.setScalar(PS[si]*(1+k*.45));m.material.opacity=.5*(1-k)})}
  if(introT0){const el=now-introT0;let done=true;blds.forEach(m=>{const k=cl((el-m.userData.dl)/650);if(k<1)done=false;const sy=m.userData.h*Math.max(.001,back(k));m.scale.y=sy;m.position.y=sy/2});if(done)introT0=0}
- if(net.visible){const k=reduce?1:cl((now-netT0)/1800);fleet.forEach((f,i)=>{const d=f.L*cl(k*1.7-i/fleet.length*.7);f.segs.forEach(g=>{const r=cl((d-g.c0)/g.len);g.m.visible=r>0;g.m.scale.set(.36,.02,Math.max(.001,g.len*r));g.m.position.set(g.a[0]+(g.b[0]-g.a[0])*r/2,.1,g.a[1]+(g.b[1]-g.a[1])*r/2)})});
-  {const PER=18,v=11,el=reduce?999:(now-netT0)/1000-1.4;fleet.forEach((f,i)=>{let tt=el-i*PER/fleet.length;f.tr.visible=tt>=0;if(tt<0)return;tt%=PER;
+ if(net.visible){const k=reduce?1:cl((now-netT0)/1800);fleet.forEach((f,i)=>{if(f.skip)return;const d=f.L*cl(k*1.7-i/fleet.length*.7);f.segs.forEach(g=>{const r=cl((d-g.c0)/g.len);g.m.visible=r>0;g.m.scale.set(.36,.02,Math.max(.001,g.len*r));g.m.position.set(g.a[0]+(g.b[0]-g.a[0])*r/2,.1,g.a[1]+(g.b[1]-g.a[1])*r/2)})});
+  {const v=FV,el=reduce?999:(now-netT0)/1000-1.4;fleet.forEach((f,i)=>{if(f.skip)return;let tt=el-f.off;f.tr.visible=tt>=0;if(tt<0)return;tt%=PER;f.tr.visible=tt<f.ta;if(!f.tr.visible)return;
    const n=f.pts.length,sp=Math.min(tt*v/.5,n-1),j=Math.min(Math.floor(sp),n-2),fr=sp-j,a=f.pts[j],b=f.pts[j+1];f.tr.position.set(a.x+(b.x-a.x)*fr,0,a.z+(b.z-a.z)*fr);
-   f.tr.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);f.tr.scale.setScalar(1*Math.max(.001,reduce?1:Math.min(1,tt/.4,(PER-tt)/.4)))})}netS.forEach((g,i)=>g.scale.setScalar(Math.max(.001,back(cl(k*1.7-i/netS.length*.7-.2)))))}
+   f.tr.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);f.tr.scale.setScalar(1*Math.max(.001,reduce?1:Math.min(1,tt/.4,(f.ta-tt)/.4)))})}netS.forEach((g,i)=>g.scale.setScalar(Math.max(.001,back(cl(k*1.7-i/netS.length*.7-.2)))))}
  cubes.forEach(q=>q.position.y=3.4+Math.sin(now/500+q.userData.b)*.25);
  ring.scale.setScalar(1+(now/900%1)*.6);ring.material.opacity=.7*(1-now/900%1);
  {const sq=st.ch===9?.25:1;mainT.scale.y+=(sq-mainT.scale.y)*Math.min(1,dt*4);detM.scale.y=mainT.scale.y;const fy=.5*mainT.scale.y;
   const cv=st.ch>=6?drive:planned;flow.forEach((m,i)=>{const q=cv.getPointAt((i/flow.length+(reduce?0:now/70000))%1);m.position.set(q.x,fy,q.z)})}
  const W=host.clientWidth,H=host.clientHeight,s=shot(st.ch),a=reduce?1:1-Math.exp(-dt*2.6);
- camPos.lerp(s[0],a);look.lerp(s[1],a);cam.position.copy(camPos);if(!reduce)cam.position.x+=Math.sin(now/5200)*.7,cam.position.y+=Math.sin(now/3900)*.35;cam.lookAt(look);
+ camPos.lerp(s[0],a);look.lerp(s[1],a);{const b=reduce?1:Math.min(1,dt*7);orb.yaw+=(orb.ty-orb.yaw)*b;orb.pitch+=(orb.tp-orb.pitch)*b;orb.zoom+=(orb.tz-orb.zoom)*b;
+  sph.setFromVector3(ov.copy(camPos).sub(look));sph.theta+=orb.yaw;sph.phi=Math.max(.12,Math.min(1.42,sph.phi-orb.pitch));sph.radius*=orb.zoom;cam.position.copy(look).add(ov.setFromSpherical(sph))}if(!reduce)cam.position.x+=Math.sin(now/5200)*.7,cam.position.y+=Math.sin(now/3900)*.35;cam.lookAt(look);
  const pw=W>600?panel.offsetWidth+40:0,sw=W>600&&scrBox.offsetWidth?scrBox.offsetWidth+40:0,ph=W>600?0:panel.offsetHeight*.55;
  cam.setViewOffset(W,H,-(pw-sw)/2,ph/2,W,H);
  R.render(S,cam);
