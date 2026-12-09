@@ -175,6 +175,8 @@ dl.steps dt{border-radius:2px}dl.steps dt.r{background:var(--hl);color:#111}
 .colrow div{background:#111;border-radius:1px}
 .colrow:nth-child(4) div{background:var(--hl);box-shadow:inset 0 0 0 1px #111}
 .pin,.op{color:#111}
+.cap{display:flex;gap:10px;align-items:baseline;font-size:13.5px;font-weight:700;line-height:1.45;padding:7px 10px;margin:0 0 8px;background:#f2f2f2;border-left:4px solid var(--hl)}
+.cap b{flex:none;font:700 12px Outfit,sans-serif;background:#111;color:var(--hl);padding:1px 7px;border-radius:2px}
 </style>
 </head>
 <body>
@@ -216,7 +218,20 @@ const CH=[
  {nav:'全景',k:'最後 · 整個網絡',h:'把現場的需要，翻譯成<mark>系統做得到的事</mark>',intro:'<p>3 到 6 月是運輸系統上線前的高峰；7 月起轉到連鎖超商客戶的採購系統，收斂 44 張上線前的工單。我學到的是：好的系統，要從現場的一天開始寫。謝謝大家。</p>',hint:'Q &amp; A',
   scr:{n:'我開的運輸系統工單',only:1,a:'<div class="cols">'+[['3 月',16],['4 月',9],['5 月',24],['6 月',25],['7 月',4],['8 月',3]].map(r=>'<div class="colrow"><span>'+r[0]+'</span><div style="width:'+(r[1]/25*100)+'%"></div><em>'+r[1]+'</em></div>').join('')+'</div><div class="pin" style="margin-top:10px">共 81 張 · 74 張為改善、新功能、故事</div>'}}
 ];
-const st={ch:0,after:false};let flipT=0,inT=0;
+const st={ch:0,after:false,demo:0};let tw=0;
+const DEMO={1:[{L:6,t:'把交貨天數從 3 天拉長到 6 天：貨還沒到，就先賣光了。'},{L:3,t:'交期回到 3 天、照建議量下單：撐得過整個備貨期。'}],
+ 2:[{Q:10,t:'把請購量拉到最小採購量 10：可以送出了，但兩顆審核燈同時亮起。兩頭都卡。'}],
+ 3:[{Q:'x2',t:'請購量直接加倍：缺貨還在，因為貨根本還沒到，只多了一顆審核燈。'},{Q:'S',L:2,t:'改成照建議量、交期縮短一天，趕在連假前到貨：缺貨消失。多訂不如早訂。'}]};
+function navLabel(){const d=DEMO[st.ch],n=document.getElementById('next');if(n&&!n.disabled)n.textContent=d&&st.demo<d.length?'示範 ▶':'下一站 →'}
+function capSet(){const d=DEMO[st.ch],c=document.getElementById('sCap');if(!c)return;if(!d){c.remove();return}
+ c.innerHTML=st.demo?'<b>'+st.demo+' / '+d.length+'</b><span>'+d[st.demo-1].t+'</span>':'<b>示範</b><span>按 → 播放 '+d.length+' 個步驟，也可以直接拖拉。</span>'}
+function demoTarget(x){const o={};if(x.L!=null)o.L=x.L;if(x.Q!=null)o.Q=x.Q==='S'?calc().S:x.Q==='x2'?Math.min(sm.qmax,calc().S*2):x.Q;return o}
+function syncSim(){const q=document.getElementById('sQ'),l=document.getElementById('sL');if(q)q.value=sm.Q;if(l)l.value=sm.L;simDraw();capSet();navLabel()}
+function demoStep(k,instant){const d=DEMO[st.ch];cancelAnimationFrame(tw);
+ if(instant){sm=Object.assign({},CH[st.ch].sim);sm.Q=calc().S;for(let i=0;i<k;i++)Object.assign(sm,demoTarget(d[i]));st.demo=k;syncSim();return}
+ const to=demoTarget(d[k]),from={Q:sm.Q,L:sm.L},t0=performance.now(),dur=reduce?1:1200;st.demo=k+1;
+ const f=n=>{const e=Math.min(1,(n-t0)/dur),ee=1-(1-e)**3;for(const key in to)sm[key]=Math.round(from[key]+(to[key]-from[key])*ee);syncSim();if(e<1)tw=requestAnimationFrame(f)};tw=requestAnimationFrame(f);
+ const ch=st.ch,kk=st.demo;setTimeout(()=>{if(st.ch===ch&&st.demo===kk&&sm){cancelAnimationFrame(tw);Object.assign(sm,to);syncSim()}},dur+60)}let flipT=0,inT=0;
 const rail=document.getElementById('rail'),panel=document.getElementById('panel'),pb=document.getElementById('pbody'),scrBox=document.getElementById('screen'),hdr=document.querySelector('header');
 rail.innerHTML=CH.map((c,i)=>'<button data-i="'+i+'"><em>'+String(i+1).padStart(2,'0')+'</em>'+c.nav+'</button>').join('');
 const lay=()=>document.documentElement.style.setProperty('--hh',Math.round(hdr.getBoundingClientRect().bottom)+'px');
@@ -237,7 +252,7 @@ function calc(){const W=sm.I0,PS=sm.promo?sm.PS:0;let F=0;for(let t=0;t<sm.C;t++
  return {N,W,PS,F,S,arr,inv,short,sd,a14,cover:(sm.I0+sm.Q)/a14,buf:sm.I0/a14-arr}}
 function simHTML(){const q=sm.qmax;
  return '<div class="scr sim"><div class="bar0"><b>補貨模擬器 · 這張單要撐的日子</b><button class="mini" id="sUse">照建議量</button></div><div class="body">'+
- '<div class="eq" id="sEq"></div><svg id="sCh" viewBox="0 0 480 180" role="img" aria-label="預估庫存曲線"></svg>'+
+ '<div class="cap" id="sCap"></div><div class="eq" id="sEq"></div><svg id="sCh" viewBox="0 0 480 180" role="img" aria-label="預估庫存曲線"></svg>'+
  '<div class="ctl"><label for="sQ">請購量</label><input id="sQ" type="range" min="0" max="'+q+'" step="'+(q>100?10:1)+'" value="'+sm.Q+'"><output id="oQ"></output>'+
  '<label for="sL">廠商交貨天數</label><input id="sL" type="range" min="1" max="7" step="1" value="'+sm.L+'"><output id="oL"></output></div>'+
  '<div class="tg"><label><input type="checkbox" id="sP"'+(sm.promo?' checked':'')+'>檔期促銷</label><label><input type="checkbox" id="sH"'+(sm.hol?' checked':'')+'>到貨前遇連假</label></div>'+
@@ -280,11 +295,11 @@ function paint(){const c=CH[st.ch];
  const sc=c.sim?simHTML():scrHTML(c.scr);
  pb.innerHTML='<p class="k">'+c.k+'</p><h1>'+c.h+'</h1>'+(c.intro||'')+steps+(wide.matches?'':sc)+(c.hint?'<div class="hint">'+c.hint+'</div>':'');
  scrBox.innerHTML=wide.matches?sc:'';scrBox.classList.toggle('big',!!c.sim);
- if(c.sim)simDraw();
+ if(c.sim){simDraw();capSet()}
  [...rail.children].forEach((b,i)=>{b.setAttribute('aria-current',i===st.ch);b.classList.toggle('done',i<st.ch)});
  document.getElementById('prog').style.width=(st.ch/(CH.length-1)*100)+'%';
  {const b=rail.children[st.ch];rail.scrollTo({left:b.offsetLeft-rail.clientWidth/2+b.offsetWidth/2,behavior:reduce?'auto':'smooth'})}
- document.getElementById('prev').disabled=st.ch===0;document.getElementById('next').disabled=st.ch===CH.length-1}
+ document.getElementById('prev').disabled=st.ch===0;document.getElementById('next').disabled=st.ch===CH.length-1;navLabel()}
 function flip(v){if(st.after===v)return;const b=document.querySelector('.body');
  if(reduce||!b){st.after=v;paint();return}
  b.classList.add('fade');setTimeout(()=>{st.after=v;paint()},250)}
@@ -444,16 +459,19 @@ const camPos=new THREE.Vector3(),look=new THREE.Vector3(),orb={yaw:0,pitch:0,zoo
 const mv={from:0,to:0,t0:0,dur:1};let truckT=0;
 
 function enter(){st.after=false;clearTimeout(flipT);orb.ty=orb.tp=0;orb.tz=1;
- const c=CH[st.ch];if(reduce&&c.scr)st.after=true;sm=c.sim?Object.assign({},c.sim):null;if(sm)sm.Q=calc().S;paint();
+ st.demo=0;cancelAnimationFrame(tw);const c=CH[st.ch];if(reduce&&c.scr)st.after=true;sm=c.sim?Object.assign({},c.sim):null;if(sm)sm.Q=calc().S;paint();
  pb.scrollTop=0;scrBox.scrollTop=0;if(!reduce)document.querySelectorAll('.kpis strong').forEach(el=>{const m=el.textContent.match(/^(\d+)(.*)$/);if(!m)return;const end=+m[1],t0=performance.now()+250;el.textContent='0'+m[2];const f=n=>{const k=cl((n-t0)/1200);el.textContent=Math.round(end*(1-(1-k)**3))+m[2];if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});[pb,scrBox].forEach(e=>{e.classList.remove('in');void e.offsetWidth;e.classList.add('in')});clearTimeout(inT);inT=setTimeout(()=>[pb,scrBox].forEach(e=>e.classList.remove('in')),1100);
  if(c.scr&&!c.scr.only&&!reduce)flipT=setTimeout(()=>flip(true),2200);
  detM.visible=gate.visible=st.ch>=6;net.visible=st.ch===9;if(st.ch===9)netT0=performance.now();
  mv.from=truckT;mv.to=T[st.ch];mv.t0=performance.now();mv.dur=reduce?1:Math.max(900,Math.abs(mv.to-mv.from)*7000);
  if(reduce){const s=shot(st.ch);camPos.copy(s[0]);look.copy(s[1])}}
 function go(i){i=Math.max(0,Math.min(CH.length-1,i));if(i===st.ch)return;st.ch=i;enter()}
+// presentation mode: on simulator stops, → plays the scripted steps before moving on, ← steps back
+function nextStep(){const d=DEMO[st.ch];if(d&&sm&&st.demo<d.length){demoStep(st.demo);return}go(st.ch+1)}
+function prevStep(){const d=DEMO[st.ch];if(d&&sm&&st.demo>0){demoStep(st.demo-1,true);return}go(st.ch-1)}
 rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
-document.getElementById('prev').onclick=()=>go(st.ch-1);document.getElementById('next').onclick=()=>go(st.ch+1);
-addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(st.ch+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(st.ch-1)}});
+document.getElementById('prev').onclick=prevStep;document.getElementById('next').onclick=nextStep;
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();nextStep()}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prevStep()}});
 window.claude?.hot?.snapshot?.(()=>({ch:st.ch}));
 
 const size=()=>{lay();const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?55:40;cam.updateProjectionMatrix()};
