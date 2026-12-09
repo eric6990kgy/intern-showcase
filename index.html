@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>從找錯到定規則</title>
-<meta name="claude:search" content="一個以 3D 低多邊形城市為舞台的互動式發表網頁，取代投影片。以一位實習生從找錯、翻譯到定規則的成長為主線，穿插系統介面的改版前後示意圖，以及可以拖拉的補貨模擬器（請購量、交期、檔期、連假，即時顯示缺貨與審核燈號），並列出現場問題、需求、介面與驗收。用方向鍵或按鈕翻頁，鏡頭會飛到下一站。類似地圖導覽式簡報或 scrollytelling。">
+<title>一箱貨的一生</title>
+<meta name="claude:search" content="一個以 3D 低多邊形城市為舞台的互動式發表網頁，取代投影片。觀眾跟著一箱貨從採購下單、建託運單、排趟次、驗收、司機配送到回單，前三站是可以拖拉的補貨模擬器（請購量、交期、檔期、連假，即時顯示缺貨與審核燈號），之後每一站浮出一張系統介面的改版前後示意圖，並列出現場問題、需求、介面與驗收。用方向鍵或按鈕翻頁，鏡頭會飛到下一站。類似地圖導覽式簡報或 scrollytelling。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
@@ -14,39 +14,62 @@
    COLOUR land #fbfbf2, sea-sky #bfe3ee, ink #13242e, route magenta #d6127e, detour orange #f08a24
    TYPE Overpass 800 + Noto Sans TC for Chinese
    LAYOUT map fills the screen; story panel lower-left like a map key, screen card upper-right, stop rail across the top; under 1100px the screen card moves into the panel; phone: panel is a bottom sheet */
-:root{color-scheme:light;--land:#fbfbf2;--sea:#bfe3ee;--ink:#13242e;--mute:#566a75;--route:#d6127e;--det:#f08a24;--bad:#c8322b;--ok:#1d8a5a;--line:#13242e22}
+:root{color-scheme:light;--glass:#fbfbf2d9;--sh:0 1px 2px #13242e14,0 14px 36px -10px #13242e40;--land:#fbfbf2;--sea:#bfe3ee;--ink:#13242e;--mute:#566a75;--route:#d6127e;--det:#f08a24;--bad:#c8322b;--ok:#1d8a5a;--line:#13242e22}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--sea);color:var(--ink);font:16px/1.55 Overpass,"Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+body{background:#d3ebf0;color:var(--ink);font:16px/1.55 Overpass,"Noto Sans TC",system-ui,sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0}
 #stage canvas{display:block;width:100%;height:100%}
 #labels{position:fixed;inset:0;pointer-events:none}
-.tag{position:absolute;left:0;top:0;background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:3px 9px;border-radius:4px;white-space:nowrap;transition:opacity .3s}
-.tag::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+.tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;background:#13242ee6;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.02em;padding:4px 11px 4px 8px;border-radius:999px;white-space:nowrap;transition:opacity .3s;box-shadow:0 4px 12px #13242e33}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#ffffff99;flex:none}
+.tag::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:#13242ee6}
 .tag.on{background:var(--route)}.tag.on::after{border-top-color:var(--route)}
-header{position:fixed;top:0;left:0;right:0;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px max(16px,3vw);flex-wrap:wrap;pointer-events:none}
-header b{font-weight:900;font-size:15px;background:var(--land);padding:6px 12px;border-radius:6px}
-#rail{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
-#rail button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--land);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
-#rail button[aria-current=true]{background:var(--route);border-color:var(--route);color:#fff}
+.tag.on::before{background:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ffffffaa}100%{box-shadow:0 0 0 7px #fff0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#0000 55%,#13242e26)}
+header{position:fixed;top:12px;left:max(12px,2.4vw);right:max(12px,2.4vw);display:flex;gap:14px;align-items:center;justify-content:space-between;padding:6px 7px 6px 10px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid #ffffffb3;box-shadow:var(--sh);overflow:hidden;z-index:3}
+header b{display:flex;align-items:center;gap:9px;font-weight:900;font-size:14px;white-space:nowrap;flex:none}
+header b i{width:28px;height:28px;border-radius:50%;background:var(--route);display:grid;place-items:center;flex:none}
+#rail{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+#rail::-webkit-scrollbar{display:none}
+#rail button{font:inherit;font-size:13.5px;font-weight:700;border:0;background:none;color:var(--mute);border-radius:999px;padding:6px 11px;min-height:34px;cursor:pointer;white-space:nowrap;flex:none;display:flex;align-items:center;gap:6px;transition:background .25s,color .25s}
+#rail button em{font:800 11px Overpass,sans-serif;opacity:.5}
+#rail button:hover{background:#13242e0f;color:var(--ink)}
+#rail button.done{color:var(--ink)}
+#rail button[aria-current=true]{background:var(--route);color:#fff}
+#rail button[aria-current=true] em{opacity:.85}
+#prog{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--route);transition:width .7s cubic-bezier(.3,.7,.2,1)}
 button:focus-visible{outline:3px solid var(--det);outline-offset:2px}
-#panel{position:fixed;left:max(16px,3vw);bottom:max(16px,3vh);width:min(430px,calc(100vw - 32px));max-height:calc(100vh - 130px);overflow:auto;background:var(--land);border:1px solid var(--line);border-radius:10px;padding:20px 22px 16px;box-shadow:0 10px 30px #13242e26}
+#panel{position:fixed;left:max(12px,2.4vw);bottom:max(12px,2.4vh);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - var(--hh,70px) - 14px - max(12px,2.4vh));display:flex;flex-direction:column;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid #ffffffb3;border-radius:18px;box-shadow:var(--sh);z-index:2}
+#pbody{overflow:auto;padding:22px 24px 10px;overscroll-behavior:contain}
+#pbody.in>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+#pbody.in>*:nth-child(2){animation-delay:.06s}#pbody.in>*:nth-child(3){animation-delay:.12s}#pbody.in>*:nth-child(4){animation-delay:.18s}#pbody.in>*:nth-child(n+5){animation-delay:.24s}
+.pfoot{display:flex;align-items:center;gap:8px;padding:10px 12px 12px 24px;border-top:1px solid var(--line)}
+.pfoot small{flex:1;font-size:12.5px;color:var(--mute)}
+kbd{font:700 11px Overpass,sans-serif;border:1px solid #13242e33;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff;color:var(--ink)}
+.pfoot button{font:inherit;font-weight:800;font-size:14.5px;min-width:44px;min-height:44px;border-radius:12px;border:0;background:var(--ink);color:#fff;cursor:pointer;padding:0 16px;transition:transform .15s,opacity .2s}
+.pfoot button:hover:not(:disabled){transform:translateY(-1px)}
+.pfoot #next{background:var(--route);box-shadow:0 6px 16px -6px #d6127e99}
+.pfoot button:disabled{opacity:.28;cursor:default;box-shadow:none}
 #panel .k{font-size:14px;font-weight:700;color:var(--route);margin:0 0 4px}
 #panel h1{font:900 clamp(26px,2.6vw,36px)/1.12 Overpass,"Noto Sans TC",sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
 #panel p{margin:0 0 12px}
 dl.steps{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;margin:0 0 6px;font-size:15px;line-height:1.5}
-dl.steps dt{font-weight:800;font-size:13px;color:#fff;background:var(--ink);border-radius:3px;padding:1px 7px;height:fit-content;margin-top:2px;white-space:nowrap}
+dl.steps dt{font-weight:800;font-size:13px;color:#fff;background:var(--ink);border-radius:5px;padding:1px 7px;height:fit-content;margin-top:2px;white-space:nowrap}
 dl.steps dt.r{background:var(--route)}
 dl.steps dd{margin:0}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 12px}
 .kpis div{border-top:3px solid var(--route);padding-top:6px;font-size:13px;color:var(--mute);line-height:1.35}
 .kpis strong{display:block;font:800 clamp(26px,3vw,34px)/1.1 Overpass,sans-serif;color:var(--ink);white-space:nowrap}
 .hint{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
-#screen{position:fixed;right:max(16px,3vw);top:76px;width:min(420px,34vw)}
+#screen{position:fixed;right:max(12px,2.4vw);top:calc(var(--hh,70px) + 14px);width:min(420px,34vw);max-height:calc(100vh - var(--hh,70px) - 14px - max(12px,2.4vh));overflow:auto;border-radius:16px;box-shadow:var(--sh);z-index:2;scrollbar-width:thin}
+#screen.in{animation:rise .55s .1s cubic-bezier(.2,.7,.2,1) both}
 #screen:empty{display:none}
-.scr{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #13242e26;overflow:hidden;font-size:13px}
-#panel .scr{box-shadow:none;margin-top:12px}
-.bar0{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 14px;background:var(--ink);color:#fff;flex-wrap:wrap}
+.scr{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:13px}
+#panel .scr{margin-top:12px;border-radius:12px}
+.bar0{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px 9px 16px;background:linear-gradient(90deg,#13242e,#21394a);color:#fff;flex-wrap:wrap}
 .bar0 b{font-size:13px}
 .seg{display:flex;background:#ffffff22;border-radius:6px;padding:2px}
 .seg button{font:inherit;font-size:13px;font-weight:700;border:0;background:none;color:#fff;padding:5px 10px;min-height:32px;border-radius:4px;cursor:pointer}
@@ -91,6 +114,8 @@ ul.chk i{font-style:normal;font-weight:900;width:20px;height:20px;border-radius:
 .colrow div{height:14px;background:var(--route);border-radius:2px}
 .colrow em{font-style:normal;font-weight:800;text-align:right}
 #screen.big{width:min(560px,44vw)}
+.eq span{border-radius:999px}
+.lt{border-radius:8px}
 .sim .body{min-height:0;padding:10px 14px 12px}
 .mini{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:5px;background:#fff;color:var(--ink);padding:5px 10px;min-height:32px;cursor:pointer}
 .eq{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px;margin-bottom:4px}
@@ -112,71 +137,60 @@ input[type=range]{width:100%;accent-color:var(--route);height:30px;margin:0}
 .lt b{display:block;font-size:13.5px;color:var(--ok)}
 .lt.bad{border-left-color:var(--bad);background:#c8322b0d}.lt.bad b{color:var(--bad)}
 .lt.warn{border-left-color:var(--det);background:#f08a2412}.lt.warn b{color:#a9560a}
-.gr{display:grid;gap:6px}
-.grow{display:grid;grid-template-columns:3.6em 3.6em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:13px}
-.ph{font-size:12px;font-weight:800;border-radius:3px;padding:0 6px;text-align:center;white-space:nowrap;color:#fff}
-.ph-找錯{background:#5d6d76}.ph-翻譯{background:#f08a24}.ph-定規則{background:#d6127e}
-.gbar{display:flex;height:16px}
-.gbar i{display:block;height:100%}
-.gtxt{font-size:12.5px;color:var(--ink);font-weight:700}
-.grow em{font-style:normal;font-weight:800;text-align:right}
-.glegend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;color:var(--mute)}
-.glegend i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
-.nav{position:fixed;right:max(16px,3vw);bottom:max(16px,3vh);display:flex;gap:8px;align-items:center}
-.nav button{font:inherit;font-weight:800;font-size:15px;min-width:48px;min-height:48px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer;padding:0 16px}
-.nav button:disabled{opacity:.35;cursor:default}
-.nav small{font-size:13px;background:var(--land);padding:4px 8px;border-radius:4px}
-#load{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;background:var(--sea)}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;background:#d3ebf0;z-index:9}
+@media(max-width:1280px){header b span{display:none}}
+@media(max-width:1000px){#rail button em{display:none}}
 @media(max-width:600px){
-header{padding:10px 12px}header b{display:none}
-#rail{flex-wrap:nowrap;overflow-x:auto;width:100%}#rail button{flex:none}
-#panel{left:0;right:0;bottom:0;width:auto;max-height:52vh;border-radius:14px 14px 0 0;padding:16px 16px 76px}
-.nav{right:12px;bottom:12px}.nav small{display:none}
+header{top:8px;left:8px;right:8px;padding:5px}
+#panel{left:0;right:0;bottom:0;width:auto;max-height:56vh;border-radius:18px 18px 0 0}
+#pbody{padding:16px 16px 6px}.pfoot{padding:8px 12px 12px 16px}.pfoot small{visibility:hidden}
 }
-@media(prefers-reduced-motion:reduce){.tag,.body{transition:none}}
+@media(prefers-reduced-motion:reduce){.tag,.body{transition:none}#pbody.in>*,#screen.in{animation:none}.tag.on::before{animation:none}}
 </style>
 </head>
 <body>
 <div id="load">正在搭建城市…</div>
 <div id="stage"></div>
+<div id="vig"></div>
 <div id="labels"></div>
-<header><b>實習成果發表 · IT 物流解決方案團隊</b><nav id="rail" aria-label="站點"></nav></header>
-<section id="panel" aria-live="polite"></section>
+<header><b><i><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="#fff" d="M1 4h8v6.5H1zM9.6 6.2h2.6l2.3 2.6v1.7H9.6z"/><circle cx="4" cy="11.6" r="1.6" fill="#fff"/><circle cx="11.6" cy="11.6" r="1.6" fill="#fff"/></svg></i><span>實習成果發表 · IT 物流解決方案團隊</span></b><nav id="rail" aria-label="站點"></nav><div id="prog"></div></header>
+<section id="panel"><div id="pbody" aria-live="polite"></div><div class="pfoot"><small><kbd>←</kbd> <kbd>→</kbd> 翻頁</small><button id="prev" aria-label="上一站">←</button><button id="next" aria-label="下一站">下一站 →</button></div></section>
 <aside id="screen"></aside>
-<div class="nav"><small>← → 翻頁</small><button id="prev" aria-label="上一站">←</button><button id="next" aria-label="下一站">下一站 →</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const NOTE='示意畫面：線框重繪，非真實系統截圖，資料為示意';
 // each stop: rail name, kicker, headline, steps [label, text], screen {name, before, after}
-// stops: nav, kicker, headline, intro or steps [label, text], then a screen card (scr) or the simulator (sim)
-const SIM_A={d:20,I0:70,SS:40,PS:60,C:7,L:3,MOQ:100,promo:false,hol:false,qmax:400};
-const SIM_B={d:2,I0:22,SS:10,PS:6,C:7,L:3,MOQ:10,promo:false,hol:false,qmax:40};
-const SIM_C={d:20,I0:70,SS:40,PS:60,C:7,L:3,MOQ:100,promo:true,hol:true,qmax:500};
-const GR=[['3 月','找錯',[['改善',16]]],['4 月','找錯',[['改善',7],['新功能',2]]],['5 月','翻譯',[['改善',11],['新功能',9],['故事',4]]],['6 月','翻譯',[['改善',19],['新功能',3],['漏洞',3]]],['7 月','翻譯',[['改善',3],['漏洞',1]]]];
-const GC={'改善':'#5d6d76','新功能':'#d6127e','故事':'#f08a24','漏洞':'#c8322b'};
-const growth='<div class="gr">'+GR.map(r=>'<div class="grow"><span>'+r[0]+'</span><span class="ph ph-'+r[1]+'">'+r[1]+'</span><div class="gbar">'+r[2].map(s=>'<i style="width:'+(s[1]/25*100)+'%;background:'+GC[s[0]]+'" title="'+s[0]+' '+s[1]+'"></i>').join('')+'</div><em>'+r[2].reduce((a,s)=>a+s[1],0)+'</em></div>').join('')+
- '<div class="grow"><span>8 月起</span><span class="ph ph-定規則">定規則</span><div class="gtxt">採購系統上線前，負責收斂 44 張工單</div><em></em></div></div>'+
- '<div class="glegend">'+Object.keys(GC).map(k=>'<span><i style="background:'+GC[k]+'"></i>'+k+'</span>').join('')+'</div>';
 const CH=[
- {nav:'開場',k:'實習成果發表 · IT 物流解決方案團隊',h:'系統建議你訂 2 箱，廠商最少賣 10 箱。你會按送出嗎？',intro:'<p>先記住你的答案。十分鐘後，我們回來看系統怎麼回答。</p>',hint:'按 → 開始',sim:SIM_B},
- {nav:'我是誰',k:'關於我',h:'我在系統和現場之間當翻譯',intro:'<p>我是統計系的學生。這段實習在物流公司的 IT 團隊，負責把現場的需要寫成規格，再確認做出來的東西真的能用。這一年，我的角色換了三次。</p><div class="kpis"><div><strong>81</strong>張運輸系統工單由我開立</div><div><strong>44</strong>張採購系統工單由我收斂</div><div><strong>2</strong>套系統：運輸、採購</div></div>',
-  scr:{n:'我開的工單，類型怎麼變',only:1,a:growth}},
- {nav:'找錯',k:'第一階段 · 3–4 月 · 找錯的人',h:'上線前，我的工作是想辦法把系統弄壞',steps:[['背景','運輸系統從 2.0 換到 3.0，上線前要確認每個操作都走得通。'],['我做的','照現場真實的操作順序，一步一步點。三月一個月開了 16 張問題單。'],['抓到的','沒對到趟次規則的訂單，沒有進「未調派區」，就這樣從畫面上消失了。'],['學到','系統說做好了，不代表現場能用。']],
-  scr:{n:'驗收清單：自動調派',bl:'第一次驗收',al:'修正後',b:'<ul class="chk"><li><i class="y">✓</i><span>單筆新增 → 自動進入趟次</span><span class="badge ok">通過</span></li><li><i class="x">✕</i><span>批次上傳 → 自動進入趟次</span><span class="badge bad">未觸發</span></li><li><i class="x">✕</i><span>不符規則 → 進入未調派區</span><span class="badge bad">訂單消失</span></li></ul><div class="verdict" style="background:#c8322b1a;color:var(--bad)">退回修正</div>',
-   a:'<ul class="chk"><li><i class="y">✓</i><span>單筆新增 → 自動進入趟次</span><span class="badge ok">通過</span></li><li><i class="y">✓</i><span>批次上傳 → 自動進入趟次</span><span class="badge ok">通過</span></li><li><i class="y">✓</i><span>不符規則 → 進入未調派區</span><span class="badge ok">通過</span></li></ul><div class="verdict" style="background:#1d8a5a1a;color:var(--ok)">通過，排入上線</div>'}},
- {nav:'翻譯',k:'第二階段 · 5–7 月 · 翻譯的人',h:'每個調度員要看的欄位都不一樣',steps:[['現場','趟次表欄位越加越多，畫面擠在一起，往下捲表頭就不見。'],['聽懂','問題不是欄位不夠，是每個人需要自己的版面。'],['我寫的需求','欄位可自訂與排序、記住個人配置一鍵切換、表頭固定。'],['驗收','和調度員一起，用真實趟次跑完一輪排車。']],
+ {nav:'出發',k:'實習成果發表',h:'一箱貨的一生',intro:'<p>不放投影片。接下來十分鐘，我們跟著一箱貨，從採購下單一路走到送達門市。每一站，都是我在系統端改過的一個畫面。</p><div class="kpis"><div><strong>81</strong>張運輸系統工單由我開立</div><div><strong>91%</strong>是需求與介面改善</div><div><strong>2</strong>套系統：運輸、採購</div></div>',hint:'按 → 或「下一站」出發'},
+ {nav:'怎麼算',k:'第 1 站 · 採購中心 · 補貨決策',h:'系統怎麼決定要買多少',steps:[['公式','建議量 = 檔期安全庫存 + 安全庫存 + 備貨天數內預估出貨 − 計算水位'],['我的工作','把這條公式拆成採購看得懂的欄位：備貨天數、庫存供貨天數、交期緩衝天數。'],['試試看','把廠商交貨天數拉長：緩衝變成負數時，貨還沒到就先賣光。']],
+  sim:{d:20,I0:70,SS:40,PS:60,C:7,L:3,MOQ:100,promo:false,hol:false,qmax:400}},
+ {nav:'自己擋自己',k:'第 2 站 · 採購中心 · 驗收發現',h:'系統建議的量，自己送不出去',steps:[['現場','冷門商品一天只賣 2 件，系統建議訂 2；但供應商最少要訂 10。'],['發現','低於 MOQ 送不出去；拉到 MOQ 以上，又因為超過建議量 2 倍、供貨天數超標，被送去主管審核。兩頭都卡。'],['原因','規格原本有「MOQ 造成的超量不算異常」這條，但先跳過沒做。'],['試試看','把請購量從 2 拉到 10 以上，看燈號怎麼變。']],
+  sim:{d:2,I0:22,SS:10,PS:6,C:7,L:3,MOQ:10,promo:false,hol:false,qmax:40}},
+ {nav:'檔期連假',k:'第 3 站 · 採購中心 · 守門規則',h:'檔期撞上連假，該多訂多少？',steps:[['現場','促銷讓需求翻倍，連假讓供應商不送貨，到貨日只能往後延。'],['需求','備貨期間改用檔期安全水位；到貨日遇到無法配送日，自動順延到第一個可配送日。'],['守門','預計供貨天數超過備貨天數 2 倍，或請購量超過建議量 2 倍，要寫原因、送主管審核。'],['試試看','先把請購量拉高：缺貨不會消失，因為貨根本還沒到，只會亮審核燈。再把交期縮短一天，趕在連假前到貨，缺貨才消失。多訂不如早訂。']],
+  sim:{d:20,I0:70,SS:40,PS:60,C:7,L:3,MOQ:100,promo:true,hol:true,qmax:500}},
+ {nav:'建單',k:'第 4 站 · 倉庫建託運單',h:'匯入失敗，卻看不懂錯在哪',steps:[['現場','營運人員批次上傳訂單，錯誤訊息是英文欄位代碼。'],['需求','錯誤提示改用中文欄位名稱、指出第幾列，並能下載原始上傳檔。'],['介面','一串錯誤字串，改成一張可以照著修的表。'],['驗收','故意上傳各種錯誤檔案，確認每一種都講得清楚。']],
+  scr:{n:'批次新增託運單',b:'<div class="err">Error: row 3 consignee_tel invalid<br>Error: row 7 pickup_date is null<br>Error: row 9 cbm NaN</div>',
+   a:'<div class="cnt">3 列需要修正</div><table class="t"><tr><th class="n">列</th><th>欄位</th><th>問題</th></tr><tr><td class="n">3</td><td>聯絡電話</td><td>格式錯誤</td></tr><tr><td class="n">7</td><td>取件日</td><td>未填寫</td></tr><tr><td class="n">9</td><td>材積</td><td>需為數字</td></tr></table><span class="btnf">下載原始上傳檔</span>'}},
+ {nav:'排趟次',k:'第 5 站 · 派車中心',h:'每個調度員要看的欄位都不一樣',steps:[['現場','趟次表欄位太多，畫面擠在一起，往下捲表頭就不見。'],['需求','欄位可自訂與排序、記住個人配置一鍵切換、表頭固定。'],['介面','每位調度員可以存好幾組自己的版面。'],['驗收','和調度員一起，用真實趟次跑完一輪排車。']],
   scr:{n:'趟次表',b:'<table class="t cram"><tr>'+'趟次 車牌 司機 客戶 單號 材積 板數 狀態 地址 時間 備註 回報'.split(' ').map(x=>'<th>'+x+'</th>').join('')+'</tr>'+[1,2,3,4,5].map(()=>'<tr>'+Array(12).fill('<td>▒▒▒</td>').join('')+'</tr>').join('')+'</table><div class="cnt" style="margin-top:10px">12 個欄位擠在同一個畫面</div>',
    a:'<div class="chips"><span class="chip on">早班排車</span><span class="chip">月底對帳</span><span class="chip">＋ 新配置</span></div><table class="t"><tr><th>趟次 ▲</th><th>司機</th><th class="n">店數</th><th class="n">材積 CBM</th></tr><tr><td>北區 01</td><td>陳先生</td><td class="n">14</td><td class="n">11.2</td></tr><tr><td>北區 02</td><td>林先生</td><td class="n">12</td><td class="n">9.8</td></tr><tr><td>東區 01</td><td>王小姐</td><td class="n">16</td><td class="n">12.5</td></tr></table><div class="pin" style="margin-top:8px">表頭固定 · 欄位與排序已記住</div>'}},
- {nav:'定規則',k:'第三階段 · 8 月起 · 定規則的人',h:'系統怎麼決定要買多少',steps:[['背景','連鎖超商客戶的採購系統，要由系統建議每個商品該補多少貨。'],['公式','建議量 = 檔期安全庫存 + 安全庫存 + 備貨天數內預估出貨 − 計算水位'],['我做的','把公式拆成採購看得懂的欄位，再寫下什麼情況要擋、什麼情況要送審。'],['試試看','把廠商交貨天數拉長：貨還沒到，就先賣光了。']],sim:SIM_A},
- {nav:'回到開場',k:'第三階段 · 回到開場的問題',h:'答案是：系統自己也卡住了',steps:[['低於 MOQ','訂 2 箱，送不出去。'],['達到 MOQ','訂 10 箱，超過建議量 2 倍、供貨天數也超標，被送去主管審核。'],['原因','規格裡本來有「MOQ 造成的超量不算異常」這條，當時決定先跳過。'],['我的判斷','規則一條一條看都合理，放在一起才會互相打架。定規則的人，要看的是規則之間。']],sim:SIM_B},
- {nav:'早訂',k:'第三階段 · 檔期撞上連假',h:'多訂不如早訂',steps:[['現場','促銷讓需求翻倍，連假讓供應商不送貨，到貨日只能往後延。'],['規則','備貨期間改用檔期安全水位；到貨日遇到不送貨的日子，自動順延。'],['試試看','把請購量拉高：缺貨不會消失，因為貨根本還沒到，只會亮審核燈。把交期縮短一天，趕在連假前到貨，缺貨才消失。']],sim:SIM_C},
- {nav:'帶得走的',k:'給每個部門',h:'三個你明天就能用的方法',steps:[['先問現場','先問對方「在做什麼」，再問「要什麼」。說要更多欄位的人，要的可能是自己的版面。'],['能被驗收','需求要寫到能被驗收。寫不出驗收條件，代表還沒想清楚。'],['小事不小','小調整決定一個系統有沒有人用。81 張單大多是小事，少了它們，系統上線了也沒人用。']]},
- {nav:'謝謝',k:'最後',h:'從找錯的人，到定規則的人',intro:'<p>謝謝主管和團隊這一年的帶領，也謝謝現場的同事，願意花時間告訴我他們每天在做什麼。</p>',hint:'Q &amp; A'}
+ {nav:'驗收',k:'第 6 站 · 上線前的路障',h:'系統說做好了，不代表現場能用',steps:[['做法','每張需求都附驗收條件，照現場真實的操作順序一條一條走。'],['擋下','批次上傳的訂單沒有觸發自動調派；沒對到規則的訂單，沒有進「未調派區」。'],['處理','退回開發修正，附上重現步驟。'],['結果','重測全部通過，才排入上線。']],
+  scr:{n:'驗收清單：自動調派',bl:'第一次驗收',al:'修正後',b:'<ul class="chk"><li><i class="y">✓</i><span>單筆新增 → 自動進入趟次</span><span class="badge ok">通過</span></li><li><i class="x">✕</i><span>批次上傳 → 自動進入趟次</span><span class="badge bad">未觸發</span></li><li><i class="x">✕</i><span>不符規則 → 進入未調派區</span><span class="badge bad">訂單消失</span></li></ul><div class="verdict" style="background:#c8322b1a;color:var(--bad)">退回修正</div>',
+   a:'<ul class="chk"><li><i class="y">✓</i><span>單筆新增 → 自動進入趟次</span><span class="badge ok">通過</span></li><li><i class="y">✓</i><span>批次上傳 → 自動進入趟次</span><span class="badge ok">通過</span></li><li><i class="y">✓</i><span>不符規則 → 進入未調派區</span><span class="badge ok">通過</span></li></ul><div class="verdict" style="background:#1d8a5a1a;color:var(--ok)">通過，排入上線</div>'}},
+ {nav:'出車',k:'第 7 站 · 司機在路上',h:'司機手上的 App，也是系統的一部分',steps:[['現場','司機註冊多個車牌，畫面就破版；配送頁看不到取貨時間和地址。'],['需求','車牌收合顯示、補上取貨時間與地址、配送時間可以修改。'],['介面','配送頁的資訊，照司機做事的順序重新排列。'],['驗收','用測試帳號，實際走一次完整配送。']],
+  scr:{n:'司機 App · 配送中',b:'<div class="phone"><b>配送中</b><div class="plates over"><span class="chip">ABC-1234</span><span class="chip">ABD-5678</span><span class="chip">KLA-0021</span><span class="chip">RBX-7730</span></div><div class="fld"><span>取貨</span><span>—</span></div><div class="fld"><span>變更收件時間</span><span>無選項</span></div></div>',
+   a:'<div class="phone"><b>配送中</b><div class="plates"><span class="chip">ABC-1234</span><span class="chip">＋3</span></div><div class="fld"><span>取貨</span><span>09:30 倉庫 A</span></div><div class="fld"><span>送達</span><span>11:00 前</span></div><div class="fld"><span>變更收件時間</span><span>可選</span></div></div>'}},
+ {nav:'回單',k:'第 8 站 · 抵達門市',h:'貨送到了，帳也要對得起來',steps:[['現場','回單報表和舊系統格式不同，月底對帳要重新整理。'],['需求','報表格式對齊舊系統，依日期拆檔打包下載。'],['介面','一個大檔，變成一包按日期分好的檔案。'],['驗收','用整月資料匯出，逐欄對照舊系統報表。']],
+  scr:{n:'已回單報表下載',b:'<div class="files"><div class="file"><i></i><span>已回單報表.xlsx</span></div></div><div class="cnt" style="margin-top:10px">一整個月擠在一個檔，欄位和舊系統對不上</div>',
+   a:'<div class="files"><div class="file zip"><i></i><span>已回單_12月.zip</span></div><div class="file sub"><i></i><span>12-01.xlsx</span></div><div class="file sub"><i></i><span>12-02.xlsx</span></div><div class="file sub"><i></i><span>12-03.xlsx</span></div></div><div class="pin" style="margin-top:8px">欄位順序與舊系統一致</div>'}},
+ {nav:'全景',k:'最後 · 整個網絡',h:'把現場的需要，翻譯成系統做得到的事',intro:'<p>3 到 6 月是運輸系統上線前的高峰；7 月起轉到連鎖超商客戶的採購系統，收斂 44 張上線前的工單。我學到的是：好的系統，要從現場的一天開始寫。謝謝大家。</p>',hint:'Q &amp; A',
+  scr:{n:'我開的運輸系統工單',only:1,a:'<div class="cols">'+[['3 月',16],['4 月',9],['5 月',24],['6 月',25],['7 月',4],['8 月',3]].map(r=>'<div class="colrow"><span>'+r[0]+'</span><div style="width:'+(r[1]/25*100)+'%"></div><em>'+r[1]+'</em></div>').join('')+'</div><div class="pin" style="margin-top:10px">共 81 張 · 74 張為改善、新功能、故事</div>'}}
 ];
-const st={ch:0,after:false};let flipT=0;
-const rail=document.getElementById('rail'),panel=document.getElementById('panel'),scrBox=document.getElementById('screen');
-rail.innerHTML=CH.map((c,i)=>'<button data-i="'+i+'">'+c.nav+'</button>').join('');
+const st={ch:0,after:false};let flipT=0,inT=0;
+const rail=document.getElementById('rail'),panel=document.getElementById('panel'),pb=document.getElementById('pbody'),scrBox=document.getElementById('screen'),hdr=document.querySelector('header');
+rail.innerHTML=CH.map((c,i)=>'<button data-i="'+i+'"><em>'+String(i+1).padStart(2,'0')+'</em>'+c.nav+'</button>').join('');
+const lay=()=>document.documentElement.style.setProperty('--hh',Math.round(hdr.getBoundingClientRect().bottom)+'px');
 const wide=matchMedia('(min-width:1100px)');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -235,10 +249,12 @@ document.addEventListener('click',e=>{if(e.target.id==='sUse'&&sm){sm.Q=calc().S
 function paint(){const c=CH[st.ch];
  const steps=c.steps?'<dl class="steps">'+c.steps.map((s,i)=>'<dt'+(i===1?' class="r"':'')+'>'+s[0]+'</dt><dd>'+s[1]+'</dd>').join('')+'</dl>':'';
  const sc=c.sim?simHTML():scrHTML(c.scr);
- panel.innerHTML='<p class="k">'+c.k+'</p><h1>'+c.h+'</h1>'+(c.intro||'')+steps+(wide.matches?'':sc)+(c.hint?'<div class="hint">'+c.hint+'</div>':'');
+ pb.innerHTML='<p class="k">'+c.k+'</p><h1>'+c.h+'</h1>'+(c.intro||'')+steps+(wide.matches?'':sc)+(c.hint?'<div class="hint">'+c.hint+'</div>':'');
  scrBox.innerHTML=wide.matches?sc:'';scrBox.classList.toggle('big',!!c.sim);
  if(c.sim)simDraw();
- [...rail.children].forEach((b,i)=>b.setAttribute('aria-current',i===st.ch));
+ [...rail.children].forEach((b,i)=>{b.setAttribute('aria-current',i===st.ch);b.classList.toggle('done',i<st.ch)});
+ document.getElementById('prog').style.width=(st.ch/(CH.length-1)*100)+'%';
+ {const b=rail.children[st.ch];rail.scrollTo({left:b.offsetLeft-rail.clientWidth/2+b.offsetWidth/2,behavior:reduce?'auto':'smooth'})}
  document.getElementById('prev').disabled=st.ch===0;document.getElementById('next').disabled=st.ch===CH.length-1}
 function flip(v){if(st.after===v)return;const b=document.querySelector('.body');
  if(reduce||!b){st.after=v;paint();return}
@@ -250,7 +266,7 @@ const host=document.getElementById('stage');
 const R=new THREE.WebGLRenderer({antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 host.appendChild(R.domElement);
-const S=new THREE.Scene();S.background=new THREE.Color('#bfe3ee');S.fog=new THREE.Fog('#bfe3ee',90,220);
+const S=new THREE.Scene();S.background=new THREE.Color('#d3ebf0');S.fog=new THREE.Fog('#d3ebf0',95,230);
 const cam=new THREE.PerspectiveCamera(40,1,.1,500);
 S.add(new THREE.HemisphereLight('#ffffff','#c9c3a8',.75));
 const sun=new THREE.DirectionalLight('#fff3dc',.75);sun.position.set(-40,70,30);sun.castShadow=true;
@@ -261,10 +277,13 @@ function B(w,h,d,c,x,y,z,p){const m=new THREE.Mesh(box,M(c));m.scale.set(w,h,d);
 const V=(x,z,y)=>new THREE.Vector3(x,y||.2,z);
 
 // ground, water, parks, streets
-const g=new THREE.Mesh(new THREE.PlaneGeometry(240,180),M('#fbfbf2'));g.rotation.x=-Math.PI/2;g.receiveShadow=true;S.add(g);
-const water=new THREE.Mesh(new THREE.PlaneGeometry(240,14),M('#8fcbe0'));water.rotation.x=-Math.PI/2;water.position.set(0,.03,-44);S.add(water);
-for(let x=-64;x<=64;x+=16)B(1.6,.04,150,'#ecead9',x,.02,0);
-for(let z=-32;z<=40;z+=16)B(200,.04,1.6,'#ecead9',0,.02,z);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(700,700),M('#fbfbf2'));g.rotation.x=-Math.PI/2;g.receiveShadow=true;S.add(g);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(700,14),M('#8fcbe0'));water.rotation.x=-Math.PI/2;water.position.set(0,.03,-44);S.add(water);
+for(let x=-64;x<=64;x+=16)B(1.6,.04,150,'#e4e1cf',x,.02,0);
+for(let z=-32;z<=40;z+=16)B(200,.04,1.6,'#e4e1cf',0,.02,z);
+const o3=new THREE.Object3D();
+{const d=[];for(let x=-64;x<=64;x+=16)for(let z=-74;z<=74;z+=3)if(Math.abs(z+44)>8)d.push([x,z,0]);for(let z=-32;z<=40;z+=16)for(let x=-98;x<=98;x+=3)d.push([x,z,1]);
+ const dm=new THREE.InstancedMesh(box,new THREE.MeshBasicMaterial({color:'#ffffff'}),d.length);d.forEach((e,i)=>{o3.position.set(e[0],.05,e[1]);o3.rotation.set(0,e[2]?Math.PI/2:0,0);o3.scale.set(.14,.02,1.3);o3.updateMatrix();dm.setMatrixAt(i,o3.matrix)});S.add(dm)}
 [[-6,28,10,8],[22,22,12,9],[-50,-20,10,10]].forEach(p=>B(p[2],.12,p[3],'#c8dfa4',p[0],.06,p[1]));
 
 // routes: planned line runs into the gate; the drive line takes the opened detour
@@ -275,7 +294,7 @@ const tube=(c,col,r)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(c,200,r,8,f
 tube(planned,'#d6127e',.42);
 const detM=tube(new THREE.CatmullRomCurve3([V(10,-9),V(12,-10),V(17,-6),V(24,-7),V(30,-15),V(34,-22)]),'#f08a24',.34);
 function nearT(c,x,z){let bt=0,bd=1e9;for(let i=0;i<=400;i++){const p=c.getPointAt(i/400),d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;bt=i/400}}return bt}
-const tDisp=nearT(drive,-28,10);
+const T=[0,0,0,0,0,nearT(drive,-28,10),nearT(drive,12,-10),nearT(drive,24,-7),1,1];
 
 function truck(cargo,cab){const t=new THREE.Group();B(1.3,1.25,2.4,cargo,0,1.05,-.45,t);B(1.3,.06,2.4,cab,0,1.69,-.45,t);B(1.25,1,.9,cab,0,.9,1.25,t);B(1.1,.35,.05,'#1d2b33',0,1.15,1.71,t);
  const wg=new THREE.CylinderGeometry(.32,.32,.25,12);[[-.65,-1.2],[.65,-1.2],[-.65,1.2],[.65,1.2]].forEach(w=>{const m=new THREE.Mesh(wg,M('#22282c'));m.rotation.z=Math.PI/2;m.position.set(w[0],.32,w[1]);t.add(m)});t.traverse(o=>o.castShadow=true);S.add(t);return t}
@@ -310,24 +329,35 @@ for(let i=0;i<26;i++){const x=-60+rnd()*120,z=-34+rnd()*72;if(Math.abs(x+44)<10&
 const sam=[planned,drive].flatMap(c=>c.getSpacedPoints(160));
 const clear=(x,z)=>sam.some(p=>(p.x-x)**2+(p.z-z)**2<12)||(x<-34&&z>-4&&z<38)||(x>-36&&x<-16&&z>0&&z<17)||(x>30&&z<-18&&z>-30)||(x>14&&x<26&&z<-10&&z>-19)||z<-36;
 for(let x=-74;x<=74;x+=4)for(let z=-34;z<=46;z+=4){if(Math.abs(((x+64)%16+16)%16)<2.2||Math.abs(((z+32)%16+16)%16)<2.2)continue;const jx=x+(rnd()-.5),jz=z+(rnd()-.5);if(clear(jx,jz)||rnd()<.42)continue;
- const h=.6+rnd()**2.4*4.2,c=['#e9e6d6','#dedac6','#f3f1e4','#d3d8cf'][Math.floor(rnd()*4)];B(2.4+rnd(),h,2.4+rnd(),c,jx,h/2,jz)}
+ const h=.6+rnd()**2.4*4.2,c=['#e9e6d6','#dedac6','#f3f1e4','#d3d8cf','#efe3d0','#dde5e7'][Math.floor(rnd()*6)];B(2.4+rnd(),h,2.4+rnd(),c,jx,h/2,jz);if(h>2.4)B(.8,.35,.9,'#c3c8c0',jx+.35,h+.17,jz-.3)}
+// trees: parks and street edges
+{const tr=[];[[-6,28,10,8],[22,22,12,9],[-50,-20,10,10]].forEach(p=>{for(let i=0;i<10;i++)tr.push([p[0]+(rnd()-.5)*p[2]*.8,p[1]+(rnd()-.5)*p[3]*.8,.8+rnd()*.5])});
+ for(let x=-64;x<=64;x+=16)for(let z=-34;z<=46;z+=5){const tx=x+(rnd()<.5?-1.5:1.5),tz=z+rnd()*2;if(!clear(tx,tz)&&rnd()<.55)tr.push([tx,tz,.55+rnd()*.2])}
+ const cg2=new THREE.ConeGeometry(.9,2.2,6),tg2=new THREE.CylinderGeometry(.13,.17,.7,5),cols=['#86bb6a','#6aa55a'];
+ cols.forEach((col,k)=>{const set=tr.filter((t,i)=>i%2===k),cr=new THREE.InstancedMesh(cg2,M(col),set.length),tk=new THREE.InstancedMesh(tg2,M('#8a6a4a'),set.length);
+  set.forEach((t,i)=>{o3.position.set(t[0],1.75*t[2],t[1]);o3.rotation.set(0,t[0]*7%6,0);o3.scale.setScalar(t[2]);o3.updateMatrix();cr.setMatrixAt(i,o3.matrix);o3.position.y=.35*t[2];o3.updateMatrix();tk.setMatrixAt(i,o3.matrix)});
+  cr.castShadow=cr.receiveShadow=tk.castShadow=true;S.add(cr,tk)})}
+// flow on the route
+const flowM=new THREE.MeshBasicMaterial({color:'#ffffff'}),flowG=new THREE.SphereGeometry(.17,8,6),flow=[];for(let i=0;i<36;i++){const m=new THREE.Mesh(flowG,flowM);S.add(m);flow.push(m)}
 
 // floating labels: [text, x, z, height, stop]
-const LB=[['採購中心',-53,4,11.5,[0,4,5,6]],['倉庫',-44,24,6,[]],['派車中心',-30,4.5,4.5,[3]],['驗收關卡',20,-14,3.5,[2]],['門市',37.5,-24.5,4.5,[]]];
+const LB=[['採購中心',-53,4,11.5,[1,2,3]],['倉庫',-44,24,6,[4]],['派車中心',-30,4.5,4.5,[5]],['驗收關卡',20,-14,3.5,[6]],['門市',37.5,-24.5,4.5,[8]]];
 const labels=document.getElementById('labels');
 labels.innerHTML=LB.map(l=>'<div class="tag">'+l[0]+'</div>').join('');
 const tags=[...labels.children];
 
-function shot(i){const p=drive.getPointAt(tDisp);i=[1,0,4,3,1,1,1,8,7][i];
- return [[V(-6,58,48),V(-14,8,0)],[V(-30,24,22),V(-51,5,5)],[V(-26,40,17),V(-42,23,1)],[V(p.x+10,p.z+20,19),V(p.x+2,p.z-1,1)],[V(24,16,30),V(17,-11,0)],[V(36,8,16),V(24,-8,1)],[V(46,0,22),V(34,-22,1)],[V(0,82,98),V(-2,2,0)],[V(18,44,46),V(0,-4,0)]][i].map(v=>v.clone())}
+function shot(i){const p=drive.getPointAt(T[5]);i=[0,1,1,1,2,3,4,5,6,7][i];
+ return [[V(-6,58,48),V(-14,8,0)],[V(-30,24,22),V(-51,5,5)],[V(-26,40,17),V(-42,23,1)],[V(p.x+10,p.z+20,19),V(p.x+2,p.z-1,1)],[V(24,16,30),V(17,-11,0)],[V(36,8,16),V(24,-8,1)],[V(46,0,22),V(34,-22,1)],[V(0,82,98),V(-2,2,0)]][i].map(v=>v.clone())}
 const camPos=new THREE.Vector3(),look=new THREE.Vector3();
 {const s=shot(0);camPos.copy(s[0]);look.copy(s[1])}
-let truckT=.3;
+const mv={from:0,to:0,t0:0,dur:1};let truckT=0;
 
 function enter(){st.after=false;clearTimeout(flipT);
  const c=CH[st.ch];if(reduce&&c.scr)st.after=true;sm=c.sim?Object.assign({},c.sim):null;if(sm)sm.Q=calc().S;paint();
+ pb.scrollTop=0;scrBox.scrollTop=0;[pb,scrBox].forEach(e=>{e.classList.remove('in');void e.offsetWidth;e.classList.add('in')});clearTimeout(inT);inT=setTimeout(()=>[pb,scrBox].forEach(e=>e.classList.remove('in')),1100);
  if(c.scr&&!c.scr.only&&!reduce)flipT=setTimeout(()=>flip(true),2200);
- net.visible=st.ch===8;
+ detM.visible=gate.visible=st.ch>=6;net.visible=st.ch===9;
+ mv.from=truckT;mv.to=T[st.ch];mv.t0=performance.now();mv.dur=reduce?1:Math.max(900,Math.abs(mv.to-mv.from)*7000);
  if(reduce){const s=shot(st.ch);camPos.copy(s[0]);look.copy(s[1])}}
 function go(i){i=Math.max(0,Math.min(CH.length-1,i));if(i===st.ch)return;st.ch=i;enter()}
 rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
@@ -335,26 +365,29 @@ document.getElementById('prev').onclick=()=>go(st.ch-1);document.getElementById(
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(st.ch+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(st.ch-1)}});
 window.claude?.hot?.snapshot?.(()=>({ch:st.ch}));
 
-const size=()=>{const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?55:40;cam.updateProjectionMatrix()};
+const size=()=>{lay();const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?55:40;cam.updateProjectionMatrix()};
 const ro=new ResizeObserver(size);ro.observe(host);size();
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
 const tmp=new THREE.Vector3();let last=0;
 function frame(now){const dt=Math.min(.1,(now-(last||now))/1000);last=now;
- if(!reduce)truckT=now/45000%1;
+ const k=Math.min(1,(now-mv.t0)/mv.dur);truckT=mv.from+(mv.to-mv.from)*ease(k);
  const p=drive.getPointAt(truckT),tg=drive.getTangentAt(Math.min(truckT,.999));hero.position.set(p.x,0,p.z);hero.lookAt(p.x+tg.x,0,p.z+tg.z);
  docker.position.set(-37.5+Math.sin(now/1400)*1.4,0,22.6);
  cubes.forEach(q=>q.position.y=3.4+Math.sin(now/500+q.userData.b)*.25);
  ring.scale.setScalar(1+(now/900%1)*.6);ring.material.opacity=.7*(1-now/900%1);
+ {const cv=st.ch>=6?drive:planned;flow.forEach((m,i)=>{const q=cv.getPointAt((i/flow.length+(reduce?0:now/70000))%1);m.position.set(q.x,.5,q.z)})}
  const W=host.clientWidth,H=host.clientHeight,s=shot(st.ch),a=reduce?1:1-Math.exp(-dt*2.6);
- camPos.lerp(s[0],a);look.lerp(s[1],a);cam.position.copy(camPos);cam.lookAt(look);
+ camPos.lerp(s[0],a);look.lerp(s[1],a);cam.position.copy(camPos);if(!reduce)cam.position.x+=Math.sin(now/5200)*.7,cam.position.y+=Math.sin(now/3900)*.35;cam.lookAt(look);
  const pw=W>600?panel.offsetWidth+40:0,sw=W>600&&scrBox.offsetWidth?scrBox.offsetWidth+40:0,ph=W>600?0:panel.offsetHeight*.55;
  cam.setViewOffset(W,H,-(pw-sw)/2,ph/2,W,H);
  R.render(S,cam);
- LB.forEach((l,i)=>{tmp.set(l[1],l[3],l[2]).project(cam);const el=tags[i],vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05&&st.ch!==8;
+ const occ=[hdr,panel,scrBox].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
+ LB.forEach((l,i)=>{tmp.set(l[1],l[3],l[2]).project(cam);const el=tags[i],tx=(tmp.x+1)/2*W,ty=(1-tmp.y)/2*H,hw=el.offsetWidth/2+8,th=el.offsetHeight+10;
+  const vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05&&st.ch!==9&&!occ.some(r=>tx+hw>r.left&&tx-hw<r.right&&ty>r.top&&ty-th<r.bottom);
   const on=l[4].includes(st.ch);el.style.opacity=vis?(on?1:.8):0;el.classList.toggle('on',on);el.style.transform='translate('+((tmp.x+1)/2*W)+'px,'+((1-tmp.y)/2*H)+'px) translate(-50%,-100%)'});
  requestAnimationFrame(frame)}
-function start(d){if(d&&Number.isInteger(d.ch)&&d.ch>=0&&d.ch<CH.length){st.ch=d.ch;const s=shot(d.ch);camPos.copy(s[0]);look.copy(s[1])}
- enter();document.getElementById('load').remove();requestAnimationFrame(frame)}
+function start(d){if(d&&Number.isInteger(d.ch)&&d.ch>=0&&d.ch<CH.length){st.ch=d.ch;truckT=T[d.ch];const s=shot(d.ch);camPos.copy(s[0]);look.copy(s[1])}
+ enter();mv.from=mv.to=truckT;document.getElementById('load').remove();requestAnimationFrame(frame)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
