@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一箱貨的一生</title>
-<meta name="claude:search" content="一個以 3D 低多邊形城市為舞台的互動式發表網頁，取代投影片。觀眾跟著一箱貨從採購下單、建託運單、排趟次、驗收、司機配送到回單，前三站是可以拖拉的補貨模擬器（請購量、交期、檔期、連假，即時顯示缺貨與審核燈號），之後每一站浮出一張系統介面的改版前後示意圖，並列出現場問題、需求、介面與驗收。用方向鍵或按鈕翻頁，鏡頭會飛到下一站。類似地圖導覽式簡報或 scrollytelling。">
+<title>從找錯到定規則</title>
+<meta name="claude:search" content="一個以 3D 低多邊形城市為舞台的互動式發表網頁，取代投影片。以一位實習生從找錯、翻譯到定規則的成長為主線，穿插系統介面的改版前後示意圖，以及可以拖拉的補貨模擬器（請購量、交期、檔期、連假，即時顯示缺貨與審核燈號），並列出現場問題、需求、介面與驗收。用方向鍵或按鈕翻頁，鏡頭會飛到下一站。類似地圖導覽式簡報或 scrollytelling。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
@@ -112,6 +112,16 @@ input[type=range]{width:100%;accent-color:var(--route);height:30px;margin:0}
 .lt b{display:block;font-size:13.5px;color:var(--ok)}
 .lt.bad{border-left-color:var(--bad);background:#c8322b0d}.lt.bad b{color:var(--bad)}
 .lt.warn{border-left-color:var(--det);background:#f08a2412}.lt.warn b{color:#a9560a}
+.gr{display:grid;gap:6px}
+.grow{display:grid;grid-template-columns:3.6em 3.6em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:13px}
+.ph{font-size:12px;font-weight:800;border-radius:3px;padding:0 6px;text-align:center;white-space:nowrap;color:#fff}
+.ph-找錯{background:#5d6d76}.ph-翻譯{background:#f08a24}.ph-定規則{background:#d6127e}
+.gbar{display:flex;height:16px}
+.gbar i{display:block;height:100%}
+.gtxt{font-size:12.5px;color:var(--ink);font-weight:700}
+.grow em{font-style:normal;font-weight:800;text-align:right}
+.glegend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;color:var(--mute)}
+.glegend i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
 .nav{position:fixed;right:max(16px,3vw);bottom:max(16px,3vh);display:flex;gap:8px;align-items:center}
 .nav button{font:inherit;font-weight:800;font-size:15px;min-width:48px;min-height:48px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer;padding:0 16px}
 .nav button:disabled{opacity:.35;cursor:default}
@@ -139,31 +149,30 @@ header{padding:10px 12px}header b{display:none}
 {
 const NOTE='示意畫面：線框重繪，非真實系統截圖，資料為示意';
 // each stop: rail name, kicker, headline, steps [label, text], screen {name, before, after}
+// stops: nav, kicker, headline, intro or steps [label, text], then a screen card (scr) or the simulator (sim)
+const SIM_A={d:20,I0:70,SS:40,PS:60,C:7,L:3,MOQ:100,promo:false,hol:false,qmax:400};
+const SIM_B={d:2,I0:22,SS:10,PS:6,C:7,L:3,MOQ:10,promo:false,hol:false,qmax:40};
+const SIM_C={d:20,I0:70,SS:40,PS:60,C:7,L:3,MOQ:100,promo:true,hol:true,qmax:500};
+const GR=[['3 月','找錯',[['改善',16]]],['4 月','找錯',[['改善',7],['新功能',2]]],['5 月','翻譯',[['改善',11],['新功能',9],['故事',4]]],['6 月','翻譯',[['改善',19],['新功能',3],['漏洞',3]]],['7 月','翻譯',[['改善',3],['漏洞',1]]]];
+const GC={'改善':'#5d6d76','新功能':'#d6127e','故事':'#f08a24','漏洞':'#c8322b'};
+const growth='<div class="gr">'+GR.map(r=>'<div class="grow"><span>'+r[0]+'</span><span class="ph ph-'+r[1]+'">'+r[1]+'</span><div class="gbar">'+r[2].map(s=>'<i style="width:'+(s[1]/25*100)+'%;background:'+GC[s[0]]+'" title="'+s[0]+' '+s[1]+'"></i>').join('')+'</div><em>'+r[2].reduce((a,s)=>a+s[1],0)+'</em></div>').join('')+
+ '<div class="grow"><span>8 月起</span><span class="ph ph-定規則">定規則</span><div class="gtxt">採購系統上線前，負責收斂 44 張工單</div><em></em></div></div>'+
+ '<div class="glegend">'+Object.keys(GC).map(k=>'<span><i style="background:'+GC[k]+'"></i>'+k+'</span>').join('')+'</div>';
 const CH=[
- {nav:'出發',k:'實習成果發表',h:'一箱貨的一生',intro:'<p>不放投影片。接下來十分鐘，我們跟著一箱貨，從採購下單一路走到送達門市。每一站，都是我在系統端改過的一個畫面。</p><div class="kpis"><div><strong>81</strong>張運輸系統工單由我開立</div><div><strong>91%</strong>是需求與介面改善</div><div><strong>2</strong>套系統：運輸、採購</div></div>',hint:'按 → 或「下一站」出發'},
- {nav:'怎麼算',k:'第 1 站 · 採購中心 · 補貨決策',h:'系統怎麼決定要買多少',steps:[['公式','建議量 = 檔期安全庫存 + 安全庫存 + 備貨天數內預估出貨 − 計算水位'],['我的工作','把這條公式拆成採購看得懂的欄位：備貨天數、庫存供貨天數、交期緩衝天數。'],['試試看','把廠商交貨天數拉長：緩衝變成負數時，貨還沒到就先賣光。']],
-  sim:{d:20,I0:70,SS:40,PS:60,C:7,L:3,MOQ:100,promo:false,hol:false,qmax:400}},
- {nav:'自己擋自己',k:'第 2 站 · 採購中心 · 驗收發現',h:'系統建議的量，自己送不出去',steps:[['現場','冷門商品一天只賣 2 件，系統建議訂 2；但供應商最少要訂 10。'],['發現','低於 MOQ 送不出去；拉到 MOQ 以上，又因為超過建議量 2 倍、供貨天數超標，被送去主管審核。兩頭都卡。'],['原因','規格原本有「MOQ 造成的超量不算異常」這條，但先跳過沒做。'],['試試看','把請購量從 2 拉到 10 以上，看燈號怎麼變。']],
-  sim:{d:2,I0:22,SS:10,PS:6,C:7,L:3,MOQ:10,promo:false,hol:false,qmax:40}},
- {nav:'檔期連假',k:'第 3 站 · 採購中心 · 守門規則',h:'檔期撞上連假，該多訂多少？',steps:[['現場','促銷讓需求翻倍，連假讓供應商不送貨，到貨日只能往後延。'],['需求','備貨期間改用檔期安全水位；到貨日遇到無法配送日，自動順延到第一個可配送日。'],['守門','預計供貨天數超過備貨天數 2 倍，或請購量超過建議量 2 倍，要寫原因、送主管審核。'],['試試看','先把請購量拉高：缺貨不會消失，因為貨根本還沒到，只會亮審核燈。再把交期縮短一天，趕在連假前到貨，缺貨才消失。多訂不如早訂。']],
-  sim:{d:20,I0:70,SS:40,PS:60,C:7,L:3,MOQ:100,promo:true,hol:true,qmax:500}},
- {nav:'建單',k:'第 4 站 · 倉庫建託運單',h:'匯入失敗，卻看不懂錯在哪',steps:[['現場','營運人員批次上傳訂單，錯誤訊息是英文欄位代碼。'],['需求','錯誤提示改用中文欄位名稱、指出第幾列，並能下載原始上傳檔。'],['介面','一串錯誤字串，改成一張可以照著修的表。'],['驗收','故意上傳各種錯誤檔案，確認每一種都講得清楚。']],
-  scr:{n:'批次新增託運單',b:'<div class="err">Error: row 3 consignee_tel invalid<br>Error: row 7 pickup_date is null<br>Error: row 9 cbm NaN</div>',
-   a:'<div class="cnt">3 列需要修正</div><table class="t"><tr><th class="n">列</th><th>欄位</th><th>問題</th></tr><tr><td class="n">3</td><td>聯絡電話</td><td>格式錯誤</td></tr><tr><td class="n">7</td><td>取件日</td><td>未填寫</td></tr><tr><td class="n">9</td><td>材積</td><td>需為數字</td></tr></table><span class="btnf">下載原始上傳檔</span>'}},
- {nav:'排趟次',k:'第 5 站 · 派車中心',h:'每個調度員要看的欄位都不一樣',steps:[['現場','趟次表欄位太多，畫面擠在一起，往下捲表頭就不見。'],['需求','欄位可自訂與排序、記住個人配置一鍵切換、表頭固定。'],['介面','每位調度員可以存好幾組自己的版面。'],['驗收','和調度員一起，用真實趟次跑完一輪排車。']],
-  scr:{n:'趟次表',b:'<table class="t cram"><tr>'+'趟次 車牌 司機 客戶 單號 材積 板數 狀態 地址 時間 備註 回報'.split(' ').map(x=>'<th>'+x+'</th>').join('')+'</tr>'+[1,2,3,4,5].map(()=>'<tr>'+Array(12).fill('<td>▒▒▒</td>').join('')+'</tr>').join('')+'</table><div class="cnt" style="margin-top:10px">12 個欄位擠在同一個畫面</div>',
-   a:'<div class="chips"><span class="chip on">早班排車</span><span class="chip">月底對帳</span><span class="chip">＋ 新配置</span></div><table class="t"><tr><th>趟次 ▲</th><th>司機</th><th class="n">店數</th><th class="n">材積 CBM</th></tr><tr><td>北區 01</td><td>陳先生</td><td class="n">14</td><td class="n">11.2</td></tr><tr><td>北區 02</td><td>林先生</td><td class="n">12</td><td class="n">9.8</td></tr><tr><td>東區 01</td><td>王小姐</td><td class="n">16</td><td class="n">12.5</td></tr></table><div class="pin" style="margin-top:8px">表頭固定 · 欄位與排序已記住</div>'}},
- {nav:'驗收',k:'第 6 站 · 上線前的路障',h:'系統說做好了，不代表現場能用',steps:[['做法','每張需求都附驗收條件，照現場真實的操作順序一條一條走。'],['擋下','批次上傳的訂單沒有觸發自動調派；沒對到規則的訂單，沒有進「未調派區」。'],['處理','退回開發修正，附上重現步驟。'],['結果','重測全部通過，才排入上線。']],
+ {nav:'開場',k:'實習成果發表 · IT 物流解決方案團隊',h:'系統建議你訂 2 箱，廠商最少賣 10 箱。你會按送出嗎？',intro:'<p>先記住你的答案。十分鐘後，我們回來看系統怎麼回答。</p>',hint:'按 → 開始',sim:SIM_B},
+ {nav:'我是誰',k:'關於我',h:'我在系統和現場之間當翻譯',intro:'<p>我是統計系的學生。這段實習在物流公司的 IT 團隊，負責把現場的需要寫成規格，再確認做出來的東西真的能用。這一年，我的角色換了三次。</p><div class="kpis"><div><strong>81</strong>張運輸系統工單由我開立</div><div><strong>44</strong>張採購系統工單由我收斂</div><div><strong>2</strong>套系統：運輸、採購</div></div>',
+  scr:{n:'我開的工單，類型怎麼變',only:1,a:growth}},
+ {nav:'找錯',k:'第一階段 · 3–4 月 · 找錯的人',h:'上線前，我的工作是想辦法把系統弄壞',steps:[['背景','運輸系統從 2.0 換到 3.0，上線前要確認每個操作都走得通。'],['我做的','照現場真實的操作順序，一步一步點。三月一個月開了 16 張問題單。'],['抓到的','沒對到趟次規則的訂單，沒有進「未調派區」，就這樣從畫面上消失了。'],['學到','系統說做好了，不代表現場能用。']],
   scr:{n:'驗收清單：自動調派',bl:'第一次驗收',al:'修正後',b:'<ul class="chk"><li><i class="y">✓</i><span>單筆新增 → 自動進入趟次</span><span class="badge ok">通過</span></li><li><i class="x">✕</i><span>批次上傳 → 自動進入趟次</span><span class="badge bad">未觸發</span></li><li><i class="x">✕</i><span>不符規則 → 進入未調派區</span><span class="badge bad">訂單消失</span></li></ul><div class="verdict" style="background:#c8322b1a;color:var(--bad)">退回修正</div>',
    a:'<ul class="chk"><li><i class="y">✓</i><span>單筆新增 → 自動進入趟次</span><span class="badge ok">通過</span></li><li><i class="y">✓</i><span>批次上傳 → 自動進入趟次</span><span class="badge ok">通過</span></li><li><i class="y">✓</i><span>不符規則 → 進入未調派區</span><span class="badge ok">通過</span></li></ul><div class="verdict" style="background:#1d8a5a1a;color:var(--ok)">通過，排入上線</div>'}},
- {nav:'出車',k:'第 7 站 · 司機在路上',h:'司機手上的 App，也是系統的一部分',steps:[['現場','司機註冊多個車牌，畫面就破版；配送頁看不到取貨時間和地址。'],['需求','車牌收合顯示、補上取貨時間與地址、配送時間可以修改。'],['介面','配送頁的資訊，照司機做事的順序重新排列。'],['驗收','用測試帳號，實際走一次完整配送。']],
-  scr:{n:'司機 App · 配送中',b:'<div class="phone"><b>配送中</b><div class="plates over"><span class="chip">ABC-1234</span><span class="chip">ABD-5678</span><span class="chip">KLA-0021</span><span class="chip">RBX-7730</span></div><div class="fld"><span>取貨</span><span>—</span></div><div class="fld"><span>變更收件時間</span><span>無選項</span></div></div>',
-   a:'<div class="phone"><b>配送中</b><div class="plates"><span class="chip">ABC-1234</span><span class="chip">＋3</span></div><div class="fld"><span>取貨</span><span>09:30 倉庫 A</span></div><div class="fld"><span>送達</span><span>11:00 前</span></div><div class="fld"><span>變更收件時間</span><span>可選</span></div></div>'}},
- {nav:'回單',k:'第 8 站 · 抵達門市',h:'貨送到了，帳也要對得起來',steps:[['現場','回單報表和舊系統格式不同，月底對帳要重新整理。'],['需求','報表格式對齊舊系統，依日期拆檔打包下載。'],['介面','一個大檔，變成一包按日期分好的檔案。'],['驗收','用整月資料匯出，逐欄對照舊系統報表。']],
-  scr:{n:'已回單報表下載',b:'<div class="files"><div class="file"><i></i><span>已回單報表.xlsx</span></div></div><div class="cnt" style="margin-top:10px">一整個月擠在一個檔，欄位和舊系統對不上</div>',
-   a:'<div class="files"><div class="file zip"><i></i><span>已回單_12月.zip</span></div><div class="file sub"><i></i><span>12-01.xlsx</span></div><div class="file sub"><i></i><span>12-02.xlsx</span></div><div class="file sub"><i></i><span>12-03.xlsx</span></div></div><div class="pin" style="margin-top:8px">欄位順序與舊系統一致</div>'}},
- {nav:'全景',k:'最後 · 整個網絡',h:'把現場的需要，翻譯成系統做得到的事',intro:'<p>3 到 6 月是運輸系統上線前的高峰；7 月起轉到連鎖超商客戶的採購系統，收斂 44 張上線前的工單。我學到的是：好的系統，要從現場的一天開始寫。謝謝大家。</p>',hint:'Q &amp; A',
-  scr:{n:'我開的運輸系統工單',only:1,a:'<div class="cols">'+[['3 月',16],['4 月',9],['5 月',24],['6 月',25],['7 月',4],['8 月',3]].map(r=>'<div class="colrow"><span>'+r[0]+'</span><div style="width:'+(r[1]/25*100)+'%"></div><em>'+r[1]+'</em></div>').join('')+'</div><div class="pin" style="margin-top:10px">共 81 張 · 74 張為改善、新功能、故事</div>'}}
+ {nav:'翻譯',k:'第二階段 · 5–7 月 · 翻譯的人',h:'每個調度員要看的欄位都不一樣',steps:[['現場','趟次表欄位越加越多，畫面擠在一起，往下捲表頭就不見。'],['聽懂','問題不是欄位不夠，是每個人需要自己的版面。'],['我寫的需求','欄位可自訂與排序、記住個人配置一鍵切換、表頭固定。'],['驗收','和調度員一起，用真實趟次跑完一輪排車。']],
+  scr:{n:'趟次表',b:'<table class="t cram"><tr>'+'趟次 車牌 司機 客戶 單號 材積 板數 狀態 地址 時間 備註 回報'.split(' ').map(x=>'<th>'+x+'</th>').join('')+'</tr>'+[1,2,3,4,5].map(()=>'<tr>'+Array(12).fill('<td>▒▒▒</td>').join('')+'</tr>').join('')+'</table><div class="cnt" style="margin-top:10px">12 個欄位擠在同一個畫面</div>',
+   a:'<div class="chips"><span class="chip on">早班排車</span><span class="chip">月底對帳</span><span class="chip">＋ 新配置</span></div><table class="t"><tr><th>趟次 ▲</th><th>司機</th><th class="n">店數</th><th class="n">材積 CBM</th></tr><tr><td>北區 01</td><td>陳先生</td><td class="n">14</td><td class="n">11.2</td></tr><tr><td>北區 02</td><td>林先生</td><td class="n">12</td><td class="n">9.8</td></tr><tr><td>東區 01</td><td>王小姐</td><td class="n">16</td><td class="n">12.5</td></tr></table><div class="pin" style="margin-top:8px">表頭固定 · 欄位與排序已記住</div>'}},
+ {nav:'定規則',k:'第三階段 · 8 月起 · 定規則的人',h:'系統怎麼決定要買多少',steps:[['背景','連鎖超商客戶的採購系統，要由系統建議每個商品該補多少貨。'],['公式','建議量 = 檔期安全庫存 + 安全庫存 + 備貨天數內預估出貨 − 計算水位'],['我做的','把公式拆成採購看得懂的欄位，再寫下什麼情況要擋、什麼情況要送審。'],['試試看','把廠商交貨天數拉長：貨還沒到，就先賣光了。']],sim:SIM_A},
+ {nav:'回到開場',k:'第三階段 · 回到開場的問題',h:'答案是：系統自己也卡住了',steps:[['低於 MOQ','訂 2 箱，送不出去。'],['達到 MOQ','訂 10 箱，超過建議量 2 倍、供貨天數也超標，被送去主管審核。'],['原因','規格裡本來有「MOQ 造成的超量不算異常」這條，當時決定先跳過。'],['我的判斷','規則一條一條看都合理，放在一起才會互相打架。定規則的人，要看的是規則之間。']],sim:SIM_B},
+ {nav:'早訂',k:'第三階段 · 檔期撞上連假',h:'多訂不如早訂',steps:[['現場','促銷讓需求翻倍，連假讓供應商不送貨，到貨日只能往後延。'],['規則','備貨期間改用檔期安全水位；到貨日遇到不送貨的日子，自動順延。'],['試試看','把請購量拉高：缺貨不會消失，因為貨根本還沒到，只會亮審核燈。把交期縮短一天，趕在連假前到貨，缺貨才消失。']],sim:SIM_C},
+ {nav:'帶得走的',k:'給每個部門',h:'三個你明天就能用的方法',steps:[['先問現場','先問對方「在做什麼」，再問「要什麼」。說要更多欄位的人，要的可能是自己的版面。'],['能被驗收','需求要寫到能被驗收。寫不出驗收條件，代表還沒想清楚。'],['小事不小','小調整決定一個系統有沒有人用。81 張單大多是小事，少了它們，系統上線了也沒人用。']]},
+ {nav:'謝謝',k:'最後',h:'從找錯的人，到定規則的人',intro:'<p>謝謝主管和團隊這一年的帶領，也謝謝現場的同事，願意花時間告訴我他們每天在做什麼。</p>',hint:'Q &amp; A'}
 ];
 const st={ch:0,after:false};let flipT=0;
 const rail=document.getElementById('rail'),panel=document.getElementById('panel'),scrBox=document.getElementById('screen');
@@ -266,7 +275,7 @@ const tube=(c,col,r)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(c,200,r,8,f
 tube(planned,'#d6127e',.42);
 const detM=tube(new THREE.CatmullRomCurve3([V(10,-9),V(12,-10),V(17,-6),V(24,-7),V(30,-15),V(34,-22)]),'#f08a24',.34);
 function nearT(c,x,z){let bt=0,bd=1e9;for(let i=0;i<=400;i++){const p=c.getPointAt(i/400),d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;bt=i/400}}return bt}
-const T=[0,0,0,0,0,nearT(drive,-28,10),nearT(drive,12,-10),nearT(drive,24,-7),1,1];
+const tDisp=nearT(drive,-28,10);
 
 function truck(cargo,cab){const t=new THREE.Group();B(1.3,1.25,2.4,cargo,0,1.05,-.45,t);B(1.3,.06,2.4,cab,0,1.69,-.45,t);B(1.25,1,.9,cab,0,.9,1.25,t);B(1.1,.35,.05,'#1d2b33',0,1.15,1.71,t);
  const wg=new THREE.CylinderGeometry(.32,.32,.25,12);[[-.65,-1.2],[.65,-1.2],[-.65,1.2],[.65,1.2]].forEach(w=>{const m=new THREE.Mesh(wg,M('#22282c'));m.rotation.z=Math.PI/2;m.position.set(w[0],.32,w[1]);t.add(m)});t.traverse(o=>o.castShadow=true);S.add(t);return t}
@@ -304,22 +313,21 @@ for(let x=-74;x<=74;x+=4)for(let z=-34;z<=46;z+=4){if(Math.abs(((x+64)%16+16)%16
  const h=.6+rnd()**2.4*4.2,c=['#e9e6d6','#dedac6','#f3f1e4','#d3d8cf'][Math.floor(rnd()*4)];B(2.4+rnd(),h,2.4+rnd(),c,jx,h/2,jz)}
 
 // floating labels: [text, x, z, height, stop]
-const LB=[['採購中心',-53,4,11.5,[1,2,3]],['倉庫',-44,24,6,[4]],['派車中心',-30,4.5,4.5,[5]],['驗收關卡',20,-14,3.5,[6]],['門市',37.5,-24.5,4.5,[8]]];
+const LB=[['採購中心',-53,4,11.5,[0,4,5,6]],['倉庫',-44,24,6,[]],['派車中心',-30,4.5,4.5,[3]],['驗收關卡',20,-14,3.5,[2]],['門市',37.5,-24.5,4.5,[]]];
 const labels=document.getElementById('labels');
 labels.innerHTML=LB.map(l=>'<div class="tag">'+l[0]+'</div>').join('');
 const tags=[...labels.children];
 
-function shot(i){const p=drive.getPointAt(T[5]);i=[0,1,1,1,2,3,4,5,6,7][i];
- return [[V(-6,58,48),V(-14,8,0)],[V(-30,24,22),V(-51,5,5)],[V(-26,40,17),V(-42,23,1)],[V(p.x+10,p.z+20,19),V(p.x+2,p.z-1,1)],[V(24,16,30),V(17,-11,0)],[V(36,8,16),V(24,-8,1)],[V(46,0,22),V(34,-22,1)],[V(0,82,98),V(-2,2,0)]][i].map(v=>v.clone())}
+function shot(i){const p=drive.getPointAt(tDisp);i=[1,0,4,3,1,1,1,8,7][i];
+ return [[V(-6,58,48),V(-14,8,0)],[V(-30,24,22),V(-51,5,5)],[V(-26,40,17),V(-42,23,1)],[V(p.x+10,p.z+20,19),V(p.x+2,p.z-1,1)],[V(24,16,30),V(17,-11,0)],[V(36,8,16),V(24,-8,1)],[V(46,0,22),V(34,-22,1)],[V(0,82,98),V(-2,2,0)],[V(18,44,46),V(0,-4,0)]][i].map(v=>v.clone())}
 const camPos=new THREE.Vector3(),look=new THREE.Vector3();
 {const s=shot(0);camPos.copy(s[0]);look.copy(s[1])}
-const mv={from:0,to:0,t0:0,dur:1};let truckT=0;
+let truckT=.3;
 
 function enter(){st.after=false;clearTimeout(flipT);
  const c=CH[st.ch];if(reduce&&c.scr)st.after=true;sm=c.sim?Object.assign({},c.sim):null;if(sm)sm.Q=calc().S;paint();
  if(c.scr&&!c.scr.only&&!reduce)flipT=setTimeout(()=>flip(true),2200);
- detM.visible=gate.visible=st.ch>=6;net.visible=st.ch===9;
- mv.from=truckT;mv.to=T[st.ch];mv.t0=performance.now();mv.dur=reduce?1:Math.max(900,Math.abs(mv.to-mv.from)*7000);
+ net.visible=st.ch===8;
  if(reduce){const s=shot(st.ch);camPos.copy(s[0]);look.copy(s[1])}}
 function go(i){i=Math.max(0,Math.min(CH.length-1,i));if(i===st.ch)return;st.ch=i;enter()}
 rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
@@ -332,7 +340,7 @@ const ro=new ResizeObserver(size);ro.observe(host);size();
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
 const tmp=new THREE.Vector3();let last=0;
 function frame(now){const dt=Math.min(.1,(now-(last||now))/1000);last=now;
- const k=Math.min(1,(now-mv.t0)/mv.dur);truckT=mv.from+(mv.to-mv.from)*ease(k);
+ if(!reduce)truckT=now/45000%1;
  const p=drive.getPointAt(truckT),tg=drive.getTangentAt(Math.min(truckT,.999));hero.position.set(p.x,0,p.z);hero.lookAt(p.x+tg.x,0,p.z+tg.z);
  docker.position.set(-37.5+Math.sin(now/1400)*1.4,0,22.6);
  cubes.forEach(q=>q.position.y=3.4+Math.sin(now/500+q.userData.b)*.25);
@@ -342,11 +350,11 @@ function frame(now){const dt=Math.min(.1,(now-(last||now))/1000);last=now;
  const pw=W>600?panel.offsetWidth+40:0,sw=W>600&&scrBox.offsetWidth?scrBox.offsetWidth+40:0,ph=W>600?0:panel.offsetHeight*.55;
  cam.setViewOffset(W,H,-(pw-sw)/2,ph/2,W,H);
  R.render(S,cam);
- LB.forEach((l,i)=>{tmp.set(l[1],l[3],l[2]).project(cam);const el=tags[i],vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05&&st.ch!==9;
+ LB.forEach((l,i)=>{tmp.set(l[1],l[3],l[2]).project(cam);const el=tags[i],vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05&&st.ch!==8;
   const on=l[4].includes(st.ch);el.style.opacity=vis?(on?1:.8):0;el.classList.toggle('on',on);el.style.transform='translate('+((tmp.x+1)/2*W)+'px,'+((1-tmp.y)/2*H)+'px) translate(-50%,-100%)'});
  requestAnimationFrame(frame)}
-function start(d){if(d&&Number.isInteger(d.ch)&&d.ch>=0&&d.ch<CH.length){st.ch=d.ch;truckT=T[d.ch];const s=shot(d.ch);camPos.copy(s[0]);look.copy(s[1])}
- enter();mv.from=mv.to=truckT;document.getElementById('load').remove();requestAnimationFrame(frame)}
+function start(d){if(d&&Number.isInteger(d.ch)&&d.ch>=0&&d.ch<CH.length){st.ch=d.ch;const s=shot(d.ch);camPos.copy(s[0]);look.copy(s[1])}
+ enter();document.getElementById('load').remove();requestAnimationFrame(frame)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
