@@ -376,7 +376,7 @@ try{
   for(let s=s0;s<s1;s+=st){const e=Math.min(s+(dash?dash[0]:st),s1);[s,e].forEach(q=>{const p=P(q),nx=-Math.sin(p.a),nz=Math.cos(p.a);pos.push(p.x+nx*o1,y,p.z+nz*o1,p.x+nx*o2,y,p.z+nz*o2)});idx.push(n,n+2,n+1,n+1,n+2,n+3);n+=4}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));const m=new THREE.Mesh(g,mat);mat.side=THREE.DoubleSide;m.receiveShadow=true;S.add(m)};
  const asph=M('#1c1c1c',{roughness:.95}),paint=M('#f4f4f2',{roughness:.6});
- ribbon(-4.6,4.6,.02,asph,-12,420);ribbon(-.09,.09,.03,paint,-12,420,[2.4,2.6]);ribbon(4.1,4.25,.03,paint,-12,420);ribbon(-4.25,-4.1,.03,paint,-12,420);
+ ribbon(-4.6,4.6,.02,asph,-12,420);ribbon(-.11,.11,.03,new THREE.MeshBasicMaterial({color:'#FAF054'}),-12,420,[2.4,2.6]);ribbon(4.1,4.25,.03,paint,-12,420);ribbon(-4.25,-4.1,.03,paint,-12,420);
  // six stops, flat beside the road where it runs down the screen, like ALP cards
  const stopsC=(C.route&&C.route.stops)||[];
  const signT=(t,on)=>tex(1024,320,(g,w,h)=>{g.fillStyle=on?'#FAF054':'#F2F2F2';g.fillRect(0,0,w,h);g.fillStyle=on?'#0b0b0b':'#FAF054';g.beginPath();g.arc(150,160,82,0,7);g.fill();
