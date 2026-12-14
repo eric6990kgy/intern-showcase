@@ -24,14 +24,14 @@ mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;pad
 /* fixed chrome */
 #top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,3vw,40px);z-index:20;font:700 12px var(--mono);letter-spacing:.06em;pointer-events:none;color:#fff;mix-blend-mode:difference}
 #top b{display:flex;gap:10px;align-items:center}#top b i{width:10px;height:10px;background:#fff}
-#nav{position:fixed;right:clamp(12px,2.4vw,32px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:20;font:700 11px var(--mono);letter-spacing:.06em;color:#fff;mix-blend-mode:difference}
+#nav{transition:opacity .4s;position:fixed;right:clamp(12px,2.4vw,32px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:20;font:700 11px var(--mono);letter-spacing:.06em;color:#fff;mix-blend-mode:difference}
 #nav button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:flex-end;opacity:.45;transition:opacity .3s}
 #nav button::after{content:"";width:18px;height:2px;background:currentColor;transition:width .3s}
 #nav button.on{opacity:1}#nav button.on::after{width:34px}
 #nav button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #bar{position:fixed;left:0;top:0;height:3px;width:0;background:var(--hl);z-index:21}
 
-/* 01 hero: dotted island on black, dives into Taoyuan, flares to white */
+/* 01 hero: dotted island on black, dives into Taoyuan, fades to white */
 #hero{height:270vh;position:relative;background:#050505}
 #hero .stick{position:sticky;top:0;height:100vh;overflow:hidden}
 #gl{position:absolute;inset:0;display:block;width:100%;height:100%}
@@ -49,7 +49,6 @@ mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;pad
 #cue i{width:1px;height:34px;background:linear-gradient(#9a9a9a,transparent);animation:drop 1.8s infinite}
 @keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 #shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#050505 0%,#050505e6 30%,#05050500 52%)}
-#flare{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 58% 52%,#fff 0%,#fffbe0 28%,var(--hl) 46%,#050505 78%)}
 #white{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 
 /* 02 numbers */
@@ -60,7 +59,7 @@ mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;pad
 .stat b{font:900 clamp(64px,7.4vw,124px)/.95 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .stat span{font:700 13px/1.5 var(--mono);letter-spacing:.02em;color:#555;padding-bottom:10px}
 
-/* 03 procurement: pinned, the simulator is scrubbed by scroll */
+/* 04 procurement: pinned, the simulator is scrubbed by scroll */
 #buy{height:760vh;position:relative}
 #buy .stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(20px,4vw,64px);align-items:center;padding:70px max(130px,8vw) 40px clamp(20px,6vw,96px);overflow:hidden}
 #rail{display:flex;gap:20px;font:700 12px var(--mono);letter-spacing:.06em;margin:0 0 26px}
@@ -102,7 +101,15 @@ mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;pad
 .foot{font:600 11px var(--mono);color:#888;padding:8px 18px;border-top:1px solid var(--line)}
 #chartWrap{transition:opacity .25s}
 
-/* 04 end of prototype */
+
+/* 03 load-out: a gantry lifts the container onto the truck (side view), the truck pulls away right,
+   then the view turns top-down and the truck follows the road right, round the bend and down */
+#load{height:720vh;position:relative;background:#fff}
+#load .stick{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff}
+#scene{width:100%;height:100%;display:block}
+#scene .mono{font-family:var(--mono)}
+
+/* 05 end of prototype */
 #end{min-height:100vh;background:#050505;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:12vh clamp(20px,6vw,96px)}
 #end .k{font:700 12px var(--mono);letter-spacing:.08em;color:var(--hl);margin:0 0 20px}
 #end h2{font-size:clamp(44px,6.4vw,104px)}#end h2 .g{color:#5c5c5c}
@@ -136,7 +143,6 @@ mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;pad
   <canvas id="gl"></canvas>
   <div id="shade"></div>
   <div id="labels"></div>
-  <div id="flare"></div>
   <div id="heroTxt">
    <p class="k">實習成果發表 · IT 物流解決方案團隊</p>
    <h1 class="two"><span class="g">一箱貨的</span><span class="b">一生</span></h1>
@@ -156,6 +162,66 @@ mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;pad
   <div class="stat"><b data-n="81">0</b><span>張運輸系統工單<br>由我開立</span></div>
   <div class="stat"><b data-n="91" data-s="%">0</b><span>是需求<br>與介面改善</span></div>
   <div class="stat"><b data-n="2">0</b><span>套系統<br>運輸 · 採購</span></div>
+ </div>
+</section>
+
+<section id="load" data-nav="出倉">
+ <div class="stick">
+  <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-label="貨櫃被吊上卡車，卡車往右開，再轉彎往下">
+   <defs>
+    <pattern id="rib" width="22" height="10" patternUnits="userSpaceOnUse"><rect width="22" height="10" fill="#fff"/><line x1="11" y1="0" x2="11" y2="10" stroke="#0b0b0b" stroke-opacity=".28" stroke-width="2"/></pattern>
+    <pattern id="ribG" width="22" height="10" patternUnits="userSpaceOnUse"><rect width="22" height="10" fill="#dcdcd6"/><line x1="11" y1="0" x2="11" y2="10" stroke="#0b0b0b" stroke-opacity=".25" stroke-width="2"/></pattern>
+    <pattern id="ribT" width="10" height="22" patternUnits="userSpaceOnUse"><rect width="10" height="22" fill="#fff"/><line x1="0" y1="11" x2="10" y2="11" stroke="#0b0b0b" stroke-opacity=".25" stroke-width="2"/></pattern>
+   </defs>
+   <!-- side view -->
+   <g id="side">
+    <rect x="-400" y="700" width="2400" height="300" fill="#0b0b0b"/>
+    <g id="crane">
+     <rect x="110" y="96" width="30" height="604" fill="#0b0b0b"/><rect x="1520" y="96" width="30" height="604" fill="#0b0b0b"/>
+     <rect x="80" y="84" width="1500" height="40" fill="#0b0b0b"/><rect x="80" y="118" width="1500" height="6" fill="#FAF054"/>
+     <rect x="96" y="680" width="62" height="20" fill="#0b0b0b"/><rect x="1504" y="680" width="62" height="20" fill="#0b0b0b"/>
+    </g>
+    <g><rect x="980" y="550" width="480" height="150" fill="url(#ribG)" stroke="#0b0b0b" stroke-width="3"/></g>
+    <g id="truckS">
+     <rect x="270" y="610" width="540" height="18" fill="#0b0b0b"/><rect x="300" y="628" width="500" height="10" fill="#2a2a2a"/>
+     <g fill="#0b0b0b"><circle cx="340" cy="672" r="28"/><circle cx="400" cy="672" r="28"/><circle cx="700" cy="672" r="28"/><circle cx="760" cy="672" r="28"/><circle cx="900" cy="672" r="28"/></g>
+     <g fill="#9a9a9a"><circle cx="340" cy="672" r="10"/><circle cx="400" cy="672" r="10"/><circle cx="700" cy="672" r="10"/><circle cx="760" cy="672" r="10"/><circle cx="900" cy="672" r="10"/></g>
+     <path d="M812 640 V520 Q812 500 832 500 H912 Q950 500 958 540 L968 600 V640 Z" fill="#0b0b0b"/>
+     <path d="M880 514 H912 Q936 514 942 544 L948 572 H880 Z" fill="#cfd8dc"/><rect x="826" y="590" width="140" height="8" fill="#FAF054"/>
+    </g>
+    <g id="cables" stroke="#0b0b0b" stroke-width="4"><line id="cb1"/><line id="cb2"/></g>
+    <rect id="trolley" y="124" width="130" height="36" fill="#FAF054" stroke="#0b0b0b" stroke-width="3"/>
+    <g id="spreader"><rect x="-252" y="0" width="504" height="14" fill="#0b0b0b"/><rect x="-262" y="-4" width="22" height="22" fill="#FAF054" stroke="#0b0b0b" stroke-width="2"/><rect x="240" y="-4" width="22" height="22" fill="#FAF054" stroke="#0b0b0b" stroke-width="2"/></g>
+    <g id="box">
+     <rect x="-240" y="0" width="480" height="150" fill="url(#rib)" stroke="#0b0b0b" stroke-width="3"/>
+     <rect x="-240" y="118" width="480" height="10" fill="#FAF054"/>
+     <rect x="-96" y="46" width="192" height="40" fill="#0b0b0b"/><text x="0" y="73" text-anchor="middle" class="mono" font-size="20" font-weight="700" fill="#FAF054">ONE BOX · 一箱貨</text>
+    </g>
+    <g id="sideTxt" font-weight="900" font-size="54">
+     <text x="70" y="785" class="mono" font-size="17" font-weight="700" fill="#FAF054" id="sideK">02 · 出倉</text>
+     <text x="70" y="842" fill="#7a7a7a" id="sideA">這箱貨，</text><text x="300" y="842" fill="#fff" id="sideB">要上路了</text>
+    </g>
+   </g>
+   <!-- top view -->
+   <g id="topv" opacity="0">
+    <g id="world">
+     <path id="road" d="M -400 330 H 860 A 260 260 0 0 1 1120 590 V 3200" fill="none" stroke="#0b0b0b" stroke-width="150"/>
+     <path d="M -400 330 H 860 A 260 260 0 0 1 1120 590 V 3200" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="34 30" opacity=".7"/>
+     <g id="stations"></g>
+     <g id="truckT">
+      <rect x="-410" y="-46" width="322" height="92" fill="#0b0b0b"/>
+      <rect x="-404" y="-40" width="310" height="80" fill="url(#ribT)" stroke="#0b0b0b" stroke-width="2"/>
+      <rect x="-404" y="-6" width="310" height="12" fill="#FAF054" opacity=".9"/>
+      <rect x="-84" y="-42" width="84" height="84" rx="6" fill="#0b0b0b"/><rect x="-26" y="-34" width="16" height="68" fill="#cfd8dc"/>
+     </g>
+    </g>
+    <g id="topTxt" font-weight="900" font-size="54">
+     <rect x="40" y="660" width="540" height="220" fill="#fff"/>
+     <text x="70" y="700" class="mono" font-size="17" font-weight="700" fill="#0b0b0b">這一趟的路線 · 也是今天的順序</text>
+     <text x="70" y="770" fill="#9a9a9a">沿路會經過</text><text x="70" y="836" fill="#0b0b0b">六個我改過的地方</text>
+    </g>
+   </g>
+  </svg>
  </div>
 </section>
 
@@ -205,7 +271,7 @@ const secs=[...document.querySelectorAll('section')];
 // progress of a pinned section: 0 when it reaches the top, 1 when it is about to leave
 const prog=el=>cl((scrollY-el.offsetTop)/Math.max(1,el.offsetHeight-innerHeight));
 // scrubbed values chase the scroll position, which is what makes wheel steps feel smooth
-const sm={hero:0,buy:0,nums:0};
+const sm={hero:0,buy:0,nums:0,load:0};
 
 /* ---------- replenishment model (same rules as v1) ---------- */
 let S0=null;
@@ -280,11 +346,9 @@ try{
   const d=Math.hypot(jx+180,z-220),k=cl(1-d/900);const v=mix(.26,.92,k*k);C.push(v,v,mix(v,.75*v,k))}
  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));dg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
  const dots=new THREE.Points(dg,new THREE.PointsMaterial({size:7,map:dot,vertexColors:true,transparent:true,depthWrite:false,sizeAttenuation:true}));S.add(dots);
- // coast glow: a soft yellow line plus a wide additive halo under the north
+ // coastline as a thin yellow line
  const cg=new THREE.BufferGeometry().setFromPoints(COAST.concat([COAST[0]]).map(q=>new THREE.Vector3(q[0],0,q[1])));
  S.add(new THREE.Line(cg,new THREE.LineBasicMaterial({color:'#FAF054',transparent:true,opacity:.42})));
- const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'#FAF05488');gr.addColorStop(.4,'#FAF05422');gr.addColorStop(1,'#FAF05400');g.fillStyle=gr;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)})();
- const hm=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),new THREE.MeshBasicMaterial({map:halo,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));hm.rotation.x=-Math.PI/2;hm.position.set(-200,-2,260);S.add(hm);
  // arcs: Neihu (system) to Taoyuan in white dashes; Taoyuan to eight towns in yellow
  const arc=(a,b,h,mat,n=72)=>{const A=new THREE.Vector3(a[0],0,a[1]),Bv=new THREE.Vector3(b[0],0,b[1]),M=A.clone().add(Bv).multiplyScalar(.5);M.y=h;const cu=new THREE.QuadraticBezierCurve3(A,M,Bv);const ge=new THREE.BufferGeometry().setFromPoints(cu.getPoints(n));const l=new THREE.Line(ge,mat);if(mat.isLineDashedMaterial)l.computeLineDistances();S.add(l);return {l,cu,n}};
  const yel=new THREE.LineBasicMaterial({color:'#FAF054'}),wd=new THREE.LineDashedMaterial({color:'#ffffff',dashSize:10,gapSize:8,transparent:true,opacity:.85});
@@ -328,6 +392,36 @@ try{
    o.el.style.opacity=a.toFixed(2);o.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'})}
 }catch(err){$('gl').style.background='#050505'}
 
+/* ---------- load-out scene ---------- */
+const ld={road:$('road')};
+{const ST=[['01','採購','算對要買多少'],['02','建單','看得懂的錯誤表'],['03','排趟次','調度員自己的欄位'],['04','驗收','擋下自動調派的漏洞'],['05','出車','司機只看他要的'],['06','回單','帳也要對得起來']];
+ ld.st=ST.map((t,i)=>{const y=1000+i*360,g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.innerHTML='<line x1="1196" x2="1240" y1="'+y+'" y2="'+y+'" stroke="#0b0b0b" stroke-width="3"/><rect class="sb" x="1240" y="'+(y-52)+'" width="400" height="104" fill="#fff" stroke="#0b0b0b" stroke-width="3"/>'+
+  '<rect class="sn" x="1240" y="'+(y-52)+'" width="74" height="104" fill="#0b0b0b"/><text x="1277" y="'+(y+12)+'" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="30" fill="#FAF054">'+t[0]+'</text>'+
+  '<text x="1338" y="'+(y-6)+'" font-weight="900" font-size="38" fill="#0b0b0b">'+t[1]+'</text><text x="1338" y="'+(y+32)+'" font-size="22" fill="#555">'+t[2]+'</text>';
+  $('stations').appendChild(g);return {g,y}})}
+const L0=ld.road.getTotalLength();
+const lerpK=(u,k)=>{let i=0;while(i<k.length-2&&k[i+1][0]<=u)i++;const a=k[i],b=k[i+1];return mix(a[1],b[1],sst(a[0],b[0],u))};
+function drawLoad(u){
+ // gantry: trolley x, spreader top y; container rides the spreader between pick-up and set-down
+ const xt=lerpK(u,[[0,1220],[.24,1220],[.33,540],[1,540]]);
+ const ys=lerpK(u,[[0,300],[.08,300],[.15,386],[.16,386],[.23,236],[.24,236],[.33,236],[.40,446],[.41,446],[.45,300],[1,300]]);
+ const tx=lerpK(u,[[0,0],[.45,0],[.55,1250],[1,1250]]);
+ let bx,by;if(u<.155){bx=1220;by=400}else if(u<.405){bx=xt;by=ys+14}else{bx=540+tx;by=460}
+ $('trolley').setAttribute('x',xt-65);
+ [['cb1',-44],['cb2',44]].forEach(c=>{const l=$(c[0]);l.setAttribute('x1',xt+c[1]);l.setAttribute('x2',xt+c[1]);l.setAttribute('y1',160);l.setAttribute('y2',ys)});
+ $('spreader').setAttribute('transform','translate('+xt+','+ys+')');
+ $('box').setAttribute('transform','translate('+bx+','+by+')');
+ $('truckS').setAttribute('transform','translate('+tx+',0)');
+ $('side').setAttribute('opacity',(1-sst(.5,.535,u)).toFixed(3));$('topv').setAttribute('opacity',sst(.54,.575,u).toFixed(3));
+ // top view: the cab front runs along the road; the trailer points back along it
+ const s=mix(560,L0-420,sst(.56,1,u)),P=ld.road.getPointAtLength(s),Rr=ld.road.getPointAtLength(Math.max(0,s-400));
+ const ang=Math.atan2(P.y-Rr.y,P.x-Rr.x)*180/Math.PI;
+ $('truckT').setAttribute('transform','translate('+P.x.toFixed(1)+','+P.y.toFixed(1)+') rotate('+ang.toFixed(2)+')');
+ const cx=cl(P.x-760,0,360),cy=Math.max(0,P.y-430);$('world').setAttribute('transform','translate('+(-cx).toFixed(1)+','+(-cy).toFixed(1)+')');
+ ld.st.forEach(o=>{const on=P.y>=o.y-40;o.g.querySelector('.sb').setAttribute('fill',on?'#FAF054':'#fff')});
+ $('topTxt').setAttribute('opacity',sst(.6,.68,u).toFixed(3))}
+
 /* ---------- stats count up with scroll ---------- */
 const stats=[...document.querySelectorAll('.stat b')];
 
@@ -335,7 +429,8 @@ const stats=[...document.querySelectorAll('.stat b')];
 const navEl=$('nav');secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+s.dataset.nav;b.onclick=()=>glide(s.offsetTop+(s.id==='hero'?0:s.id==='buy'?stopsOf(s)[0]-s.offsetTop:0));navEl.appendChild(b)});
 const HOLD=[.035,.19,.31,.39,.6,.69,.81,.96];
 function stopsOf(s){const r=s.offsetHeight-innerHeight;return s.id==='buy'?HOLD.map(u=>s.offsetTop+u*r):[s.offsetTop]}
-function stops(){const h=$('hero'),n=$('nums');return [0,h.offsetTop+(h.offsetHeight-innerHeight)*.42,n.offsetTop+n.offsetHeight*.08].concat(stopsOf($('buy')),[$('end').offsetTop]).map(Math.round)}
+const LHOLD=[.02,.245,.435,.6,.79,.985];
+function stops(){const h=$('hero'),n=$('nums'),l=$('load'),lr=l.offsetHeight-innerHeight;return [0,h.offsetTop+(h.offsetHeight-innerHeight)*.42,n.offsetTop+n.offsetHeight*.08].concat(LHOLD.map(u=>l.offsetTop+u*lr),stopsOf($('buy')),[$('end').offsetTop]).map(Math.round)}
 let tw=null;
 function glide(y){y=cl(y,0,document.documentElement.scrollHeight-innerHeight);if(reduce){scrollTo(0,y);return}
  const y0=scrollY,d=Math.abs(y-y0),dur=cl(500+d*.45,700,1600),t0=performance.now();tw={y};
@@ -347,14 +442,15 @@ addEventListener('wheel',()=>{tw=null},{passive:true});addEventListener('touchst
 /* ---------- one loop drives everything ---------- */
 let last=performance.now();
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=reduce?1:1-Math.exp(-dt*7);
- const hT=prog($('hero')),bT=prog($('buy'));sm.hero+=(hT-sm.hero)*k;sm.buy+=(bT-sm.buy)*k;
+ const hT=prog($('hero')),bT=prog($('buy')),lT=prog($('load'));sm.hero+=(hT-sm.hero)*k;sm.buy+=(bT-sm.buy)*k;sm.load+=(lT-sm.load)*k;
+ {const r=$('load').getBoundingClientRect();if(r.bottom>-50&&r.top<innerHeight+50)drawLoad(cl(sm.load));navEl.style.opacity=(r.top<innerHeight*.5&&r.bottom>innerHeight*.5)?0:1}
  const nr=$('nums').getBoundingClientRect(),nT=cl((innerHeight-nr.top)/(innerHeight*.9));sm.nums+=(nT-sm.nums)*k;
  // hero
  const p=sm.hero;
  if(p<1.001&&$('hero').getBoundingClientRect().bottom>0){if(hero.ok)hero.render(p,now);
   $('heroTxt').style.transform='translateY('+(-p*30).toFixed(2)+'vh)';$('heroTxt').style.opacity=(1-sst(.05,.4,p)).toFixed(3);$('shade').style.opacity=(1-sst(.1,.5,p)).toFixed(3);
   $('cue').style.opacity=(1-sst(0,.08,p)).toFixed(3);
-  $('flare').style.opacity=(sst(.5,.82,p)*(1-sst(.9,1,p))).toFixed(3);$('white').style.opacity=sst(.8,.97,p).toFixed(3)}
+  $('white').style.opacity=sst(.72,.97,p).toFixed(3)}
  // numbers
  stats.forEach((b,i)=>{const v=ease(cl(sm.nums*1.25-i*.12));b.textContent=Math.round(+b.dataset.n*v)+(b.dataset.s||'')});
  // procurement
