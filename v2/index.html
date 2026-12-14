@@ -3,23 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一箱貨的一生 · v2 原型</title>
+<title>實習成果發表</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
-/* v2 prototype: the page is one scroll-driven journey (scroll position = animation time, eased so it feels smooth).
-   Two type roles: huge two-tone display lines for claims, small mono for labels and data, like a waybill.
-   Colour: black, white, ALP Radiant Neon #FAF054 as the only accent. */
-:root{--ink:#0b0b0b;--mute:#8d8d8d;--hl:#FAF054;--line:#0b0b0b1f;--bad:#c8322b;--ok:#1d8a5a;--warn:#b86a0c;
+/* v2: one scroll-driven journey, flat 2D, ALP brand rules:
+   black / white / Radiant Neon #FAF054 as the only accent, light grey #F2F2F2 blocks, grey #D5D5D5 lines,
+   no gradients, no shadows; yellow is a highlighter on 1-3 keywords, never a text colour on white.
+   Two type roles: huge two-tone display lines, small mono for labels and data, like a waybill.
+   Every word on the page comes from content.js. */
+:root{--ink:#0b0b0b;--mute:#8d8d8d;--hl:#FAF054;--g1:#F2F2F2;--g2:#D5D5D5;--line:#0b0b0b1f;--bad:#c8322b;--ok:#1d8a5a;--warn:#b86a0c;
  --mono:"JetBrains Mono",Consolas,"Noto Sans TC",monospace;--sans:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:auto}
 body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
-.mono{font-family:var(--mono);letter-spacing:.02em}
-.two{font-weight:900;line-height:1.04;letter-spacing:-.02em;margin:0}
-.two .g{color:var(--mute);display:block}
-.two .b{display:block}
-mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;padding:0 .05em}
+.two{font-weight:900;line-height:1.08;letter-spacing:-.02em;margin:0}
+.two .g{color:var(--mute);display:block}.two .b{display:block}
+mark{background:none;color:inherit;padding:0}
+.kick{font:700 12px var(--mono);letter-spacing:.08em;margin:0 0 20px;display:flex;gap:10px;align-items:center}
+.kick::before{content:"";width:10px;height:10px;background:var(--hl);flex:none}
+#err{position:fixed;left:0;right:0;top:0;z-index:99;background:var(--bad);color:#fff;font:700 14px/1.5 var(--mono);padding:12px 18px;display:none}
 
 /* fixed chrome */
 #top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,3vw,40px);z-index:20;font:700 12px var(--mono);letter-spacing:.06em;pointer-events:none;color:#fff;mix-blend-mode:difference}
@@ -28,38 +30,71 @@ mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;pad
 #nav button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:flex-end;opacity:.45;transition:opacity .3s}
 #nav button::after{content:"";width:18px;height:2px;background:currentColor;transition:width .3s}
 #nav button.on{opacity:1}#nav button.on::after{width:34px}
-#nav button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #bar{position:fixed;left:0;top:0;height:3px;width:0;background:var(--hl);z-index:21}
 
-/* 01 hero: dotted island on black, dives into Taoyuan, fades to white */
-#hero{height:270vh;position:relative;background:#050505}
-#hero .stick{position:sticky;top:0;height:100vh;overflow:hidden}
-#gl{position:absolute;inset:0;display:block;width:100%;height:100%}
-#labels{position:absolute;inset:0;pointer-events:none}
-.lb{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;font:700 11px var(--mono);letter-spacing:.04em;color:#fff;background:#111;border:1px solid #2c2c2c;padding:3px 8px 3px 6px;white-space:nowrap;transition:opacity .3s;will-change:transform}
-.lb::before{content:"";width:5px;height:5px;background:#fff}
-.lb.big{font-size:13px;padding:5px 10px 5px 8px;border-color:#555}.lb.big::before{background:var(--hl);width:7px;height:7px}
-.lb small{color:var(--hl);font-size:11px;font-weight:700}
-#heroTxt{position:absolute;left:clamp(20px,6vw,96px);bottom:clamp(40px,12vh,140px);color:#fff;max-width:min(560px,48vw);will-change:transform,opacity}
-#heroTxt .k{font:700 12px var(--mono);letter-spacing:.08em;color:var(--hl);margin:0 0 18px}
-#heroTxt h1{font-size:clamp(56px,8.4vw,132px)}
-#heroTxt h1 .g{color:#6c6c6c}
-#heroTxt p{font-size:clamp(16px,1.25vw,20px);color:#cfcfcf;margin:22px 0 0;max-width:30em}
-#cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:700 11px var(--mono);letter-spacing:.1em;color:#9a9a9a;display:flex;flex-direction:column;align-items:center;gap:8px}
-#cue i{width:1px;height:34px;background:linear-gradient(#9a9a9a,transparent);animation:drop 1.8s infinite}
-@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#050505 0%,#050505e6 30%,#05050500 52%)}
-#white{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+/* 01 opening */
+#hfloor{position:absolute;left:0;right:0;bottom:0;background:#0b0b0b;opacity:0;z-index:1}
+#heroGrid{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:4vw;padding:90px max(130px,8vw) 80px clamp(20px,6vw,96px)}
+#heroGrid .bw{position:absolute;left:-1vw;bottom:-4vw;font:900 min(27vw,44vh)/.8 var(--sans);letter-spacing:-.04em;color:var(--g1);white-space:nowrap;pointer-events:none;user-select:none}
+#heroGrid>div{position:relative}
+#heroGrid h1{font:900 clamp(60px,9.6vw,164px)/1.02 var(--sans);letter-spacing:-.03em;margin:0}
+#heroGrid .sub{font-size:clamp(17px,1.4vw,22px);margin:26px 0 0;max-width:30em;color:#333}
+#go{all:unset;cursor:pointer;margin-top:38px;display:inline-flex;align-items:center;gap:14px;background:var(--ink);color:#fff;font:700 15px var(--mono);letter-spacing:.06em;padding:16px 22px}
+#go i{display:grid;place-items:center;width:26px;height:26px;background:var(--hl);color:var(--ink);font-style:normal}
+#go:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
+#heroGrid .hint{font:700 12px var(--mono);letter-spacing:.04em;color:var(--mute);margin:14px 0 0}
+#heroArt{overflow:visible;width:100%;max-width:440px;justify-self:center;transform-origin:0 0;will-change:transform;position:relative;z-index:2}#heroGrid>div,#heroGrid .bw{transition:none}
 
-/* 02 numbers */
-#nums{min-height:110vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:center;padding:16vh max(130px,8vw) 16vh clamp(20px,6vw,96px)}
+/* 02 self-introduction as a waybill */
+#me{position:absolute;inset:0;z-index:5;background:none;pointer-events:none;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;padding:14vh max(130px,8vw) 12vh clamp(20px,6vw,96px)}
+#me h2{font-size:clamp(38px,4.4vw,72px)}#me .two .g{color:#5c5c5c}#me .txt{color:#1f1f1f!important}#me #photo{background:#F2F2F2}
+#me .txt{font-size:clamp(16px,1.2vw,19px);color:#333;margin:24px 0 0;max-width:32em}
+#photo{margin-top:30px;width:min(220px,40vw);aspect-ratio:4/5;background:var(--g1);display:grid;place-items:center;font:700 12px var(--mono);color:var(--mute);overflow:hidden}
+#photo img{width:100%;height:100%;object-fit:cover;display:block}
+.wb{background:var(--g1)}
+.wb .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:14px 20px;font:700 13px var(--mono);letter-spacing:.08em}
+.wb .hd em{font-style:normal;background:var(--hl);color:var(--ink);padding:2px 8px}
+.wb dl{margin:0;padding:6px 20px}
+.wb .r{display:grid;grid-template-columns:minmax(120px,.42fr) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--g2);opacity:0;transform:translateY(12px);transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.wb .r:last-child{border-bottom:0}
+.wb dt{font:700 12px/1.9 var(--mono);letter-spacing:.04em;color:#666}
+.wb dd{margin:0;font-weight:700;font-size:clamp(15px,1.15vw,18px);line-height:1.55}
+#me .wb .r{opacity:1;transform:none}#me .wb{transform-origin:0 0;will-change:transform}
+.wb .bc{display:flex;align-items:flex-end;gap:16px;padding:12px 20px 18px;border-top:1px solid var(--g2)}
+.wb .bc svg{height:44px;width:auto;flex:none}
+.wb .bc span{font:700 12px var(--mono);letter-spacing:.12em}
+
+/* 03 numbers */
+#nums{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:center;padding:14vh max(130px,8vw) 14vh clamp(20px,6vw,96px)}
 #nums h2{font-size:clamp(40px,5.2vw,84px)}
-#nums .kick{font:700 12px var(--mono);letter-spacing:.08em;margin:0 0 22px;display:flex;gap:10px;align-items:center}#nums .kick::before{content:"";width:10px;height:10px;background:var(--hl)}
 .stat{border-top:1px solid var(--ink);padding:14px 0 26px;display:grid;grid-template-columns:auto 1fr;align-items:end;gap:6px 18px}
 .stat b{font:900 clamp(64px,7.4vw,124px)/.95 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .stat span{font:700 13px/1.5 var(--mono);letter-spacing:.02em;color:#555;padding-bottom:10px}
 
-/* 04 procurement: pinned, the simulator is scrubbed by scroll */
+/* 04 load-out and drive: one flat side view. The floor below the road turns black and carries the intro cards */
+#trip{height:2320vh;position:relative}
+#trip .stick{position:sticky;top:0;height:100vh;overflow:hidden;background:#fff}
+#tw{position:absolute;left:0;font:900 min(24vw,40vh)/.78 var(--sans);letter-spacing:-.03em;color:var(--g1);white-space:nowrap;pointer-events:none;user-select:none;will-change:transform}
+#floor{position:absolute;left:0;right:0;bottom:0;background:var(--g1)}
+#gl3{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;opacity:0}#floor{z-index:2;background:#0b0b0b!important;opacity:0}#rtTxt,#spd{z-index:3}#tw{display:none}
+#spd{position:absolute;left:clamp(16px,3vw,40px);top:64px;font:700 13px var(--mono);letter-spacing:.08em;opacity:0}
+#cards{position:absolute;left:0;right:0;bottom:0;padding:clamp(22px,5vh,56px) max(130px,8vw) 0 clamp(20px,6vw,96px);color:#fff;pointer-events:none}
+#cards .kick{color:#fff;margin-bottom:clamp(14px,3vh,30px);opacity:0;transition:opacity .5s}
+#cards.on .kick{opacity:1}
+#cards .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.cd{padding:0 clamp(14px,2vw,30px);border-left:1px solid #333;opacity:0;transform:translateY(22px);transition:opacity .55s,transform .7s cubic-bezier(.2,.7,.2,1)}
+.cd.on{opacity:1;transform:none}
+.cd i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--hl);color:var(--ink);font:700 14px var(--mono);font-style:normal;margin-bottom:16px}
+.cd h3{font:900 clamp(26px,2.6vw,44px)/1.1 var(--sans);margin:0 0 12px;letter-spacing:-.01em}
+.cd p{margin:0;color:#bdbdbd;font-size:clamp(14px,1.05vw,17px);line-height:1.6}
+
+/* 05 route from above */
+#rtTxt{opacity:0}
+#rtTxt{position:absolute;left:clamp(16px,4vw,64px);top:62px;background:#fff;padding:18px 22px 20px;border-top:6px solid var(--hl);max-width:min(460px,calc(100vw - 32px))}
+#rtTxt h2{font-size:clamp(28px,3.2vw,50px)}
+#rtTxt .kick{margin-bottom:10px}
+
+/* 06 procurement: pinned, the simulator is scrubbed by scroll */
 #buy{height:760vh;position:relative}
 #buy .stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(20px,4vw,64px);align-items:center;padding:70px max(130px,8vw) 40px clamp(20px,6vw,96px);overflow:hidden}
 #rail{display:flex;gap:20px;font:700 12px var(--mono);letter-spacing:.06em;margin:0 0 26px}
@@ -98,30 +133,24 @@ mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;pad
 .lt b{display:block;font-size:15px;color:var(--ok)}
 .lt.bad{border-top-color:var(--bad);background:#c8322b0f}.lt.bad b{color:var(--bad)}
 .lt.warn{border-top-color:#e39a2d;background:#f08a2414}.lt.warn b{color:var(--warn)}
+.foot:empty{display:none}
 .foot{font:600 11px var(--mono);color:#888;padding:8px 18px;border-top:1px solid var(--line)}
 #chartWrap{transition:opacity .25s}
 
-
-/* 03 load-out: a gantry lifts the container onto the truck (side view), the truck pulls away right,
-   then the view turns top-down and the truck follows the road right, round the bend and down */
-#load{height:720vh;position:relative;background:#fff}
-#load .stick{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff}
-#scene{width:100%;height:100%;display:block}
-#scene .mono{font-family:var(--mono)}
-
-/* 05 end of prototype */
-#end{min-height:100vh;background:#050505;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:12vh clamp(20px,6vw,96px)}
-#end .k{font:700 12px var(--mono);letter-spacing:.08em;color:var(--hl);margin:0 0 20px}
-#end h2{font-size:clamp(44px,6.4vw,104px)}#end h2 .g{color:#5c5c5c}
-#end ol{list-style:none;padding:0;margin:44px 0 0;display:flex;flex-wrap:wrap;gap:8px 26px;font:700 13px var(--mono);color:#8a8a8a}
-#end ol li::before{content:"→ ";color:var(--hl)}
-#end a{color:var(--ink);background:var(--hl);font:700 14px var(--mono);padding:12px 18px;text-decoration:none;margin-top:44px;align-self:flex-start}
+/* 07 end */
+#end{min-height:100vh;background:#fff;display:flex;flex-direction:column;justify-content:center;padding:12vh clamp(20px,6vw,96px);border-top:1px solid var(--g2)}
+#end h2{font-size:clamp(44px,6.4vw,104px)}
+#end ol{list-style:none;padding:0;margin:44px 0 0;display:flex;flex-wrap:wrap;gap:8px 26px;font:700 13px var(--mono);color:#666}
+#end ol li::before{content:"→ ";color:var(--ink)}
+#end a{color:#fff;background:var(--ink);font:700 14px var(--mono);padding:14px 20px;text-decoration:none;margin-top:44px;align-self:flex-start}
 
 @media (max-width:820px){
  #nav{display:none}
- #heroTxt{max-width:none;right:20px;bottom:18vh}
- #nums{grid-template-columns:1fr;padding:14vh 20px}
- #shade{background:linear-gradient(0deg,#050505 0%,#050505cc 38%,#05050500 62%)}
+ #heroGrid{grid-template-columns:1fr;padding:90px 20px 60px;gap:20px}#heroArt{max-width:260px;justify-self:start;order:-1}
+ #nums{grid-template-columns:1fr;padding:12vh 20px}
+ #me{grid-template-columns:1fr;padding:64px 16px 16px;gap:14px;align-content:start}#me h2{font-size:30px}#me .txt{font-size:14px;margin-top:10px}#photo{display:none}.wb .r{padding:8px 0;gap:8px;grid-template-columns:96px minmax(0,1fr)}.wb dd{font-size:14px}.wb dt{font-size:11px}
+ #cards{padding:18px 16px 0}#cards .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0}
+ .cd{padding:0 12px}.cd i{width:30px;height:30px;font-size:12px;margin-bottom:8px}.cd h3{font-size:22px;margin-bottom:4px}.cd p{font-size:13px;line-height:1.5}
  #buy .stick{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start;padding:58px 14px 14px;gap:10px}
  #buy .stick>div:first-child{order:2}
  #rail{margin:0 0 10px;gap:10px;font-size:11px}
@@ -130,148 +159,399 @@ mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;pad
  #lights{grid-template-columns:repeat(2,minmax(0,1fr))}
  .lt{font-size:12px}.lt b{font-size:14px}
 }
-@media (prefers-reduced-motion:reduce){.beat{transition:none}#cue i{animation:none}}
+@media (prefers-reduced-motion:reduce){.beat,.cd,.wb .r{transition:none}}
 </style>
 </head>
 <body>
+<div id="err"></div>
+<script>
+// a typo in content.js should say where it is, not leave a blank page
+addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=document.getElementById('err');b.style.display='block';b.textContent='content.js 第 '+e.lineno+' 行附近有錯（通常是少了引號 " 或逗號 ,）：'+e.message}});
+</script>
+<script src="../three.min.js"></script>
+<script src="content.js"></script>
 <div id="bar"></div>
-<header id="top"><b><i></i>一箱貨的一生</b><span>v2 原型 · 往下捲或按 →</span></header>
+<header id="top"><b><i></i><span data-c="bar.left"></span></b><span data-c="bar.right"></span></header>
 <nav id="nav" aria-label="段落"></nav>
 
-<section id="hero" data-nav="開場">
+
+
+
+<section id="trip" data-nav="開場">
  <div class="stick">
-  <canvas id="gl"></canvas>
-  <div id="shade"></div>
-  <div id="labels"></div>
-  <div id="heroTxt">
-   <p class="k">實習成果發表 · IT 物流解決方案團隊</p>
-   <h1 class="two"><span class="g">一箱貨的</span><span class="b">一生</span></h1>
-   <p>不放投影片。接下來十分鐘，跟著一箱貨從下單走到門市；每一段，都是我把現場的問題寫成需求、畫成畫面、再驗收上線的地方。</p>
+  <div id="heroGrid">
+   <div class="bw" data-c="hero.bigword"></div>
+   <div>
+    <p class="kick" data-c="hero.kicker"></p>
+    <h1 data-c="hero.title"></h1>
+    <p class="sub" data-c="hero.sub"></p>
+    <button id="go"><span data-c="hero.start"></span><i>→</i></button>
+    <p class="hint" data-c="hero.hint"></p>
+   </div>
+   <svg id="heroArt" viewBox="-20 -150 190 160" aria-hidden="true"></svg>
   </div>
-  <div id="cue">往下捲 · 或按 →<i></i></div>
-  <div id="white"></div>
+  <div id="hfloor"></div>
+  <div id="me" aria-live="polite">
+     <div>
+      <p class="kick" data-c="me.kicker"></p>
+      <h2 class="two"><span class="g" data-c="me.gray"></span><span class="b" data-c="me.black"></span></h2>
+      <p class="txt" data-c="me.text"></p>
+      <div id="photo"></div>
+     </div>
+     <div class="wb">
+      <div class="hd"><span>WAYBILL · 託運單</span><em data-c="me.tracking"></em></div>
+      <dl id="wbRows"></dl>
+      <div class="bc"><svg id="barcode" viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true"></svg><span data-c="me.tracking"></span></div>
+     </div>
+  </div>
+  <canvas id="gl3" aria-label="同一台卡車：堆高機把貨送上車，卡車開走，鏡頭繞到上方看它轉彎往下"></canvas>
+  <div id="tw"></div>
+  <div id="floor"><div id="cards"><p class="kick" data-c="trip.cardsKicker"></p><div class="row" id="cardRow"></div></div></div>
+  <div id="spd">00 KM/H</div>
+  <div id="rtTxt"><p class="kick" data-c="route.kicker"></p><h2 class="two"><span class="g" data-c="route.gray"></span><span class="b" data-c="route.black"></span></h2></div>
  </div>
 </section>
 
 <section id="nums" data-nav="數字">
  <div>
-  <p class="kick">先說我是誰</p>
-  <h2 class="two"><span class="g">我不寫程式。</span><span class="b">我把現場的需要，<mark>翻譯</mark>成系統做得到的事。</span></h2>
+  <p class="kick" data-c="nums.kicker"></p>
+  <h2 class="two"><span class="g" data-c="nums.gray"></span><span class="b" data-c="nums.black"></span></h2>
  </div>
- <div>
-  <div class="stat"><b data-n="81">0</b><span>張運輸系統工單<br>由我開立</span></div>
-  <div class="stat"><b data-n="91" data-s="%">0</b><span>是需求<br>與介面改善</span></div>
-  <div class="stat"><b data-n="2">0</b><span>套系統<br>運輸 · 採購</span></div>
- </div>
+ <div id="statBox"></div>
 </section>
 
-<section id="load" data-nav="出倉">
- <div class="stick">
-  <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-label="貨櫃被吊上卡車，卡車往右開，再轉彎往下">
-   <defs>
-    <pattern id="rib" width="22" height="10" patternUnits="userSpaceOnUse"><rect width="22" height="10" fill="#fff"/><line x1="11" y1="0" x2="11" y2="10" stroke="#0b0b0b" stroke-opacity=".28" stroke-width="2"/></pattern>
-    <pattern id="ribG" width="22" height="10" patternUnits="userSpaceOnUse"><rect width="22" height="10" fill="#dcdcd6"/><line x1="11" y1="0" x2="11" y2="10" stroke="#0b0b0b" stroke-opacity=".25" stroke-width="2"/></pattern>
-    <pattern id="ribT" width="10" height="22" patternUnits="userSpaceOnUse"><rect width="10" height="22" fill="#fff"/><line x1="0" y1="11" x2="10" y2="11" stroke="#0b0b0b" stroke-opacity=".25" stroke-width="2"/></pattern>
-   </defs>
-   <!-- side view -->
-   <g id="side">
-    <rect x="-400" y="700" width="2400" height="300" fill="#0b0b0b"/>
-    <g id="crane">
-     <rect x="110" y="96" width="30" height="604" fill="#0b0b0b"/><rect x="1520" y="96" width="30" height="604" fill="#0b0b0b"/>
-     <rect x="80" y="84" width="1500" height="40" fill="#0b0b0b"/><rect x="80" y="118" width="1500" height="6" fill="#FAF054"/>
-     <rect x="96" y="680" width="62" height="20" fill="#0b0b0b"/><rect x="1504" y="680" width="62" height="20" fill="#0b0b0b"/>
-    </g>
-    <g><rect x="980" y="550" width="480" height="150" fill="url(#ribG)" stroke="#0b0b0b" stroke-width="3"/></g>
-    <g id="truckS">
-     <rect x="270" y="610" width="540" height="18" fill="#0b0b0b"/><rect x="300" y="628" width="500" height="10" fill="#2a2a2a"/>
-     <g fill="#0b0b0b"><circle cx="340" cy="672" r="28"/><circle cx="400" cy="672" r="28"/><circle cx="700" cy="672" r="28"/><circle cx="760" cy="672" r="28"/><circle cx="900" cy="672" r="28"/></g>
-     <g fill="#9a9a9a"><circle cx="340" cy="672" r="10"/><circle cx="400" cy="672" r="10"/><circle cx="700" cy="672" r="10"/><circle cx="760" cy="672" r="10"/><circle cx="900" cy="672" r="10"/></g>
-     <path d="M812 640 V520 Q812 500 832 500 H912 Q950 500 958 540 L968 600 V640 Z" fill="#0b0b0b"/>
-     <path d="M880 514 H912 Q936 514 942 544 L948 572 H880 Z" fill="#cfd8dc"/><rect x="826" y="590" width="140" height="8" fill="#FAF054"/>
-    </g>
-    <g id="cables" stroke="#0b0b0b" stroke-width="4"><line id="cb1"/><line id="cb2"/></g>
-    <rect id="trolley" y="124" width="130" height="36" fill="#FAF054" stroke="#0b0b0b" stroke-width="3"/>
-    <g id="spreader"><rect x="-252" y="0" width="504" height="14" fill="#0b0b0b"/><rect x="-262" y="-4" width="22" height="22" fill="#FAF054" stroke="#0b0b0b" stroke-width="2"/><rect x="240" y="-4" width="22" height="22" fill="#FAF054" stroke="#0b0b0b" stroke-width="2"/></g>
-    <g id="box">
-     <rect x="-240" y="0" width="480" height="150" fill="url(#rib)" stroke="#0b0b0b" stroke-width="3"/>
-     <rect x="-240" y="118" width="480" height="10" fill="#FAF054"/>
-     <rect x="-96" y="46" width="192" height="40" fill="#0b0b0b"/><text x="0" y="73" text-anchor="middle" class="mono" font-size="20" font-weight="700" fill="#FAF054">ONE BOX · 一箱貨</text>
-    </g>
-    <g id="sideTxt" font-weight="900" font-size="54">
-     <text x="70" y="785" class="mono" font-size="17" font-weight="700" fill="#FAF054" id="sideK">02 · 出倉</text>
-     <text x="70" y="842" fill="#7a7a7a" id="sideA">這箱貨，</text><text x="300" y="842" fill="#fff" id="sideB">要上路了</text>
-    </g>
-   </g>
-   <!-- top view -->
-   <g id="topv" opacity="0">
-    <g id="world">
-     <path id="road" d="M -400 330 H 860 A 260 260 0 0 1 1120 590 V 3200" fill="none" stroke="#0b0b0b" stroke-width="150"/>
-     <path d="M -400 330 H 860 A 260 260 0 0 1 1120 590 V 3200" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="34 30" opacity=".7"/>
-     <g id="stations"></g>
-     <g id="truckT">
-      <rect x="-410" y="-46" width="322" height="92" fill="#0b0b0b"/>
-      <rect x="-404" y="-40" width="310" height="80" fill="url(#ribT)" stroke="#0b0b0b" stroke-width="2"/>
-      <rect x="-404" y="-6" width="310" height="12" fill="#FAF054" opacity=".9"/>
-      <rect x="-84" y="-42" width="84" height="84" rx="6" fill="#0b0b0b"/><rect x="-26" y="-34" width="16" height="68" fill="#cfd8dc"/>
-     </g>
-    </g>
-    <g id="topTxt" font-weight="900" font-size="54">
-     <rect x="40" y="660" width="540" height="220" fill="#fff"/>
-     <text x="70" y="700" class="mono" font-size="17" font-weight="700" fill="#0b0b0b">這一趟的路線 · 也是今天的順序</text>
-     <text x="70" y="770" fill="#9a9a9a">沿路會經過</text><text x="70" y="836" fill="#0b0b0b">六個我改過的地方</text>
-    </g>
-   </g>
-  </svg>
- </div>
-</section>
 
 <section id="buy" data-nav="採購">
  <div class="stick">
   <div>
-   <div id="rail"><div>01 怎麼算<i></i></div><div>02 自己擋自己<i></i></div><div>03 檔期連假<i></i></div></div>
-   <div class="beats">
-    <div class="beat"><h2 class="two"><span class="g">系統怎麼決定</span><span class="b"><mark>要買多少</mark></span></h2>
-     <dl><dt>公式</dt><dd>建議量 = 撐到下次到貨要賣的量 + 保底庫存（促銷時加碼）− 現在手上的庫存</dd>
-     <dt class="y">我的工作</dt><dd>把公式拆成採購看得懂的欄位：備貨天數、庫存供貨天數、交期緩衝天數。</dd></dl></div>
-    <div class="beat"><h2 class="two"><span class="g">系統建議的量，</span><span class="b"><mark>自己送不出去</mark></span></h2>
-     <dl><dt>現場</dt><dd>冷門商品一天只賣 2 件，系統建議訂 2；但供應商最少要訂 10。</dd>
-     <dt class="y">我的發現</dt><dd>規格裡「最小採購量造成的超量不算異常」這條被先跳過，結果兩頭都卡。</dd></dl></div>
-    <div class="beat"><h2 class="two"><span class="g">檔期撞上連假，</span><span class="b"><mark>多訂不如早訂</mark></span></h2>
-     <dl><dt>現場</dt><dd>促銷讓需求翻倍，連假讓供應商不送貨，到貨日只能往後延。</dd>
-     <dt class="y">守門</dt><dd>請購量超過建議量 2 倍，或預計供貨天數超過備貨天數 2 倍，要寫原因、送主管審核。</dd></dl></div>
-   </div>
+   <div id="rail"></div>
+   <div class="beats" id="beats"></div>
   </div>
   <div class="card">
-   <div class="hd"><span>補貨模擬器 · 這張單要撐的日子</span><em id="beatNo">01 / 03</em></div>
+   <div class="hd"><span data-c="buy.cardTitle"></span><em id="beatNo">01 / 03</em></div>
    <div class="bd">
     <p id="cap"><b>01</b><span></span></p>
     <div id="vals"></div>
     <div id="chartWrap"><div id="lgd"></div><svg id="chart" viewBox="0 0 640 230" role="img" aria-label="預估庫存曲線"></svg></div>
     <div id="lights"></div>
    </div>
-   <div class="foot">示意數字。預估出貨以固定日均示意，實際以系統為準。</div>
+   <div class="foot" data-c="buy.foot"></div>
   </div>
  </div>
 </section>
 
 <section id="end" data-nav="待續">
- <p class="k">PROTOTYPE · 原型到這裡</p>
- <h2 class="two"><span class="g">下一段，</span><span class="b">這箱貨要出倉了。</span></h2>
- <ol><li>建單</li><li>排趟次</li><li>驗收</li><li>出車</li><li>回單</li><li>全景</li></ol>
- <a href="../">看完整的 v1 →</a>
+ <p class="kick" data-c="end.kicker"></p>
+ <h2 class="two"><span class="g" data-c="end.gray"></span><span class="b" data-c="end.black"></span></h2>
+ <ol id="endList"></ol>
+ <a href="../" data-c="end.link"></a>
 </section>
 
-<script src="../three.min.js"></script>
 <script>
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
 const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
+const C=window.CONTENT||{};
+const get=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],C);
+// linear through keyframes (no stop at each key), and eased between keys
+const lin=(u,k)=>{if(u<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(u<=k[i][0]){const a=k[i-1],b=k[i];return mix(a[1],b[1],(u-a[0])/(b[0]-a[0]))}return k[k.length-1][1]};
+const key=(u,k)=>{let i=0;while(i<k.length-2&&k[i+1][0]<=u)i++;const a=k[i],b=k[i+1];return mix(a[1],b[1],sst(a[0],b[0],u))};
+
+/* ---------- fill the page from content.js ---------- */
+document.querySelectorAll('[data-c]').forEach(el=>{const v=get(el.dataset.c);if(v!=null)el.innerHTML=v});
+document.title=(C.bar&&C.bar.left)||document.title;
+if(C.me){
+ $('wbRows').innerHTML=(C.me.fields||[]).map(f=>'<div class="r"><dt>'+f[0]+'</dt><dd>'+f[1]+'</dd></div>').join('');
+ $('wbRows').querySelectorAll('.r').forEach((r,i)=>r.style.transitionDelay=(i*.08)+'s');
+ $('photo').innerHTML=C.me.photo?'<img src="'+C.me.photo+'" alt="">':'照片 PHOTO';
+ // barcode from the tracking number, so it changes when the number does
+ let x=0,bars='';const t=String(C.me.tracking||'');for(let i=0;i<t.length*3&&x<214;i++){const c=t.charCodeAt(i%t.length)*(i+7)%7,w=1+c%3;if(i%2===0)bars+='<rect x="'+x+'" y="0" width="'+w+'" height="44"/>';x+=w+1+(c%2)}
+ $('barcode').innerHTML=bars}
+if(C.nums)$('statBox').innerHTML=(C.nums.stats||[]).map(s=>'<div class="stat"><b data-n="'+s[0]+'" data-s="'+(s[1]||'')+'">0</b><span>'+s[2]+'</span></div>').join('');
+if(C.trip)$('cardRow').innerHTML=(C.trip.cards||[]).map((c,i)=>'<div class="cd"><i>'+String(i+1).padStart(2,'0')+'</i><h3>'+c[0]+'</h3><p>'+c[1]+'</p></div>').join('');
+if(C.buy){$('rail').innerHTML=C.buy.rail.map(r=>'<div>'+r+'<i></i></div>').join('');
+ $('beats').innerHTML=C.buy.beats.map(b=>'<div class="beat"><h2 class="two"><span class="g">'+b.gray+'</span><span class="b">'+b.black+'</span></h2><dl>'+b.rows.map(r=>'<dt'+(r[2]?' class="y"':'')+'>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl></div>').join('')}
+if(C.end)$('endList').innerHTML=(C.end.list||[]).map(x=>'<li>'+x+'</li>').join('');
 const secs=[...document.querySelectorAll('section')];
-// progress of a pinned section: 0 when it reaches the top, 1 when it is about to leave
 const prog=el=>cl((scrollY-el.offsetTop)/Math.max(1,el.offsetHeight-innerHeight));
-// scrubbed values chase the scroll position, which is what makes wheel steps feel smooth
-const sm={hero:0,buy:0,nums:0,load:0};
+const sm={buy:0,nums:0,trip:0};
+
+
+/* ---------- flat drawings, side view (all units: px of a 1600-wide stage, ground at y=0 local) ---------- */
+const NS='http://www.w3.org/2000/svg';
+const R_=(x,y,w,h,f,ex='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" '+ex+'/>';
+const wheelS=(x,y,r)=>'<g transform="translate('+x+','+y+')"><circle r="'+r+'" fill="#111"/><g class="spin"><circle r="'+(r*.52)+'" fill="#D5D5D5"/>'+R_(-r*.5,-2,r,4,'#8a8a8a')+R_(-2,-r*.5,4,r,'#8a8a8a')+'<circle r="'+(r*.14)+'" fill="#333"/></g></g>';
+// cardboard box, front face: 130 x 110, drawn from its top-left corner
+// the carton's colours, in one place (kraft was #C9A27A / #B48C63 / #DDBD95 / #3b2a1a)
+const BOXC={body:'#D5D5D5',top:'#C2C2C2',tape:'#E6E6E4',ink:'#0b0b0b'};
+const boxFront=()=>R_(0,0,130,110,BOXC.body)+R_(0,0,130,7,BOXC.top)+R_(0,22,130,9,BOXC.tape)+
+ '<path d="M16 64v-20m-6 7 6-7 6 7M32 64v-20m-6 7 6-7 6 7" stroke="'+BOXC.ink+'" stroke-width="3" fill="none"/>'+
+ R_(62,62,56,34,'#fff')+R_(62,62,56,6,'#FAF054')+R_(68,74,34,3,'#111')+R_(68,81,42,3,'#111')+R_(68,88,26,3,'#111');
+// side face: 110 x 110
+const boxSide=()=>R_(0,0,110,110,'#B89068')+R_(0,0,110,7,'#A47C55')+R_(0,22,110,9,'#CDAE87')+R_(38,44,34,12,'#7a5a3a','rx="6"')+
+ '<text x="55" y="86" text-anchor="middle" font-family="Consolas,monospace" font-weight="700" font-size="11" fill="#3b2a1a">ONE BOX</text>';
+// wooden pallet, 150 x 22
+const palletS=()=>R_(0,0,150,6,'#B98552')+R_(0,6,18,11,'#9C6B3F')+R_(66,6,18,11,'#9C6B3F')+R_(132,6,18,11,'#9C6B3F')+R_(0,17,150,5,'#B98552');
+// opening illustration: the box on its pallet
+const heroLabel='<rect id="hlab" x="58" y="30" width="56" height="72" fill="none"/>';
+$('heroArt').innerHTML='<g id="hext" opacity="0" transform="translate(0,-132)">'+R_(-420,-420,970,530,BOXC.body)+R_(-420,0,970,7,BOXC.top)+R_(-420,22,970,9,BOXC.tape)+'</g><g transform="translate(0,-132)">'+boxFront().replace(/<rect x="62"[^>]*\/>.*$/,'').replace('<path d="M16','<path id="harr" d="M16')+heroLabel+'</g><g transform="translate(-10,-22)">'+palletS()+'</g>'+R_(-20,0,190,3,'#0b0b0b');
+
+/* ---------- 01 the hero box: zoom into its waybill, the intro is that waybill ----------
+   The box stays as the background; the 3D label at the start of the trip is the same waybill. */
+function drawHero(p){
+ const art=$('heroArt'),lab=$('hlab'),me=$('me'),wb=me.querySelector('.wb'),txt=me.firstElementChild;
+ art.style.transform='none';wb.style.transform='none';
+ const A=art.getBoundingClientRect(),L=lab.getBoundingClientRect(),B=wb.getBoundingClientRect(),W=innerWidth,H=innerHeight;
+ // three poses of the label's top-left corner and the box's scale: on the hero, filling the screen as the waybill, and
+ // back out to a box standing centred on a black floor, the way the 3D carton opens the next section
+ const S=B.width/L.width,lx=L.left-A.left,ly=L.top-A.top;
+ // where the 3D carton's front face is on screen: the 2D box lands exactly there, so the hand-over can't be seen
+ const u0=L.width/56,Rb=T3.ok?T3.boxRect():null,u1=Rb?Rb.width/130:(lay.ph?.45:.23)*W/130,sEnd=u1/u0,gy=H*(lay.ph?.47:.6);
+ const ex=Rb?{x:Rb.left+58*u1,y:Rb.top+30*u1}:{x:W/2-65*u1+58*u1,y:gy-102*u1};
+ const ein=sst(.05,.3,p),eout=sst(.6,.88,p);
+ let sc,px,py;
+ if(eout<=0){sc=Math.pow(S,ein);px=mix(L.left,B.left,ein);py=mix(L.top,B.top,ein)}
+ else{sc=S*Math.pow(sEnd/S,eout);px=mix(B.left,ex.x,eout);py=mix(B.top,ex.y,eout)}
+ art.style.transform='translate('+(px-A.left-sc*lx).toFixed(2)+'px,'+(py-A.top-sc*ly).toFixed(2)+'px) scale('+sc.toFixed(4)+')';
+ // the waybill is the label: the same element the whole way, pinned to the label's corner and scaled with the box
+ const mz=parseFloat(me.style.zoom)||1;wb.style.transform='translate('+((px-B.left)/mz).toFixed(2)+'px,'+((py-B.top)/mz).toFixed(2)+'px) scale('+(L.width*sc/B.width).toFixed(4)+')';
+ $('harr').style.opacity=(1-sst(.2,.32,p)*(1-sst(.72,.84,p))).toFixed(3);
+ // the box's own surface carries on past its edges while you are close; it lets go as the camera pulls back
+ $('hext').setAttribute('opacity',(sst(.18,.3,p)*(1-sst(.62,.76,p))).toFixed(3));
+ $('hfloor').style.top=(lay.ph?47:60)+'%';
+ const t=1-sst(.02,.16,p);document.querySelectorAll('#heroGrid>div,#heroGrid .bw').forEach(el=>el.style.opacity=t.toFixed(3));
+ const a=sst(.29,.36,p)*(1-sst(.56,.62,p));txt.style.opacity=a.toFixed(3);me.style.pointerEvents=a>.5?'auto':'none'}
+
+/* ---------- 04 one Three.js scene for the whole trip ----------
+   One renderer, one scene, one camera, one truck. They are built once, here, and never rebuilt.
+   Scroll only moves the camera (updateCameraByProgress) and drives the objects already in the scene:
+   the forklift carries the box into the truck, the truck drives along one road. The side view, the turn
+   and the top view are the same camera moving round the same truck. */
+const T3={ok:false};
+const GLC=$('gl3');
+const lay={ph:false,GY:.6};
+function fitMe(){const me=$('me');if(!me)return;const st=me.style;st.zoom=1;st.width=st.height='';st.right=st.bottom='';
+ const need=me.scrollHeight,have=innerHeight,z=need>have+2?Math.max(.55,have/need):1;
+ if(z<1){st.zoom=z.toFixed(3);st.right=st.bottom='auto';st.width=(100/z).toFixed(2)+'vw';st.height=(100/z).toFixed(2)+'vh'}}
+function layout(){fitMe();const me=$('me'),wb=me&&me.querySelector('.wb');if(wb){const a=me.getBoundingClientRect(),b=wb.getBoundingClientRect();lay.wb={x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2,w:b.width}}
+ lay.ph=innerWidth<820;lay.GY=lay.ph?.47:.6;$('floor').style.top=(lay.GY*100)+'%';$('tw').style.bottom=((1-lay.GY)*100)+'%';if(T3.ok)T3.resize()}
+try{
+ if(!window.THREE)throw 0;
+ const R=new THREE.WebGLRenderer({canvas:GLC,antialias:true,alpha:true});
+ R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.setClearColor(0xffffff,0);R.shadowMap.enabled=false;R.shadowMap.type=THREE.PCFSoftShadowMap;
+ const S=new THREE.Scene();
+ const cam=new THREE.PerspectiveCamera(16,1,.5,1400);
+ S.add(new THREE.HemisphereLight('#ffffff','#bdbab2',.78));
+ const sun=new THREE.DirectionalLight('#fffaf0',.82);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:160});sun.shadow.bias=-.0004;S.add(sun,sun.target);
+ const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.04},o));
+ const box=(w,h,d,m,x,y,z,par)=>{const e=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);e.position.set(x,y,z);e.castShadow=e.receiveShadow=true;(par||S).add(e);return e};
+ const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
+ const spinners=[];
+ const wheel=(r,w,par,x,y,z,list)=>{const g=new THREE.Group();g.position.set(x,y,z);par.add(g);
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,28),M('#151515',{roughness:.95}));t.rotation.x=Math.PI/2;t.castShadow=true;g.add(t);
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(r*.55,r*.55,w+.02,20),M('#c9ccce',{metalness:.6,roughness:.35}));h.rotation.x=Math.PI/2;g.add(h);
+  [0,1].forEach(k=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(r*.9,r*.1,w+.04),M('#6d7276'));sp.rotation.z=k*Math.PI/2;g.add(sp)});
+  (list||spinners).push(g);return g};
+ const rbox=(w,h,d,r,m,x,y,z,par)=>{const a=w/2-r,b=h/2-r,c=Math.min(r*.8,a,b),sh=new THREE.Shape();sh.moveTo(-a+c,-b);sh.lineTo(a-c,-b);sh.quadraticCurveTo(a,-b,a,-b+c);sh.lineTo(a,b-c);sh.quadraticCurveTo(a,b,a-c,b);sh.lineTo(-a+c,b);sh.quadraticCurveTo(-a,b,-a,b-c);sh.lineTo(-a,-b+c);sh.quadraticCurveTo(-a,-b,-a+c,-b);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(d-2*r,.001),bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:3,curveSegments:6});g.translate(0,0,-(d-2*r)/2);
+  const e=new THREE.Mesh(g,m);e.position.set(x,y,z);(par||S).add(e);return e};
+ const cyl=(r,l,m,x,y,z,par,axis)=>{const e=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,20),m);if(axis==='x')e.rotation.z=Math.PI/2;if(axis==='z')e.rotation.x=Math.PI/2;e.position.set(x,y,z);(par||S).add(e);return e};
+ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const TL=(C.trip&&C.trip.truckLabel)||'',TL2s=(C.trip&&C.trip.truckLabel2)||'';
+
+ /* ground, dock wall, road */
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),M('#f1f1ef',{roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+ const wallT=tex(1024,256,(g,w,h)=>{g.fillStyle='#ececea';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){g.fillStyle='#f7f7f5';g.fillRect(x,0,5,h);g.fillStyle='#dededc';g.fillRect(x+5,0,4,h)}});
+ wallT.wrapS=THREE.RepeatWrapping;wallT.repeat.set(10,1);
+ const WALL_END=14;
+ box(WALL_END+70,8,.6,M('#fff',{map:wallT,roughness:.9}),(WALL_END-70)/2,4,-11);box(WALL_END+70,.4,.7,M('#d5d5d5'),(WALL_END-70)/2,8.1,-11);
+ box(WALL_END+70,1.2,3.2,M('#d8d8d6',{roughness:.95}),(WALL_END-70)/2,.6,-9.3);
+ for(let x=-66;x<WALL_END-4;x+=8.5){box(3.6,3.6,.2,M('#5c6066',{metalness:.3,roughness:.55}),x,3.0,-10.65);box(4.8,.22,2.2,M('#FAF054',{roughness:.5}),x,5.25,-9.7);box(4.8,.08,2.2,M('#c9b800'),x,5.1,-9.7)}
+ // the road: along +x, a wide quarter turn toward +z, then straight on (down the screen when seen from above)
+ const XA=100,RR=20,ARC=Math.PI/2*RR;
+ const P=s=>{if(s<=XA)return{x:s,z:0,a:0};if(s<=XA+ARC){const t=(s-XA)/RR;return{x:XA+RR*Math.sin(t),z:RR*(1-Math.cos(t)),a:t}}return{x:XA+RR,z:RR+(s-XA-ARC),a:Math.PI/2}};
+ const ribbon=(o1,o2,y,mat,s0,s1,dash)=>{const pos=[],idx=[];let n=0;const st=dash?dash[0]+dash[1]:.8;
+  for(let s=s0;s<s1;s+=st){const e=Math.min(s+(dash?dash[0]:st),s1);[s,e].forEach(q=>{const p=P(q),nx=-Math.sin(p.a),nz=Math.cos(p.a);pos.push(p.x+nx*o1,y,p.z+nz*o1,p.x+nx*o2,y,p.z+nz*o2)});idx.push(n,n+2,n+1,n+1,n+2,n+3);n+=4}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));const m=new THREE.Mesh(g,mat);mat.side=THREE.DoubleSide;m.receiveShadow=true;S.add(m)};
+ const asph=M('#1c1c1c',{roughness:.95}),paint=M('#f4f4f2',{roughness:.6});
+ ribbon(-4.6,4.6,.02,asph,-12,420);ribbon(-.09,.09,.03,paint,-12,420,[2.4,2.6]);ribbon(4.1,4.25,.03,paint,-12,420);ribbon(-4.25,-4.1,.03,paint,-12,420);
+ // six stops, flat beside the road where it runs down the screen, like ALP cards
+ const stopsC=(C.route&&C.route.stops)||[];
+ const signT=(t,on)=>tex(1024,320,(g,w,h)=>{g.fillStyle=on?'#FAF054':'#F2F2F2';g.fillRect(0,0,w,h);g.fillStyle=on?'#0b0b0b':'#FAF054';g.beginPath();g.arc(150,160,82,0,7);g.fill();
+  g.fillStyle=on?'#FAF054':'#0b0b0b';g.font='700 76px Consolas,monospace';g.textAlign='center';g.fillText(t[0],150,186);g.textAlign='left';g.fillStyle='#0b0b0b';
+  g.font='900 112px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillText(t[1],290,150);g.font='500 54px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillStyle='#555';g.fillText(t[2],294,246)});
+ const SZ=i=>RR+22+16*i;
+ const signs=stopsC.map((t,i)=>{const off=signT(t,0),on=signT(t,1),m=new THREE.Mesh(new THREE.PlaneGeometry(12,3.75),new THREE.MeshBasicMaterial({map:off}));
+  m.rotation.x=-Math.PI/2;m.position.set(XA+RR+12.5,.04,SZ(i));S.add(m);box(1.6,.03,.2,M('#d5d5d5'),XA+RR+5.7,.03,SZ(i));return{m,off,on,z:SZ(i),lit:false}});
+
+
+ // the big pale word, standing far behind the road; the truck drives in front of it
+ const WORD=(C.trip&&C.trip.driveWord)||'';
+ const wordT=tex(2048,400,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#ebebeb';g.font='900 330px "Noto Sans TC","Arial Black",sans-serif';g.textBaseline='middle';g.fillText(WORD,10,h/2+10)});
+ const wordM=new THREE.MeshBasicMaterial({map:wordT,transparent:true,depthWrite:false});
+ const word=new THREE.Mesh(new THREE.PlaneGeometry(52,10.2),wordM);word.position.set(30,4.6,-16);S.add(word);
+
+ /* the box and its pallet */
+ const kraft=(g,w,h)=>{g.fillStyle='#c9a27a';g.fillRect(0,0,w,h);for(let i=0;i<1500;i++){g.fillStyle='rgba(80,52,25,'+(rnd()*.06).toFixed(3)+')';g.fillRect(rnd()*w,rnd()*h,2,2)}};
+ // every face of the 3D carton is the 2D box's front, at 4px per unit, waybill label included
+ const cartonSide=tex(520,440,(g,w,h)=>{const k=4;g.fillStyle=BOXC.body;g.fillRect(0,0,w,h);g.fillStyle=BOXC.top;g.fillRect(0,0,w,7*k);g.fillStyle=BOXC.tape;g.fillRect(0,22*k,w,9*k);
+  g.strokeStyle=BOXC.ink;g.lineWidth=3*k;g.lineCap='butt';[16,32].forEach(x=>{g.beginPath();g.moveTo(x*k,64*k);g.lineTo(x*k,44*k);g.moveTo((x-6)*k,51*k);g.lineTo(x*k,44*k);g.lineTo((x+6)*k,51*k);g.stroke()});
+  const wbE=document.querySelector('#me .wb'),wr=wbE&&wbE.offsetWidth?wbE.offsetHeight/wbE.offsetWidth:1.1;
+  const lx=58*k,ly=30*k,lw=56*k,lh=Math.min(76,56*wr)*k,rs=(lh-38-44)/6;g.fillStyle='#F2F2F2';g.fillRect(lx,ly,lw,lh);g.fillStyle='#0b0b0b';g.fillRect(lx,ly,lw,22);g.fillStyle='#fff';g.font='700 11px Consolas,monospace';g.fillText('WAYBILL',lx+8,ly+15);
+  g.fillStyle='#FAF054';g.fillRect(lx+lw-90,ly+5,84,12);g.fillStyle='#0b0b0b';g.font='700 8px Consolas,monospace';g.fillText(((C.me&&C.me.tracking)||'').slice(0,16),lx+lw-87,ly+14);
+  for(let i=0;i<6;i++){const y=ly+38+i*rs;g.fillStyle='#8d8d8d';g.fillRect(lx+8,y,52,5);g.fillStyle='#0b0b0b';g.fillRect(lx+80,y-1,[110,70,96,80,104,88][i],7);g.fillStyle='#D5D5D5';g.fillRect(lx+8,y+14,lw-16,1)}
+  for(let x=lx+8,i=0;x<lx+120;i++){const bw=1+(i*7%3);g.fillStyle='#0b0b0b';g.fillRect(x,ly+lh-30,bw,20);x+=bw+1+(i*5%2)}});
+ const cartonTop=tex(256,256,(g,w,h)=>{g.fillStyle=BOXC.body;g.fillRect(0,0,w,h);g.fillStyle=BOXC.tape;g.fillRect(0,108,w,40)});
+ const cMat=[cartonSide,cartonSide,cartonTop,cartonTop,cartonSide,cartonSide].map(t=>M('#f6f7fd',{map:t,roughness:.85}));
+ const wood=M('#ae7c50',{roughness:.9});
+ const PH3=22/130,woodD=M('#93653c',{roughness:.9});
+ const pallet=par=>{const W=150/130;[-.42,0,.42].forEach(z=>{box(W,.03,.14,wood,0,.015,z,par);[-1,0,1].forEach(i=>box(18/130,.1,.14,woodD,i*(W/2-9/130),.08,z,par))});for(let i=0;i<5;i++)box(W,.039,.17,wood,0,.13+.0195,-.4+i*.2,par)};
+ const PB=new THREE.Group();S.add(PB);pallet(PB);
+ const carton=new THREE.Mesh(new THREE.BoxGeometry(1.0,110/130,.9),cMat);carton.position.y=PH3+55/130;carton.castShadow=carton.receiveShadow=true;PB.add(carton);
+ const PALLET0=-16;
+
+ /* forklift: origin under the front axle, forks toward +x */
+ const FY=M('#FAF054',{roughness:.45,metalness:.1}),FK=M('#202326',{roughness:.6,metalness:.35});
+ const F=new THREE.Group();S.add(F);const fWheels=[];
+ rbox(1.75,.55,1.1,.1,FY,-.85,.58,0,F);rbox(.6,.95,1.14,.16,FK,-1.85,.75,0,F);rbox(.85,.25,.95,.08,FY,-1.0,.98,0,F);
+ rbox(.45,.12,.5,.05,FK,-1.15,1.16,0,F);rbox(.12,.5,.5,.05,FK,-1.42,1.42,0,F);cyl(.03,.5,FK,-.6,1.3,0,F).rotation.z=-.5;
+ const sw=new THREE.Mesh(new THREE.TorusGeometry(.14,.025,8,20),FK);sw.position.set(-.68,1.55,0);sw.rotation.y=Math.PI/2;sw.rotation.x=.5;F.add(sw);
+ [[-.25,.5],[-.25,-.5],[-1.5,.5],[-1.5,-.5]].forEach(([x,z])=>cyl(.04,1.3,FK,x,1.45,z,F));rbox(1.4,.07,1.12,.03,FK,-.88,2.12,0,F);
+ [[-.25,.5],[-.25,-.5],[-1.5,.5],[-1.5,-.5]].forEach(([x,z])=>{const a=new THREE.Mesh(new THREE.TorusGeometry(.4,.09,8,16,Math.PI),FK);a.position.set(x<-1?-1.6:-.1,.33,z>0?.47:-.47);F.add(a)});
+ wheel(.33,.24,F,-.1,.33,.47,fWheels);wheel(.33,.24,F,-.1,.33,-.47,fWheels);wheel(.27,.2,F,-1.6,.27,.45,fWheels);wheel(.27,.2,F,-1.6,.27,-.45,fWheels);
+ [.32,-.32].forEach(z=>box(.09,2.35,.12,FK,.12,1.2,z,F));box(.09,.08,.76,FK,.12,2.33,0,F);box(.09,.08,.76,FK,.12,.35,0,F);
+ const FC=new THREE.Group();F.add(FC);box(.06,.6,.9,FK,.2,.42,0,FC);for(let i=0;i<4;i++)box(.04,.5,.04,FK,.2,.95,-.3+i*.2,FC);box(.05,.04,.9,FK,.2,1.2,0,FC);
+ [.25,-.25].forEach(z=>{box(.06,.5,.12,FK,.22,.27,z,FC);box(1.15,.05,.12,FK,.8,.025,z,FC)});
+
+ /* THE truck: one group, built once. Origin on the ground, between the axles; cab toward +x.
+    The cargo box is open at the back with two hinged doors, so the pallet really goes inside it. */
+ const TRK=new THREE.Group();S.add(TRK);
+ const BL=6.4,BH=2.6,BW=2.45,BX0=-4.4,BY0=1.22;           // box length, height, width, rear x, floor y
+ const ribs=(g,w,h,vertical)=>{g.fillStyle='#f3f3f1';g.fillRect(0,0,w,h);const n=vertical?Math.round(w/22):Math.round(h/22);
+  for(let i=0;i<n;i++){const p=i*(vertical?w:h)/n;g.fillStyle='#ffffff';vertical?g.fillRect(p,0,7,h):g.fillRect(0,p,w,7);g.fillStyle='#d9d9d7';vertical?g.fillRect(p+7,0,6,h):g.fillRect(0,p+7,w,6)}};
+ const label=(g,cx,cy,big,wt='400',ls=.16,sub=true)=>{if(!TL)return;const TL2=sub?TL2s:'';g.font=wt+' '+big+'px Jost,Futura,"Century Gothic","Avenir Next",sans-serif';if('letterSpacing' in g)g.letterSpacing=Math.round(big*ls)+'px';
+  const w=g.measureText(TL).width,sw=TL2?big*.9:0,tot=w+sw;g.fillStyle='#f6f6f4';g.fillRect(cx-tot/2-big*.6,cy-big*.95,tot+big*1.2,big*1.55);
+  g.fillStyle='#111';g.textBaseline='alphabetic';g.fillText(TL,cx-tot/2,cy+big*.2);
+  if(TL2){if('letterSpacing' in g)g.letterSpacing='2px';g.font='500 '+Math.round(big*.36)+'px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillText(TL2.slice(0,2),cx+tot/2-sw+big*.25,cy-big*.18);g.fillText(TL2.slice(2),cx+tot/2-sw+big*.25,cy+big*.24)}};
+ const sideTex=tex(2048,832,(g,w,h)=>{ribs(g,w,h,true);g.fillStyle='#cfcfcd';g.fillRect(0,0,w,26);g.fillRect(0,h-40,w,40);label(g,w*.48,h*.5,150)});
+ const roofTex=tex(2048,784,(g,w,h)=>{ribs(g,w,h,true);g.fillStyle='#c9c9c7';g.fillRect(0,0,w,20);g.fillRect(0,h-20,w,20);{let big=230;g.font='600 '+big+'px Jost,Futura,"Century Gothic","Avenir Next",sans-serif';if('letterSpacing' in g)g.letterSpacing=Math.round(big*.07)+'px';const tw=g.measureText(TL).width;if(tw>w*.9)big=Math.floor(big*w*.9/tw);label(g,w*.5,h*.5,big,'600',.07,false)}});
+ const doorTex=tex(512,1088,(g,w,h)=>{g.fillStyle='#ececea';g.fillRect(0,0,w,h);g.fillStyle='#d5d5d3';g.fillRect(0,0,w,16);g.fillRect(0,h-16,w,16);
+  g.fillStyle='#9a9ea2';[w*.3,w*.7].forEach(x=>g.fillRect(x-7,30,14,h-60));g.fillStyle='#6d7276';[200,540,880].forEach(y=>{g.fillRect(w-36,y,28,60)})});
+ const BM=M('#f3f3f1',{roughness:.55}),Bdark=M('#1a1a1a',{roughness:.7});
+ const sideMat=M('#fff',{map:sideTex,roughness:.5,metalness:.05}),roofMat=M('#bbbab9',{map:roofTex,roughness:.7}),doorMat=M('#fff',{map:doorTex,roughness:.5});
+ const panel=(w,h,d,mats,x,y,z)=>{const e=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);e.position.set(x,y,z);e.castShadow=e.receiveShadow=true;TRK.add(e);return e};
+ const bx=BX0+BL/2;
+ panel(BL,.12,BW,BM,bx,BY0+.06,0);                                        // floor
+ panel(BL,.06,BW,[BM,BM,roofMat,BM,BM,BM],bx,BY0+BH-.03,0);              // roof, name on top
+ panel(BL,BH,.06,[BM,BM,BM,BM,sideMat,BM],bx,BY0+BH/2,BW/2-.03);         // near side
+ panel(BL,BH,.06,[BM,BM,BM,BM,BM,sideMat],bx,BY0+BH/2,-BW/2+.03);        // far side
+ panel(.06,BH,BW,BM,BX0+BL-.03,BY0+BH/2,0);                               // front wall
+ [[BX0,1],[BX0,-1],[BX0+BL,1],[BX0+BL,-1]].forEach(([x,sd])=>cyl(.07,BH,M('#e6e6e4'),x,BY0+BH/2,sd*(BW/2-.02),TRK));
+ [[0,BY0+BH-.02],[0,BY0+.02]].forEach(([,y])=>panel(.14,.12,BW+.04,Bdark,BX0+.05,y,0)); // rear frame
+ const doors=[1,-1].map(sd=>{const g=new THREE.Group();g.position.set(BX0-.02,BY0,sd*BW/2);TRK.add(g);
+  const d=new THREE.Mesh(new THREE.BoxGeometry(.05,BH-.08,BW/2-.02),[doorMat,doorMat,BM,BM,BM,BM]);d.position.set(0,BH/2,-sd*(BW/4));d.castShadow=true;g.add(d);g.userData.sd=sd;return g});
+ // chassis, skirts, lights
+ panel(8.7,.24,.9,Bdark,0,.88,0);panel(BL,.3,BW-.1,Bdark,bx,BY0-.15,0);panel(.18,.4,BW-.2,Bdark,BX0-.05,.8,0);
+ [-1,1].forEach(sd=>{for(let i=0;i<5;i++)panel(.14,.07,.03,M('#F2A900',{emissive:'#F2A900',emissiveIntensity:.25}),BX0+.6+i*1.3,BY0+.08,sd*(BW/2+.01));
+  panel(.04,.22,.3,M('#c8322b',{emissive:'#c8322b',emissiveIntensity:.3}),BX0-.13,.95,sd*.85)});
+ // cab: white, black lower band, dark glass, mirrors
+ const CW=M('#e9e5dc',{roughness:.5,metalness:.05}),GL=M('#1f262c',{roughness:.12,metalness:.75});
+ rbox(2.15,2.05,2.36,.14,CW,3.18,2.13,0,TRK);rbox(1.5,.42,2.24,.16,M('#aaa59e',{roughness:.6}),2.9,3.26,0,TRK);panel(.78,.02,2.12,M('#aaa59e',{roughness:.6}),3.86,3.165,0);rbox(2.19,.42,2.4,.08,Bdark,3.18,1.3,0,TRK);
+ rbox(.2,.12,2.3,.05,Bdark,4.24,3.12,0,TRK);[-.7,0,.7].forEach(z=>panel(.12,.06,.1,M('#F2A900',{emissive:'#F2A900',emissiveIntensity:.3}),3.6,3.5,z));
+ [-1,1].forEach(sd=>{panel(.02,1.25,.02,M('#c9c9c7'),3.05,2.15,sd*1.19);panel(.16,.04,.03,Bdark,3.95,2.05,sd*1.2);
+  panel(.5,.06,.36,Bdark,3.55,.85,sd*1.08);panel(.5,.06,.36,Bdark,3.55,.55,sd*1.08);
+  const ar=new THREE.Mesh(new THREE.TorusGeometry(.62,.08,8,20,Math.PI),Bdark);ar.position.set(3.35,.5,sd*1.12);TRK.add(ar);
+  const ar2=new THREE.Mesh(new THREE.TorusGeometry(.62,.08,8,20,Math.PI),Bdark);ar2.position.set(-3.0,.5,sd*1.12);TRK.add(ar2);
+  [.62,.82].forEach(y=>panel(3.2,.06,.04,M('#9a9ea2',{metalness:.6,roughness:.35}),-.8,y,sd*1.15))});
+ cyl(.26,1.1,M('#cfd2d4',{metalness:.7,roughness:.3}),1.0,.78,1.0,TRK,'x');cyl(.26,1.1,M('#cfd2d4',{metalness:.7,roughness:.3}),1.0,.78,-1.0,TRK,'x');
+ panel(.05,.95,2.1,GL,4.27,2.62,0);[-1,1].forEach(sd=>{panel(.8,.75,.03,GL,3.55,2.65,sd*1.185);panel(.05,.4,.08,Bdark,4.3,2.65,sd*1.33);panel(.3,.05,.05,Bdark,4.2,2.85,sd*1.26)});
+ panel(.28,.5,2.38,Bdark,4.33,1.0,0);[-1,1].forEach(sd=>panel(.04,.14,.36,M('#fffbe8',{emissive:'#fff3c4',emissiveIntensity:.5}),4.48,1.45,sd*.8));
+ panel(.04,.42,1.5,Bdark,4.27,1.72,0);[1.6,1.72,1.84].forEach(y=>panel(.02,.03,1.4,M('#8a8e92',{metalness:.6}),4.3,y,0));
+ const tWheels=[];[[-3.0,.95],[-3.0,-.95],[3.35,.95],[3.35,-.95]].forEach(([x,z])=>wheel(.5,.36,TRK,x,.5,z,tWheels));
+ const TCX=0;                         // truck centre in its own coordinates (between the axles)
+ const TRUCK_S0=0;                    // where it waits at the dock, on the road
+
+ /* ---------- scroll progress -> objects ---------- */
+ // when the truck is at road position s, both axles sit on the centre line, so it turns without leaving the road
+ const placeTruck=s=>{const pf=P(s+3.35),pr=P(s-3.0),ha=Math.atan2(pf.z-pr.z,pf.x-pr.x);const x=pr.x+Math.cos(ha)*3.0,z=pr.z+Math.sin(ha)*3.0;
+  TRK.position.set(x,0,z);TRK.rotation.y=-ha;return{x,z,ha}};
+ // truck road position by progress: still while loading, slow start, steady through the cards, then the slow wide turn
+ const truckS=u=>lin(u,[[0,0],[.33,0],[.36,1.5],[.56,48],[.66,70],[.73,XA-4],[.83,XA+ARC+4],[1,XA+ARC+124]]);
+ const forkX=u=>key(u,[[0,-27],[.1,-27],[.16,PALLET0-.85],[.18,PALLET0-.85],[.25,BX0-.25],[.27,BX0-.25],[.32,-24],[1,-24]]);
+ const forkY=u=>key(u,[[0,0],[.16,0],[.19,.45],[.21,BY0+.38],[.25,BY0+.38],[.26,BY0+.29],[.27,BY0+.2],[1,BY0+.2]]);
+ function updateScene(u){
+  const fx=forkX(u),fy=forkY(u);F.position.set(fx,0,0);FC.position.y=fy;fWheels.forEach(w=>w.rotation.z=-fx/.33);
+  const tr=placeTruck(truckS(u));tWheels.forEach(w=>w.rotation.z=-truckS(u)/.5);
+  // the pallet rides the forks, then stays inside the truck: reparented once, never copied
+  if(u<.265){if(PB.parent!==S)S.add(PB);const held=u>=.17;PB.position.set(held?fx+.85:PALLET0,held?Math.max(0,fy-.08):0,0);PB.rotation.set(0,0,0)}
+  else if(PB.parent!==TRK){TRK.add(PB);PB.position.set(BX0+.6,BY0+.12,0);PB.rotation.set(0,0,0)}
+  doors.forEach(g=>g.rotation.y=g.userData.sd*.56*Math.PI*(1-sst(.29,.33,u))*sst(.06,.12,u));
+  word.position.x=tr.x*.55+34;wordM.opacity=sst(.3,.38,u)*(1-sst(.56,.62,u));word.visible=wordM.opacity>.003;
+  signs.forEach(o=>{const on=tr.z>o.z-4&&u>.7;if(on!==o.lit){o.lit=on;o.m.material.map=on?o.on:o.off;o.m.material.needsUpdate=true}});
+  return tr}
+
+ /* ---------- updateCameraByProgress: the only place the camera is set ----------
+    Spherical coordinates round a target: radius r, polar angle phi from straight up, azimuth theta (0 = the +z side of the road).
+    Phase 1 (side): phi 90deg, the near side of the truck square to the screen.
+    Phase 2 (transition): phi eases from 90deg to 3deg while the target keeps riding the truck, so it never leaves the centre.
+    Phase 3 (top): phi 3deg, nearly straight down; screen up is -z, so the road's turn toward +z reads as "down". */
+ const tgt=new THREE.Vector3(),pos=new THREE.Vector3();
+ const fitR=(halfW,halfH)=>{const t=Math.tan(cam.fov*Math.PI/360);return Math.max(halfH/t,halfW/(t*cam.aspect))};
+ const LABEL={x:PALLET0-.5+(232+128)/512,y:.125+.4+.4-(176+106)/410*.8,z:.452};
+ function updateCameraByProgress(u,tr,zoom=0){
+  const ph=lay.ph,t=Math.tan(cam.fov*Math.PI/360);
+  // phase 0: a slow full orbit round the box on its pallet
+  let tx=PALLET0,ty=.6,tz=0,r=fitR(ph?1.1:2.2,1.4),phi=Math.PI/2,th=2*Math.PI*sst(0,.1,u);
+  // follow the forklift to the back of the truck, still from the side
+  const fx=forkX(u),wA=sst(.1,.17,u);tx=mix(tx,Math.min(fx+1.5,BX0+1.2),wA);ty=mix(ty,1.6,wA);r=mix(r,fitR(ph?4.4:7.5,2.4),wA);
+  // phase 1: ride alongside the whole truck
+  const wB=sst(.27,.35,u),side=fitR(ph?5.4:6.4,ph?4.6:4.4);tx=mix(tx,tr.x+Math.cos(tr.ha)*TCX,wB);tz=mix(tz,tr.z,wB);ty=mix(ty,1.9,wB);r=mix(r,side,wB);
+  // phase 2 -> 3: rise over the truck; radius grows so the road and the stops fit when seen from above
+  const wC=sst(.54,.68,u),top=fitR(ph?9:20,ph?26:11);
+  phi=mix(phi,Math.PI/180*3,wC);r=mix(r,top,wC);ty=mix(ty,0,wC);
+  // seen from above, keep the truck a little above centre and make room for the stops on its right
+  const down=sst(XA,XA+ARC,truckS(u));tx+=wC*(ph?7.5:2.5)*down;tz+=wC*(ph?mix(0,-6,down):-3.5);
+  // zoom: straight in toward the waybill on the carton's front face, still level
+  const Wc=R.domElement.clientWidth,Hc=R.domElement.clientHeight,wb=lay.wb||{x:Wc/2,y:Hc/2,w:Wc*.4};
+  if(zoom>0){const zr=.5*Wc/(wb.w*2*t*cam.aspect);tx=mix(tx,LABEL.x,zoom);ty=mix(ty,LABEL.y,zoom);tz=mix(tz,LABEL.z,zoom);r=mix(r,zr,zoom*zoom*(3-2*zoom))}
+  tgt.set(tx,ty,tz);
+  pos.set(tx+r*Math.sin(phi)*Math.sin(th),ty+r*Math.cos(phi),tz+r*Math.sin(phi)*Math.cos(th));
+  cam.position.copy(pos);cam.up.set(0,1,0);cam.lookAt(tgt);
+  // side phases: the near wheel contact (or the pallet's front edge) sits exactly on the black panel's top edge
+  cam.clearViewOffset();cam.updateMatrixWorld();
+  const near=mix(.55,BW/2,wB),gp=new THREE.Vector3(tx,0,tz+near).project(cam);
+  const shift=(1-2*lay.GY-gp.y)*(1-wC)*(1-zoom);
+  const W=R.domElement.clientWidth,H=R.domElement.clientHeight;const zs=zoom*zoom*(3-2*zoom);cam.setViewOffset(W,H,-(wb.x-W/2)*zs,shift*H/2-(wb.y-H/2)*zs,W,H);
+  sun.position.set(tx+14,30,tz+18);sun.target.position.set(tx,0,tz);
+  return{wB,wC,down}}
+
+ T3.resize=()=>{const W=GLC.clientWidth,H=GLC.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};
+ T3.render=(u,zoom=0)=>{const tr=updateScene(u);const c=updateCameraByProgress(u,tr,zoom);R.render(S,cam);return c};
+ T3.dispose=()=>{S.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});R.dispose()};
+ T3.boxRect=()=>{const v=new THREE.Vector3(),r=GLC.getBoundingClientRect();const q=[[-.5,PH3+110/130],[.5,PH3]].map(([x,y])=>{v.set(PALLET0+x,y,.45).project(cam);return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]});return{left:q[0][0],top:q[0][1],width:q[1][0]-q[0][0],height:q[1][1]-q[0][1]}};
+ T3.ok=true;T3.cam=cam;T3.TRK=TRK;T3.R=R;
+}catch(e){if(e)console.error(e);GLC.style.display='none'}
+
+/* HTML that sits over the one canvas: the black panel with the role cards, the big word, the route title.
+   Only these change with progress; the canvas stays mounted the whole time. */
+let tWord='';
+const PH=.19;
+function drawTrip(q){
+ const zoom=0,u=q<PH?0:(q-PH)/(1-PH),hp=cl(q/PH),hand=T3.ok?sst(.9,.96,hp):0;
+ if(q<PH+.02){if(T3.ok)T3.render(0);drawHero(hp)}
+ $('heroArt').style.opacity=(1-hand).toFixed(3);$('me').querySelector('.wb').style.opacity=(1-hand).toFixed(3);
+ $('hfloor').style.opacity=(sst(.76,.9,hp)*(1-hand)).toFixed(3);GLC.style.opacity=hand.toFixed(3);
+ if(hand>=1&&$('heroArt').style.visibility!=='hidden'){$('heroArt').style.visibility='hidden';$('me').style.visibility='hidden'}else if(hand<1&&$('heroArt').style.visibility==='hidden'){$('heroArt').style.visibility='';$('me').style.visibility=''}
+ const c=T3.ok?T3.render(u,zoom):{wB:sst(.27,.35,u),wC:sst(.56,.68,u),down:0};
+ const panel=(1-sst(.5,.545,u))*hand;
+ $('floor').style.opacity=panel.toFixed(3);$('spd').style.opacity=(sst(.34,.38,u)*panel).toFixed(3);
+ $('cards').classList.toggle('on',u>.38&&u<.5);
+ document.querySelectorAll('.cd').forEach((el,i)=>el.classList.toggle('on',u>.39+i*.025&&u<.5));
+ $('spd').textContent=String(Math.round(60*sst(.34,.4,u))).padStart(2,'0')+' KM/H';
+ $('rtTxt').style.opacity=(sst(.66,.71,u)*(lay.ph?1-c.down:1)).toFixed(3)}
+addEventListener('pagehide',()=>{if(T3.ok)T3.dispose()});
 
 /* ---------- replenishment model (same rules as v1) ---------- */
 let S0=null;
@@ -286,9 +566,7 @@ const ITEM={a:{d:20,I0:70,SS:40,PS:60,C:7,MOQ:100,promo:false,hol:false},b:{d:2,
 const KF=[[0,'a',110,3,0],[.07,'a',110,3,0],[.16,'a',110,6,1],[.22,'a',110,6,1],[.29,'a',110,3,2],[.335,'a',110,3,2],
  [.345,'b',2,3,3],[.43,'b',2,3,3],[.53,'b',10,3,4],[.655,'b',10,3,4],
  [.665,'c',230,3,5],[.71,'c',230,3,5],[.78,'c',575,3,6],[.84,'c',575,3,6],[.92,'c',230,2,7],[1,'c',230,2,7]];
-const CAP=['照建議量 110 件、交期 3 天：撐得過整個備貨期。','廠商交貨拉長到 6 天：貨還沒到，就先賣光了。','交期回到 3 天，缺貨消失。所以要把「交期緩衝」算給採購看。',
- '系統建議 2 件：低於最小採購量 10，送不出去。','拉到 10 件：送得出去了，卻同時亮起兩顆審核燈。兩頭都卡。',
- '照建議量 230 件：連假擋住到貨，促銷期間先斷貨。','直接多訂到 2.5 倍：缺貨還在，因為貨根本還沒到，只多亮了兩顆審核燈。','照建議量、提早一天下單：趕在連假前到貨，缺貨消失。多訂不如早訂。'];
+const CAP=(C.buy&&C.buy.captions)||[];
 const BEAT=u=>u<.34?0:u<.66?1:2;
 function at(u){let i=0;while(i<KF.length-2&&KF[i+1][0]<=u)i++;const a=KF[i],b=KF[i+1];
  if(a[1]!==b[1])return {item:u<b[0]?a[1]:b[1],Q:u<b[0]?a[2]:b[2],L:u<b[0]?a[3]:b[3],cap:u<b[0]?a[4]:b[4]};
@@ -329,140 +607,41 @@ function drawSim(u){const s=at(u);S0=Object.assign({},ITEM[s.item],{Q:s.Q,L:s.L}
  if(S0.promo)G.push(['pr','檔期']);if(S0.hol)G.push(['ho','連假不送貨']);if(out.length)G.push(['so','缺貨']);
  $('lgd').innerHTML=G.map(x=>'<span><i class="'+x[0]+'"></i>'+x[1]+'</span>').join('')}
 
-/* ---------- hero: dotted Taiwan in three.js ---------- */
-const LL=(lon,lat)=>[(lon-121.30)*101*8,-(lat-24.99)*111*8];
-const COAST=[[121.54,25.30],[121.74,25.14],[122.00,25.01],[121.83,24.86],[121.87,24.58],[121.62,23.98],[121.38,23.10],[121.15,22.75],[120.90,22.33],[120.85,21.90],[120.70,22.00],[120.58,22.37],[120.27,22.60],[120.10,23.00],[120.10,23.38],[120.18,23.80],[120.40,24.07],[120.50,24.27],[120.65,24.50],[120.90,24.80],[121.05,25.05],[121.30,25.13],[121.40,25.18]].map(q=>LL(q[0],q[1]));
-const NH=LL(121.59,25.08);
-const TOWNS=[['楊梅',[-195,70]],['竹北',[-268,140]],['新竹',[-305,200]],['頭份',[-362,282]],['苑裡',[-500,470]],['大溪',[25,118]],['竹東',[-165,255]],['苗栗',[-372,420]]];
-const hero={ok:false};
-try{
- if(!window.THREE)throw 0;
- const cv=$('gl'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.setClearColor('#050505');
- const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,5,20000);
- const inPoly=(x,z)=>{let c=false;for(let i=0,j=COAST.length-1;i<COAST.length;j=i++){const a=COAST[i],b=COAST[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
- const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,30);gr.addColorStop(0,'#fff');gr.addColorStop(.55,'#fff');gr.addColorStop(1,'#fff0');g.fillStyle=gr;g.beginPath();g.arc(32,32,30,0,7);g.fill();return new THREE.CanvasTexture(c)})();
- // dots on a grid inside the coastline; brighter around Taoyuan, Hsinchu and Miaoli
- const P=[],C=[],st=14;for(let x=-1100;x<=700;x+=st)for(let z=-300;z<=2800;z+=st){const jx=x+(z/st%2?st/2:0);if(!inPoly(jx,z))continue;P.push(jx,0,z);
-  const d=Math.hypot(jx+180,z-220),k=cl(1-d/900);const v=mix(.26,.92,k*k);C.push(v,v,mix(v,.75*v,k))}
- const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));dg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
- const dots=new THREE.Points(dg,new THREE.PointsMaterial({size:7,map:dot,vertexColors:true,transparent:true,depthWrite:false,sizeAttenuation:true}));S.add(dots);
- // coastline as a thin yellow line
- const cg=new THREE.BufferGeometry().setFromPoints(COAST.concat([COAST[0]]).map(q=>new THREE.Vector3(q[0],0,q[1])));
- S.add(new THREE.Line(cg,new THREE.LineBasicMaterial({color:'#FAF054',transparent:true,opacity:.42})));
- // arcs: Neihu (system) to Taoyuan in white dashes; Taoyuan to eight towns in yellow
- const arc=(a,b,h,mat,n=72)=>{const A=new THREE.Vector3(a[0],0,a[1]),Bv=new THREE.Vector3(b[0],0,b[1]),M=A.clone().add(Bv).multiplyScalar(.5);M.y=h;const cu=new THREE.QuadraticBezierCurve3(A,M,Bv);const ge=new THREE.BufferGeometry().setFromPoints(cu.getPoints(n));const l=new THREE.Line(ge,mat);if(mat.isLineDashedMaterial)l.computeLineDistances();S.add(l);return {l,cu,n}};
- const yel=new THREE.LineBasicMaterial({color:'#FAF054'}),wd=new THREE.LineDashedMaterial({color:'#ffffff',dashSize:10,gapSize:8,transparent:true,opacity:.85});
- const A=[arc(NH,[0,0],150,wd)].concat(TOWNS.map(t=>arc([0,0],t[1],Math.hypot(t[1][0],t[1][1])*.32,yel)));
- // little packets running along every yellow arc
- const pk=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({size:16,map:dot,color:'#FAF054',transparent:true,depthWrite:false}));const pkPos=new Float32Array(A.length*2*3);pk.geometry.setAttribute('position',new THREE.BufferAttribute(pkPos,3));S.add(pk);
- // pulse ring at Neihu
- const ring=new THREE.Mesh(new THREE.RingGeometry(14,17,48),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(NH[0],1,NH[1]);S.add(ring);
- const hub=new THREE.Mesh(new THREE.RingGeometry(0,9,32),new THREE.MeshBasicMaterial({color:'#FAF054',side:THREE.DoubleSide}));hub.rotation.x=-Math.PI/2;hub.position.y=1;S.add(hub);
- // labels
- const LB=[['內湖','系統端 · 我在這裡',NH,'r'],['桃園','倉庫 · 派車',[0,0],'l']].map(x=>({p:new THREE.Vector3(x[2][0],0,x[2][1]),big:1,side:x[3],h:x[0]+' <small>'+x[1]+'</small>'})).concat(TOWNS.map(t=>({p:new THREE.Vector3(t[1][0],0,t[1][1]),h:t[0]})));
- LB.forEach(o=>{o.el=document.createElement('div');o.el.className='lb'+(o.big?' big':'');o.el.innerHTML=o.h;$('labels').appendChild(o.el)});
- // camera path: overview of the north with the island pushed right, then a dive into Taoyuan
- const C0={pos:new THREE.Vector3(-140,1250,1180),look:new THREE.Vector3(-190,0,250)},C1={pos:new THREE.Vector3(-20,150,240),look:new THREE.Vector3(-10,0,40)};
- const pos=new THREE.Vector3(),look=new THREE.Vector3(),tmp=new THREE.Vector3();
- let W=0,Hh=0;function size(){W=cv.clientWidth;Hh=cv.clientHeight;R.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix()}
- addEventListener('resize',size);size();
- const t0=performance.now();
- hero.ok=true;
- hero.render=(p,now)=>{const e=ease(cl(p/.9)),tt=(now-t0)/1000;
-  pos.lerpVectors(C0.pos,C1.pos,e);look.lerpVectors(C0.look,C1.look,e);
-  const sway=Math.sin(tt*.25)*.05*(1-e);pos.sub(look).applyAxisAngle(new THREE.Vector3(0,1,0),sway).add(look);
-  cam.position.copy(pos);cam.lookAt(look);
-  // island sits on the right at first so the title has room on the left
-  const off=(innerWidth>820?-.2:0)*W*(1-e);cam.setViewOffset(W,Hh,off,(innerWidth>820?0:.12*Hh)*(1-e),W,Hh);
-  // arcs draw in over the first seconds, packets loop
-  const grow=reduce?1:cl((tt-.6)/2.2);
-  A.forEach((a,i)=>{a.l.geometry.setDrawRange(0,Math.ceil(a.n*cl(grow*1.4-i*.05)))});
-  A.forEach((a,i)=>{for(let k=0;k<2;k++){const f=((tt*.22+i*.13+k*.5)%1),q=a.cu.getPoint(f);const j=(i*2+k)*3;pkPos[j]=q.x;pkPos[j+1]=grow>=1?q.y:-9999;pkPos[j+2]=q.z}});pk.geometry.attributes.position.needsUpdate=true;
-  const rs=1+(tt*.8%1)*2.2;ring.scale.set(rs,rs,rs);ring.material.opacity=1-(tt*.8%1);
-  dots.material.size=mix(7,3.2,e);
-  R.render(S,cam);
-  // labels follow their anchors; small town tags fade out as we dive in
-  const placed=[];
-  LB.forEach(o=>{tmp.copy(o.p).project(cam);const vis=tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;let a=vis?(o.big?1-sst(.55,.8,p):(1-sst(.25,.5,p))*sst(.3,.9,grow)):0;
-   const w=o.el.offsetWidth,h=o.el.offsetHeight,px=(tmp.x*.5+.5)*W,py=(-tmp.y*.5+.5)*Hh;
-   let x=o.side==='r'?px+14:o.side==='l'?px-w-14:px-w/2,y=o.side?py-h/2:py-h-10;
-   if(o.side==='r'&&x+w>W-12){x=px-w/2;y=py-h-14}x=cl(x,8,W-w-8);y=cl(y,58,Hh-h-8);
-   const box=[x-4,y-3,x+w+4,y+h+3];
-   if(a>0&&placed.some(q=>box[0]<q[2]&&box[2]>q[0]&&box[1]<q[3]&&box[3]>q[1]))a=0;if(a>.05)placed.push(box);
-   o.el.style.opacity=a.toFixed(2);o.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'})}
-}catch(err){$('gl').style.background='#050505'}
-
-/* ---------- load-out scene ---------- */
-const ld={road:$('road')};
-{const ST=[['01','採購','算對要買多少'],['02','建單','看得懂的錯誤表'],['03','排趟次','調度員自己的欄位'],['04','驗收','擋下自動調派的漏洞'],['05','出車','司機只看他要的'],['06','回單','帳也要對得起來']];
- ld.st=ST.map((t,i)=>{const y=1000+i*360,g=document.createElementNS('http://www.w3.org/2000/svg','g');
-  g.innerHTML='<line x1="1196" x2="1240" y1="'+y+'" y2="'+y+'" stroke="#0b0b0b" stroke-width="3"/><rect class="sb" x="1240" y="'+(y-52)+'" width="400" height="104" fill="#fff" stroke="#0b0b0b" stroke-width="3"/>'+
-  '<rect class="sn" x="1240" y="'+(y-52)+'" width="74" height="104" fill="#0b0b0b"/><text x="1277" y="'+(y+12)+'" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="30" fill="#FAF054">'+t[0]+'</text>'+
-  '<text x="1338" y="'+(y-6)+'" font-weight="900" font-size="38" fill="#0b0b0b">'+t[1]+'</text><text x="1338" y="'+(y+32)+'" font-size="22" fill="#555">'+t[2]+'</text>';
-  $('stations').appendChild(g);return {g,y}})}
-const L0=ld.road.getTotalLength();
-const lerpK=(u,k)=>{let i=0;while(i<k.length-2&&k[i+1][0]<=u)i++;const a=k[i],b=k[i+1];return mix(a[1],b[1],sst(a[0],b[0],u))};
-function drawLoad(u){
- // gantry: trolley x, spreader top y; container rides the spreader between pick-up and set-down
- const xt=lerpK(u,[[0,1220],[.24,1220],[.33,540],[1,540]]);
- const ys=lerpK(u,[[0,300],[.08,300],[.15,386],[.16,386],[.23,236],[.24,236],[.33,236],[.40,446],[.41,446],[.45,300],[1,300]]);
- const tx=lerpK(u,[[0,0],[.45,0],[.55,1250],[1,1250]]);
- let bx,by;if(u<.155){bx=1220;by=400}else if(u<.405){bx=xt;by=ys+14}else{bx=540+tx;by=460}
- $('trolley').setAttribute('x',xt-65);
- [['cb1',-44],['cb2',44]].forEach(c=>{const l=$(c[0]);l.setAttribute('x1',xt+c[1]);l.setAttribute('x2',xt+c[1]);l.setAttribute('y1',160);l.setAttribute('y2',ys)});
- $('spreader').setAttribute('transform','translate('+xt+','+ys+')');
- $('box').setAttribute('transform','translate('+bx+','+by+')');
- $('truckS').setAttribute('transform','translate('+tx+',0)');
- $('side').setAttribute('opacity',(1-sst(.5,.535,u)).toFixed(3));$('topv').setAttribute('opacity',sst(.54,.575,u).toFixed(3));
- // top view: the cab front runs along the road; the trailer points back along it
- const s=mix(560,L0-420,sst(.56,1,u)),P=ld.road.getPointAtLength(s),Rr=ld.road.getPointAtLength(Math.max(0,s-400));
- const ang=Math.atan2(P.y-Rr.y,P.x-Rr.x)*180/Math.PI;
- $('truckT').setAttribute('transform','translate('+P.x.toFixed(1)+','+P.y.toFixed(1)+') rotate('+ang.toFixed(2)+')');
- const cx=cl(P.x-760,0,360),cy=Math.max(0,P.y-430);$('world').setAttribute('transform','translate('+(-cx).toFixed(1)+','+(-cy).toFixed(1)+')');
- ld.st.forEach(o=>{const on=P.y>=o.y-40;o.g.querySelector('.sb').setAttribute('fill',on?'#FAF054':'#fff')});
- $('topTxt').setAttribute('opacity',sst(.6,.68,u).toFixed(3))}
-
 /* ---------- stats count up with scroll ---------- */
 const stats=[...document.querySelectorAll('.stat b')];
 
 /* ---------- navigation: clicker / arrow keys glide to the next beat ---------- */
-const navEl=$('nav');secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+s.dataset.nav;b.onclick=()=>glide(s.offsetTop+(s.id==='hero'?0:s.id==='buy'?stopsOf(s)[0]-s.offsetTop:0));navEl.appendChild(b)});
-const HOLD=[.035,.19,.31,.39,.6,.69,.81,.96];
-function stopsOf(s){const r=s.offsetHeight-innerHeight;return s.id==='buy'?HOLD.map(u=>s.offsetTop+u*r):[s.offsetTop]}
-const LHOLD=[.02,.245,.435,.6,.79,.985];
-function stops(){const h=$('hero'),n=$('nums'),l=$('load'),lr=l.offsetHeight-innerHeight;return [0,h.offsetTop+(h.offsetHeight-innerHeight)*.42,n.offsetTop+n.offsetHeight*.08].concat(LHOLD.map(u=>l.offsetTop+u*lr),stopsOf($('buy')),[$('end').offsetTop]).map(Math.round)}
+const navEl=$('nav');secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+s.dataset.nav;b.onclick=()=>glide(stopsOf(s)[0]);navEl.appendChild(b)});
+const HOLDS={trip:[0,0.0855,0.1932,0.271,0.3398,0.3966,0.4411,0.4897,0.5181,0.5464,0.5707,0.676,0.7489,0.7813,0.8218,0.8623,0.8825,0.9012,0.919,0.9376,0.9563,0.9798],buy:[.035,.19,.31,.39,.6,.69,.81,.96]};
+function stopsOf(s){const r=s.offsetHeight-innerHeight,h=HOLDS[s.id];return h?h.map(u=>s.offsetTop+u*r):[s.offsetTop]}
+function stops(){return secs.flatMap(stopsOf).map(Math.round)}
 let tw=null;
 function glide(y){y=cl(y,0,document.documentElement.scrollHeight-innerHeight);if(reduce){scrollTo(0,y);return}
  const y0=scrollY,d=Math.abs(y-y0),dur=cl(500+d*.45,700,1600),t0=performance.now();tw={y};
  const f=n=>{if(!tw||tw.y!==y)return;const k=cl((n-t0)/dur);scrollTo(0,y0+(y-y0)*ease(k));if(k<1)requestAnimationFrame(f);else tw=null};requestAnimationFrame(f)}
 function step(dir){const S=stops(),cur=tw?tw.y:scrollY;const nx=dir>0?S.find(y=>y>cur+4):[...S].reverse().find(y=>y<cur-4);if(nx!=null)glide(nx)}
-addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1)}});
+addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1)}});
 addEventListener('wheel',()=>{tw=null},{passive:true});addEventListener('touchstart',()=>{tw=null},{passive:true});
+$('go').onclick=()=>step(1);
 
 /* ---------- one loop drives everything ---------- */
-let last=performance.now();
+let last=performance.now();layout();if(document.fonts)document.fonts.ready.then(layout);addEventListener('resize',layout);if(T3.ok)T3.render(0);
+function vis(el){const r=el.getBoundingClientRect();return r.bottom>-20&&r.top<innerHeight+20}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=reduce?1:1-Math.exp(-dt*7);
- const hT=prog($('hero')),bT=prog($('buy')),lT=prog($('load'));sm.hero+=(hT-sm.hero)*k;sm.buy+=(bT-sm.buy)*k;sm.load+=(lT-sm.load)*k;
- {const r=$('load').getBoundingClientRect();if(r.bottom>-50&&r.top<innerHeight+50)drawLoad(cl(sm.load));navEl.style.opacity=(r.top<innerHeight*.5&&r.bottom>innerHeight*.5)?0:1}
+ for(const id of ['trip','buy']){sm[id]+=(prog($(id))-sm[id])*k}
+ if(vis($('trip')))drawTrip(cl(sm.trip));
  const nr=$('nums').getBoundingClientRect(),nT=cl((innerHeight-nr.top)/(innerHeight*.9));sm.nums+=(nT-sm.nums)*k;
- // hero
- const p=sm.hero;
- if(p<1.001&&$('hero').getBoundingClientRect().bottom>0){if(hero.ok)hero.render(p,now);
-  $('heroTxt').style.transform='translateY('+(-p*30).toFixed(2)+'vh)';$('heroTxt').style.opacity=(1-sst(.05,.4,p)).toFixed(3);$('shade').style.opacity=(1-sst(.1,.5,p)).toFixed(3);
-  $('cue').style.opacity=(1-sst(0,.08,p)).toFixed(3);
-  $('white').style.opacity=sst(.72,.97,p).toFixed(3)}
- // numbers
  stats.forEach((b,i)=>{const v=ease(cl(sm.nums*1.25-i*.12));b.textContent=Math.round(+b.dataset.n*v)+(b.dataset.s||'')});
  // procurement
- const u=cl(sm.buy),bi=BEAT(u);drawSim(u);
- document.querySelectorAll('.beat').forEach((el,i)=>el.classList.toggle('on',i===bi));
- [...$('rail').children].forEach((el,i)=>{el.classList.toggle('on',i===bi);el.style.setProperty('--f',cl((u-[0,.34,.66][i])/[.34,.32,.34][i]).toFixed(3))});
- $('beatNo').textContent=String(bi+1).padStart(2,'0')+' / 03';
- // the chart dips briefly when the item changes, so the switch reads as a new example
- const near=Math.min(Math.abs(u-.34),Math.abs(u-.66));$('chartWrap').style.opacity=(near<.012?.25+near/.012*.75:1).toFixed(2);
- // chrome
+ if(vis($('buy'))){const u=cl(sm.buy),bi=BEAT(u);drawSim(u);
+  document.querySelectorAll('.beat').forEach((el,i)=>el.classList.toggle('on',i===bi));
+  [...$('rail').children].forEach((el,i)=>{el.classList.toggle('on',i===bi);el.style.setProperty('--f',cl((u-[0,.34,.66][i])/[.34,.32,.34][i]).toFixed(3))});
+  $('beatNo').textContent=String(bi+1).padStart(2,'0')+' / 03';
+  const near=Math.min(Math.abs(u-.34),Math.abs(u-.66));$('chartWrap').style.opacity=(near<.012?.25+near/.012*.75:1).toFixed(2)}
+ // chrome: the side nav steps aside over the full-bleed scenes
  const max=document.documentElement.scrollHeight-innerHeight;$('bar').style.width=(scrollY/max*100).toFixed(2)+'%';
  const mid=scrollY+innerHeight*.5;[...navEl.children].forEach((b,i)=>{const s=secs[i];b.classList.toggle('on',mid>=s.offsetTop&&mid<s.offsetTop+s.offsetHeight)});
+ const full=['trip'].some(id=>{const r=$(id).getBoundingClientRect();return r.top<innerHeight*.5&&r.bottom>innerHeight*.5});navEl.style.opacity=full?0:1;
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 </script>
