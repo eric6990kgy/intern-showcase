@@ -16,8 +16,9 @@
  --mono:"JetBrains Mono",Consolas,"Noto Sans TC",monospace;--sans:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+:root{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
 .two{font-weight:900;line-height:1.08;letter-spacing:-.02em;margin:0}
-.two .g{color:var(--mute);display:block}.two .b{display:block}
+.two .g{color:var(--mute);display:block}.two .b{display:block}.two .g,.two .b{white-space:nowrap}
 mark{background:none;color:inherit;padding:0}
 .kick{font:700 12px var(--mono);letter-spacing:.08em;margin:0 0 20px;display:flex;gap:10px;align-items:center}
 .kick::before{content:"";width:10px;height:10px;background:var(--hl);flex:none}
@@ -37,7 +38,7 @@ mark{background:none;color:inherit;padding:0}
 #heroGrid{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:4vw;padding:90px max(130px,8vw) 80px clamp(20px,6vw,96px)}
 #heroGrid .bw{position:absolute;left:-1vw;bottom:-4vw;font:900 min(27vw,44vh)/.8 var(--sans);letter-spacing:-.04em;color:var(--g1);white-space:nowrap;pointer-events:none;user-select:none}
 #heroGrid>div{position:relative}
-#heroGrid h1{font:900 clamp(60px,9.6vw,164px)/1.02 var(--sans);letter-spacing:-.03em;margin:0}
+#heroGrid h1{font:900 clamp(60px,9.6vw,164px)/1.02 var(--sans);letter-spacing:-.03em;margin:0;white-space:nowrap}
 #heroGrid .sub{font-size:clamp(17px,1.4vw,22px);margin:26px 0 0;max-width:30em;color:#333}
 #go{all:unset;cursor:pointer;margin-top:38px;display:inline-flex;align-items:center;gap:14px;background:var(--ink);color:#fff;font:700 15px var(--mono);letter-spacing:.06em;padding:16px 22px}
 #go i{display:grid;place-items:center;width:26px;height:26px;background:var(--hl);color:var(--ink);font-style:normal}
@@ -62,7 +63,7 @@ mark{background:none;color:inherit;padding:0}
 #me .wb .r{opacity:1;transform:none}#me .wb{transform-origin:0 0;will-change:transform}
 .wb .bc{display:flex;align-items:flex-end;gap:16px;padding:12px 20px 18px;border-top:1px solid var(--g2)}
 .wb .bc svg{height:44px;width:auto;flex:none}
-.wb .bc span{font:700 12px var(--mono);letter-spacing:.12em}
+.wb .bc span{font:700 12px var(--mono);letter-spacing:.12em;white-space:nowrap}
 
 /* 03 numbers */
 #nums{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:center;padding:14vh max(130px,8vw) 14vh clamp(20px,6vw,96px)}
@@ -87,6 +88,7 @@ mark{background:none;color:inherit;padding:0}
 .cd i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--hl);color:var(--ink);font:700 14px var(--mono);font-style:normal;margin-bottom:16px}
 .cd h3{font:900 clamp(26px,2.6vw,44px)/1.1 var(--sans);margin:0 0 12px;letter-spacing:-.01em}
 .cd p{margin:0;color:#bdbdbd;font-size:clamp(14px,1.05vw,17px);line-height:1.6}
+.ph{white-space:nowrap}
 
 /* 05 route from above */
 #rtTxt{opacity:0}
@@ -259,6 +261,8 @@ const lin=(u,k)=>{if(u<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(u<=
 const key=(u,k)=>{let i=0;while(i<k.length-2&&k[i+1][0]<=u)i++;const a=k[i],b=k[i+1];return mix(a[1],b[1],sst(a[0],b[0],u))};
 
 /* ---------- fill the page from content.js ---------- */
+// numbers stay glued to the words beside them ("2 倍" never splits); spaces between Latin words are left alone
+(function glue(o){for(const k in o){const v=o[k];if(typeof v==='string')o[k]=v.replace(/(\d) (?=[^\x00-\x7F])/g,'$1\u00a0').replace(/([^\x00-\x7F]) (?=\d)/g,'$1\u00a0').replace(/([=+−]) (?=\S)/g,'$1\u00a0');else if(v&&typeof v==='object')glue(v)}})(C);
 document.querySelectorAll('[data-c]').forEach(el=>{const v=get(el.dataset.c);if(v!=null)el.innerHTML=v});
 document.title=(C.bar&&C.bar.left)||document.title;
 if(C.me){
@@ -334,7 +338,10 @@ const lay={ph:false,GY:.6};
 function fitMe(){const me=$('me');if(!me)return;const st=me.style;st.zoom=1;st.width=st.height='';st.right=st.bottom='';
  const need=me.scrollHeight,have=innerHeight,z=need>have+2?Math.max(.55,have/need):1;
  if(z<1){st.zoom=z.toFixed(3);st.right=st.bottom='auto';st.width=(100/z).toFixed(2)+'vw';st.height=(100/z).toFixed(2)+'vh'}}
-function layout(){fitMe();const me=$('me'),wb=me&&me.querySelector('.wb');if(wb){const a=me.getBoundingClientRect(),b=wb.getBoundingClientRect();lay.wb={x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2,w:b.width}}
+function fitTitle(){const h=document.querySelector('#heroGrid h1');if(!h)return;h.style.fontSize='';const w=h.clientWidth,sw=h.scrollWidth;if(sw>w)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*w/sw*.98).toFixed(1)+'px'}
+function fitTwo(){document.querySelectorAll('.two').forEach(h=>{h.style.fontSize='';if(!h.offsetParent&&getComputedStyle(h).position!=='fixed'&&!h.getClientRects().length)return;const w=h.clientWidth;if(!w)return;let sw=0;h.querySelectorAll('.g,.b').forEach(l=>{sw=Math.max(sw,l.scrollWidth)});if(sw>w)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*w/sw*.98).toFixed(1)+'px'})}
+function fitCards(){document.querySelectorAll('.cd p').forEach(p=>{if(!p.dataset.ph){p.innerHTML=p.innerHTML.split(/(?<=[，。、；：！？])/).map(t=>'<span class="ph">'+t+'</span>').join('');p.dataset.ph=1}p.style.fontSize='';const w=p.clientWidth;if(!w)return;let sw=0;p.querySelectorAll('.ph').forEach(x=>{sw=Math.max(sw,x.getBoundingClientRect().width)});if(sw>w)p.style.fontSize=(parseFloat(getComputedStyle(p).fontSize)*w/sw*.98).toFixed(1)+'px'})}
+function layout(){fitTitle();fitTwo();fitCards();fitMe();const me=$('me'),wb=me&&me.querySelector('.wb');if(wb){const a=me.getBoundingClientRect(),b=wb.getBoundingClientRect();lay.wb={x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2,w:b.width}}
  lay.ph=innerWidth<820;lay.GY=lay.ph?.47:.6;$('floor').style.top=(lay.GY*100)+'%';$('tw').style.bottom=((1-lay.GY)*100)+'%';if(T3.ok)T3.resize()}
 try{
  if(!window.THREE)throw 0;
