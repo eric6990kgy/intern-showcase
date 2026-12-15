@@ -446,8 +446,12 @@ try{
   const w=g.measureText(TL).width,sw=TL2?big*.9:0,tot=w+sw;g.fillStyle='#f6f6f4';g.fillRect(cx-tot/2-big*.6,cy-big*.95,tot+big*1.2,big*1.55);
   g.fillStyle='#111';g.textBaseline='alphabetic';g.fillText(TL,cx-tot/2,cy+big*.2);
   if(TL2){if('letterSpacing' in g)g.letterSpacing='2px';g.font='500 '+Math.round(big*.36)+'px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillText(TL2.slice(0,2),cx+tot/2-sw+big*.25,cy-big*.18);g.fillText(TL2.slice(2),cx+tot/2-sw+big*.25,cy+big*.24)}};
- const sideTex=tex(2048,832,(g,w,h)=>{ribs(g,w,h,true);g.fillStyle='#cfcfcd';g.fillRect(0,0,w,26);g.fillRect(0,h-40,w,40);label(g,w*.48,h*.5,150)});
- const roofTex=tex(2048,784,(g,w,h)=>{ribs(g,w,h,true);g.fillStyle='#c9c9c7';g.fillRect(0,0,w,20);g.fillRect(0,h-20,w,20);{let big=230;g.font='600 '+big+'px Jost,Futura,"Century Gothic","Avenir Next",sans-serif';if('letterSpacing' in g)g.letterSpacing=Math.round(big*.07)+'px';const tw=g.measureText(TL).width;if(tw>w*.9)big=Math.floor(big*w*.9/tw);label(g,w*.5,h*.5,big,'600',.07,false)}});
+ // the name is painted on its own transparent sheets (one per side, one on the roof) so it can hand over from side to roof
+ // as the camera rises: only one name is ever on screen, never the side and the roof together
+ const sideTex=tex(2048,832,(g,w,h)=>{ribs(g,w,h,true);g.fillStyle='#cfcfcd';g.fillRect(0,0,w,26);g.fillRect(0,h-40,w,40)});
+ const sideLabTex=tex(2048,832,(g,w,h)=>{g.clearRect(0,0,w,h);label(g,w*.48,h*.5,150)});
+ const roofTex=tex(2048,784,(g,w,h)=>{ribs(g,w,h,true);g.fillStyle='#c9c9c7';g.fillRect(0,0,w,20);g.fillRect(0,h-20,w,20)});
+ const roofLabTex=tex(2048,784,(g,w,h)=>{g.clearRect(0,0,w,h);let big=230;g.font='600 '+big+'px Jost,Futura,"Century Gothic","Avenir Next",sans-serif';if('letterSpacing' in g)g.letterSpacing=Math.round(big*.07)+'px';const tw=g.measureText(TL).width;if(tw>w*.9)big=Math.floor(big*w*.9/tw);label(g,w*.5,h*.5,big,'600',.07,false)});
  const doorTex=tex(512,1088,(g,w,h)=>{g.fillStyle='#ececea';g.fillRect(0,0,w,h);g.fillStyle='#d5d5d3';g.fillRect(0,0,w,16);g.fillRect(0,h-16,w,16);
   g.fillStyle='#9a9ea2';[w*.3,w*.7].forEach(x=>g.fillRect(x-7,30,14,h-60));g.fillStyle='#6d7276';[200,540,880].forEach(y=>{g.fillRect(w-36,y,28,60)})});
  const BM=M('#f3f3f1',{roughness:.55}),Bdark=M('#1a1a1a',{roughness:.7});
@@ -461,6 +465,15 @@ try{
  panel(.06,BH,BW,BM,BX0+BL-.03,BY0+BH/2,0);                               // front wall
  [[BX0,1],[BX0,-1],[BX0+BL,1],[BX0+BL,-1]].forEach(([x,sd])=>cyl(.07,BH,M('#e6e6e4'),x,BY0+BH/2,sd*(BW/2-.02),TRK));
  [[0,BY0+BH-.02],[0,BY0+.02]].forEach(([,y])=>panel(.14,.12,BW+.04,Bdark,BX0+.05,y,0)); // rear frame
+ // name sheets: just outside the near and far sides and the roof, same lighting as the panels under them
+ const labM=(t,c)=>M(c,{map:t,roughness:.5,metalness:.05,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ const sideLabM=labM(sideLabTex,'#fff'),roofLabM=labM(roofLabTex,'#bbbab9');
+ const sheet=(w,h,m,x,y,z,rx,ry)=>{const e=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);e.position.set(x,y,z);e.rotation.set(rx,ry,0);TRK.add(e);return e};
+ const sideSheets=[sheet(BL,BH,sideLabM,bx,BY0+BH/2,BW/2+.004,0,0),sheet(BL,BH,sideLabM,bx,BY0+BH/2,-BW/2-.004,0,Math.PI)];
+ const roofSheet=sheet(BL,BW,roofLabM,bx,BY0+BH+.004,0,-Math.PI/2,0);
+ // wC: 0 = side view, 1 = straight down. The side name leaves first, then the roof name arrives: a short gap, no overlap
+ const nameHandover=wC=>{const s=1-sst(.15,.42,wC),r=sst(.55,.85,wC);sideLabM.opacity=s;roofLabM.opacity=r;
+  sideSheets.forEach(e=>e.visible=s>.003);roofSheet.visible=r>.003;return{s,r}};
  const doors=[1,-1].map(sd=>{const g=new THREE.Group();g.position.set(BX0-.02,BY0,sd*BW/2);TRK.add(g);
   const d=new THREE.Mesh(new THREE.BoxGeometry(.05,BH-.08,BW/2-.02),[doorMat,doorMat,BM,BM,BM,BM]);d.position.set(0,BH/2,-sd*(BW/4));d.castShadow=true;g.add(d);g.userData.sd=sd;return g});
  // chassis, skirts, lights
@@ -539,7 +552,7 @@ try{
   return{wB,wC,down}}
 
  T3.resize=()=>{const W=GLC.clientWidth,H=GLC.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};
- T3.render=(u,zoom=0)=>{const tr=updateScene(u);const c=updateCameraByProgress(u,tr,zoom);R.render(S,cam);return c};
+ T3.render=(u,zoom=0)=>{const tr=updateScene(u);const c=updateCameraByProgress(u,tr,zoom);c.names=nameHandover(c.wC);R.render(S,cam);return c};
  T3.dispose=()=>{S.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});R.dispose()};
  T3.boxRect=()=>{const v=new THREE.Vector3(),r=GLC.getBoundingClientRect();const q=[[-.5,PH3+110/130],[.5,PH3]].map(([x,y])=>{v.set(PALLET0+x,y,.45).project(cam);return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]});return{left:q[0][0],top:q[0][1],width:q[1][0]-q[0][0],height:q[1][1]-q[0][1]}};
  T3.ok=true;T3.cam=cam;T3.TRK=TRK;T3.R=R;
