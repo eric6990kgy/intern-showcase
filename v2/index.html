@@ -673,14 +673,16 @@ function valsHTML(Q,L,S,cnt){return '<span'+(cnt?' class="cnt"':'')+'>請購量 
 function drawSim(u,now){const t=at(u),tk=t.item+t.Q+'/'+t.L+'/'+t.cap;
  if(!simOn||(!simAnim&&tk===simOn.k))return simOn?void 0:showStep(t,tk);
  if(simAnim&&simAnim.k===tk){}                                                   // already counting toward this step
- else if(tk===simOn.k)simAnim=null;                                             // scrolled back before the count landed
- else if(reduce||t.item!==simOn.s.item||(t.Q===simCur.Q&&t.L===simCur.L))return showStep(t,tk); // a new case, or nothing to count
- else simAnim={k:tk,s:t,from:{Q:simCur.Q,L:simCur.L},t0:now};
- if(!simAnim){simCur={Q:simOn.s.Q,L:simOn.s.L};$('vals').innerHTML=valsHTML(simCur.Q,simCur.L,simOn.S);return}
- const k=cl((now-simAnim.t0)/500),e=1-Math.pow(1-k,3);
+ else if(reduce||t.item!==simOn.s.item||(tk!==simOn.k&&t.Q===simCur.Q&&t.L===simCur.L))return showStep(t,tk); // a new case, or nothing to count
+ else simAnim={k:tk,s:t,from:{Q:simCur.Q,L:simCur.L},t0:now};          // a new step, or back to the shown one before the count landed
+ // the count: quantity and lead time run to the new step in 600 ms and the curve reshapes with them, frame by frame,
+ // so one step flows into the next; the caption and the four verdict lights wait for the landing, then switch
+ const k=cl((now-simAnim.t0)/600),e=1-Math.pow(1-k,3);
  if(k>=1)return showStep(simAnim.s,simAnim.k);
- simCur={Q:Math.round(mix(simAnim.from.Q,simAnim.s.Q,e)),L:Math.round(mix(simAnim.from.L,simAnim.s.L,e))};
- $('vals').innerHTML=valsHTML(simCur.Q,simCur.L,simOn.S,true)}
+ const Q=Math.round(mix(simAnim.from.Q,simAnim.s.Q,e)),L=Math.round(mix(simAnim.from.L,simAnim.s.L,e));
+ if(simCur.Q===Q&&simCur.L===L&&k>0)return;simCur={Q,L};
+ S0=Object.assign({},ITEM[simAnim.s.item],{Q,L});drawChart(calc());
+ $('vals').innerHTML=valsHTML(Q,L,simOn.S,true)}
 function showStep(s,k){simAnim=null;S0=Object.assign({},ITEM[s.item],{Q:s.Q,L:s.L});simCur={Q:s.Q,L:s.L};
  const r=calc(),n=nfmt;simOn={s,k,S:r.S};
  $('cap').innerHTML='<b>'+String(s.cap+1).padStart(2,'0')+'</b><span>'+CAP[s.cap]+'</span>';
@@ -692,6 +694,9 @@ function showStep(s,k){simAnim=null;S0=Object.assign({},ITEM[s.item],{Q:s.Q,L:s.
  L.push(x2>2?['warn','送主管審核','建議量的 '+x2.toFixed(1)+' 倍']:['','倍數正常','建議量的 '+x2.toFixed(1)+' 倍']);
  L.push(r.cover>S0.C*2?['warn','送主管審核','供貨 '+r.cover.toFixed(1)+' 天，超過 '+S0.C*2+' 天']:['','供貨天數正常','供貨 '+r.cover.toFixed(1)+' 天']);
  $('lights').innerHTML=L.map(l=>'<div class="lt '+l[0]+'"><b>'+l[1]+'</b>'+l[2]+'</div>').join('');
+ drawChart(r)}
+// the stock curve and its legend for whatever S0 holds now (a step, or a moment of the count between two steps)
+function drawChart(r){const n=nfmt;
  const N=r.N,W=640,H=230,ml=40,mr=12,mt=14,mb=26,iw=W-ml-mr,ih=H-mt-mb;
  const top=Math.max(...r.inv,S0.SS+r.PS,S0.Q*.6,10)*1.15,X=t=>ml+t*iw/N,Y=v=>mt+ih-cl(v/top,0,1.05)*ih;
  let g='';
