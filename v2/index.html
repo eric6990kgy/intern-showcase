@@ -98,8 +98,10 @@ mark{background:none;color:inherit;padding:0}
 #cards.on .kick{visibility:visible}
 #cards .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
 /* role cards: each card's content rises from behind the card's own edge (a mask, not a fade), 60 ms apart */
-.cd{overflow:hidden;pointer-events:auto}
-.ci{position:relative;isolation:isolate;padding:0 clamp(14px,2vw,30px) 4px;border-left:1px solid #333;transform:translateY(102%);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+/* the inner block fills the whole card (cards in a row are as tall as the tallest one), so when it is pushed down
+   by its own height it is fully out of sight: a shorter card can't leave its number showing at the top */
+.cd{overflow:hidden;pointer-events:auto;display:flex;flex-direction:column}
+.ci{flex:1 0 auto;position:relative;isolation:isolate;padding:0 clamp(14px,2vw,30px) 4px;border-left:1px solid #333;transform:translateY(102%);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 .cd.on .ci{transform:none}
 .cd:not(.on) .ci{transition:none}
 /* hover spotlight: a soft patch of light under the pointer, inside the card only */
