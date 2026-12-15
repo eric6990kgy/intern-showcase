@@ -456,10 +456,7 @@ try{
 
  /* the box and its pallet */
  const kraft=(g,w,h)=>{g.fillStyle='#c9a27a';g.fillRect(0,0,w,h);for(let i=0;i<1500;i++){g.fillStyle='rgba(80,52,25,'+(rnd()*.06).toFixed(3)+')';g.fillRect(rnd()*w,rnd()*h,2,2)}};
- // the carton's front face is the 2D box's front, at 4px per unit, waybill label included; the other sides are the same
- // carton without the label, so the waybill is never seen on two faces at once while the camera circles the box
- const cartonPlain=tex(520,440,(g,w,h)=>{const k=4;g.fillStyle=BOXC.body;g.fillRect(0,0,w,h);g.fillStyle=BOXC.top;g.fillRect(0,0,w,7*k);g.fillStyle=BOXC.tape;g.fillRect(0,22*k,w,9*k);
-  g.strokeStyle=BOXC.ink;g.lineWidth=3*k;g.lineCap='butt';[16,32].forEach(x=>{g.beginPath();g.moveTo(x*k,64*k);g.lineTo(x*k,44*k);g.moveTo((x-6)*k,51*k);g.lineTo(x*k,44*k);g.lineTo((x+6)*k,51*k);g.stroke()})});
+ // every face of the 3D carton is the 2D box's front, at 4px per unit, waybill label included
  const cartonSide=tex(520,440,(g,w,h)=>{const k=4;g.fillStyle=BOXC.body;g.fillRect(0,0,w,h);g.fillStyle=BOXC.top;g.fillRect(0,0,w,7*k);g.fillStyle=BOXC.tape;g.fillRect(0,22*k,w,9*k);
   g.strokeStyle=BOXC.ink;g.lineWidth=3*k;g.lineCap='butt';[16,32].forEach(x=>{g.beginPath();g.moveTo(x*k,64*k);g.lineTo(x*k,44*k);g.moveTo((x-6)*k,51*k);g.lineTo(x*k,44*k);g.lineTo((x+6)*k,51*k);g.stroke()});
   const wbE=document.querySelector('#me .wb'),wr=wbE&&wbE.offsetWidth?wbE.offsetHeight/wbE.offsetWidth:1.1;
@@ -468,7 +465,7 @@ try{
   for(let i=0;i<6;i++){const y=ly+38+i*rs;g.fillStyle='#8d8d8d';g.fillRect(lx+8,y,52,5);g.fillStyle='#0b0b0b';g.fillRect(lx+80,y-1,[110,70,96,80,104,88][i],7);g.fillStyle='#D5D5D5';g.fillRect(lx+8,y+14,lw-16,1)}
   for(let x=lx+8,i=0;x<lx+120;i++){const bw=1+(i*7%3);g.fillStyle='#0b0b0b';g.fillRect(x,ly+lh-30,bw,20);x+=bw+1+(i*5%2)}});
  const cartonTop=tex(256,256,(g,w,h)=>{g.fillStyle=BOXC.body;g.fillRect(0,0,w,h);g.fillStyle=BOXC.tape;g.fillRect(0,108,w,40)});
- const cMat=[cartonPlain,cartonPlain,cartonTop,cartonTop,cartonSide,cartonPlain].map(t=>M('#f6f7fd',{map:t,roughness:.85}));
+ const cMat=[cartonSide,cartonSide,cartonTop,cartonTop,cartonSide,cartonSide].map(t=>M('#f6f7fd',{map:t,roughness:.85}));
  const wood=M('#ae7c50',{roughness:.9});
  const PH3=22/130,woodD=M('#93653c',{roughness:.9});
  const pallet=par=>{const W=150/130;[-.42,0,.42].forEach(z=>{box(W,.03,.14,wood,0,.015,z,par);[-1,0,1].forEach(i=>box(18/130,.1,.14,woodD,i*(W/2-9/130),.08,z,par))});for(let i=0;i<5;i++)box(W,.039,.17,wood,0,.13+.0195,-.4+i*.2,par)};
