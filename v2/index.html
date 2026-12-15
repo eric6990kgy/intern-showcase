@@ -392,7 +392,7 @@ function fitCards(){document.querySelectorAll('.cd p').forEach(p=>{if(!p.dataset
 function fitFloor(){const fl=$('floor'),cd=$('cards');const room=fl.clientHeight,need=cd.offsetHeight;
  if(room&&need>room)cd.style.zoom=Math.max(.6,room/need).toFixed(3)}
 function layout(){$('cards').style.zoom=1;fitTitle();fitTwo();fitCards();fitMe();const me=$('me'),wb=me&&me.querySelector('.wb');if(wb){const a=me.getBoundingClientRect(),b=wb.getBoundingClientRect();lay.wb={x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2,w:b.width}}
- lay.ph=innerWidth<820;lay.GY=lay.ph?.47:.6;$('floor').style.top=(lay.GY*100)+'%';$('tw').style.bottom=((1-lay.GY)*100)+'%';fitFloor();
+ lay.ph=innerWidth<820;lay.GY=lay.ph?.47:.6;$('floor').style.top=(lay.GY*100)+'%';$('tw').style.bottom=((1-lay.GY)*100)+'%';fitFloor();if(T3.relabel)T3.relabel();
  // each counting number keeps its final width the whole time, so the words beside it never move
  stats.forEach(b=>{const t=b.textContent;b.style.minWidth='';b.textContent=b.dataset.n+(b.dataset.s||'');b.style.minWidth=b.offsetWidth+'px';b.textContent=t});
  // the route title starts below the fixed header, never under it
@@ -456,14 +456,38 @@ try{
 
  /* the box and its pallet */
  const kraft=(g,w,h)=>{g.fillStyle='#c9a27a';g.fillRect(0,0,w,h);for(let i=0;i<1500;i++){g.fillStyle='rgba(80,52,25,'+(rnd()*.06).toFixed(3)+')';g.fillRect(rnd()*w,rnd()*h,2,2)}};
- // every face of the 3D carton is the 2D box's front, at 4px per unit, waybill label included
- const cartonSide=tex(520,440,(g,w,h)=>{const k=4;g.fillStyle=BOXC.body;g.fillRect(0,0,w,h);g.fillStyle=BOXC.top;g.fillRect(0,0,w,7*k);g.fillStyle=BOXC.tape;g.fillRect(0,22*k,w,9*k);
+ // the waybill on the carton is the HTML waybill itself, copied off the page: every character at its own place on the card,
+ // the black header, the yellow tag, the row rules and the barcode, so the label you see while the camera circles the box
+ // is the same card you just read, only further away (no stand-in blocks)
+ const paintLabel=(g,lx,ly,lw,lh)=>{g.fillStyle='#F2F2F2';g.fillRect(lx,ly,lw,lh);
+  const wb=document.querySelector('#me .wb');if(!wb||!wb.offsetWidth)return;
+  const rows=[...wb.querySelectorAll('.r')],keep=[wb.style.transform,...rows.map(r=>r.style.transform)];
+  wb.style.transform='none';rows.forEach(r=>r.style.transform='none');           // measure the card flat, rows in their resting place
+  const W=wb.getBoundingClientRect(),sx=lw/W.width,sy=lh/W.height,X=x=>lx+(x-W.left)*sx,Y=y=>ly+(y-W.top)*sy;
+  const fill=(r,c)=>{g.fillStyle=c;g.fillRect(X(r.left),Y(r.top),r.width*sx,r.height*sy)};
+  fill(wb.querySelector('.hd').getBoundingClientRect(),'#0b0b0b');
+  const em=wb.querySelector('.hd em');if(em)fill(em.getBoundingClientRect(),'#FAF054');
+  const rule=r=>fill({left:r.left,top:r.top,width:r.width,height:Math.max(1/sy,1)},'#D5D5D5');
+  rows.slice(0,-1).forEach(r=>{const b=r.getBoundingClientRect();rule({left:b.left,top:b.bottom-1,width:b.width})});
+  const bc=wb.querySelector('.bc');if(bc)rule(bc.getBoundingClientRect());
+  wb.querySelectorAll('#barcode rect').forEach(r=>fill(r.getBoundingClientRect(),'#0b0b0b'));
+  const mz=parseFloat(document.getElementById('me').style.zoom)||1;      // #me may be zoomed to fit: rects are zoomed, font sizes are not
+  const tw=document.createTreeWalker(wb,NodeFilter.SHOW_TEXT),rg=document.createRange();g.textAlign='center';g.textBaseline='middle';
+  for(let n=tw.nextNode();n;n=tw.nextNode()){const s=n.textContent,cs=getComputedStyle(n.parentElement);if(!s.trim())continue;
+   g.font=cs.fontWeight+' '+(parseFloat(cs.fontSize)*mz*sx).toFixed(2)+'px '+cs.fontFamily;g.fillStyle=cs.color;
+   for(let i=0;i<s.length;i++){if(!s[i].trim())continue;rg.setStart(n,i);rg.setEnd(n,i+1);const r=rg.getBoundingClientRect();if(!r.width)continue;
+    g.fillText(s[i],X(r.left+r.width/2),Y(r.top+r.height/2))}}
+  g.textAlign='left';g.textBaseline='alphabetic';
+  wb.style.transform=keep[0];rows.forEach((r,i)=>r.style.transform=keep[i+1])};
+ // every face of the 3D carton is the 2D box's front, at 8px per unit, waybill label included
+ const paintCarton=(g,w,h)=>{const k=8;g.fillStyle=BOXC.body;g.fillRect(0,0,w,h);g.fillStyle=BOXC.top;g.fillRect(0,0,w,7*k);g.fillStyle=BOXC.tape;g.fillRect(0,22*k,w,9*k);
   g.strokeStyle=BOXC.ink;g.lineWidth=3*k;g.lineCap='butt';[16,32].forEach(x=>{g.beginPath();g.moveTo(x*k,64*k);g.lineTo(x*k,44*k);g.moveTo((x-6)*k,51*k);g.lineTo(x*k,44*k);g.lineTo((x+6)*k,51*k);g.stroke()});
   const wbE=document.querySelector('#me .wb'),wr=wbE&&wbE.offsetWidth?wbE.offsetHeight/wbE.offsetWidth:1.1;
-  const lx=58*k,ly=30*k,lw=56*k,lh=Math.min(76,56*wr)*k,rs=(lh-38-44)/6;g.fillStyle='#F2F2F2';g.fillRect(lx,ly,lw,lh);g.fillStyle='#0b0b0b';g.fillRect(lx,ly,lw,22);g.fillStyle='#fff';g.font='700 11px Consolas,monospace';g.fillText('WAYBILL',lx+8,ly+15);
-  g.fillStyle='#FAF054';g.fillRect(lx+lw-90,ly+5,84,12);g.fillStyle='#0b0b0b';g.font='700 8px Consolas,monospace';g.fillText(((C.me&&C.me.tracking)||'').slice(0,16),lx+lw-87,ly+14);
-  for(let i=0;i<6;i++){const y=ly+38+i*rs;g.fillStyle='#8d8d8d';g.fillRect(lx+8,y,52,5);g.fillStyle='#0b0b0b';g.fillRect(lx+80,y-1,[110,70,96,80,104,88][i],7);g.fillStyle='#D5D5D5';g.fillRect(lx+8,y+14,lw-16,1)}
-  for(let x=lx+8,i=0;x<lx+120;i++){const bw=1+(i*7%3);g.fillStyle='#0b0b0b';g.fillRect(x,ly+lh-30,bw,20);x+=bw+1+(i*5%2)}});
+  paintLabel(g,58*k,30*k,56*k,Math.min(76,56*wr)*k)};
+ const cartonSide=tex(1040,880,paintCarton);
+ // repaint when the card changes size (a resize reflows it) and once the web fonts are in, so the copy stays exact
+ T3.relabel=()=>{const c=cartonSide.image;paintCarton(c.getContext('2d'),c.width,c.height);cartonSide.needsUpdate=true};
+ if(document.fonts)document.fonts.ready.then(T3.relabel);
  const cartonTop=tex(256,256,(g,w,h)=>{g.fillStyle=BOXC.body;g.fillRect(0,0,w,h);g.fillStyle=BOXC.tape;g.fillRect(0,108,w,40)});
  const cMat=[cartonSide,cartonSide,cartonTop,cartonTop,cartonSide,cartonSide].map(t=>M('#f6f7fd',{map:t,roughness:.85}));
  const wood=M('#ae7c50',{roughness:.9});
