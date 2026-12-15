@@ -73,7 +73,7 @@ mark{background:none;color:inherit;padding:0}
 .stat span{font:700 13px/1.5 var(--mono);letter-spacing:.02em;color:#555;padding-bottom:10px}
 
 /* 04 load-out and drive: one flat side view. The floor below the road turns black and carries the intro cards */
-#trip{height:2320vh;position:relative}
+#trip{height:1835vh;position:relative}   /* set exactly by the script, from the scroll warp */
 #trip .stick{position:sticky;top:0;height:100vh;overflow:hidden;background:#fff}
 #tw{position:absolute;left:0;font:900 min(24vw,40vh)/.78 var(--sans);letter-spacing:-.03em;color:var(--g1);white-space:nowrap;pointer-events:none;user-select:none;will-change:transform}
 #floor{position:absolute;left:0;right:0;bottom:0;background:var(--g1)}
@@ -122,6 +122,7 @@ mark{background:none;color:inherit;padding:0}
 #vals{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;font:700 13px var(--mono)}
 #vals span{border:1px solid var(--line);padding:3px 9px;white-space:nowrap}
 #vals span.off{color:#b5b5b5}
+#vals span{font-variant-numeric:tabular-nums}#vals span.cnt{border-color:var(--ink)}
 #vals span.res{background:var(--hl);border-color:var(--hl)}
 #lgd{display:flex;flex-wrap:wrap;gap:2px 16px;font:700 12px var(--mono);color:#666;margin:8px 0 2px}
 #lgd span{display:flex;gap:6px;align-items:center;white-space:nowrap}
@@ -362,6 +363,8 @@ function fitFloor(){const fl=$('floor'),cd=$('cards');const room=fl.clientHeight
  if(room&&need>room)cd.style.zoom=Math.max(.6,room/need).toFixed(3)}
 function layout(){$('cards').style.zoom=1;fitTitle();fitTwo();fitCards();fitMe();const me=$('me'),wb=me&&me.querySelector('.wb');if(wb){const a=me.getBoundingClientRect(),b=wb.getBoundingClientRect();lay.wb={x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2,w:b.width}}
  lay.ph=innerWidth<820;lay.GY=lay.ph?.47:.6;$('floor').style.top=(lay.GY*100)+'%';$('tw').style.bottom=((1-lay.GY)*100)+'%';fitFloor();
+ // each counting number keeps its final width the whole time, so the words beside it never move
+ stats.forEach(b=>{const t=b.textContent;b.style.minWidth='';b.textContent=b.dataset.n+(b.dataset.s||'');b.style.minWidth=b.offsetWidth+'px';b.textContent=t});
  // the route title starts below the fixed header, never under it
  $('rtTxt').style.top=Math.round($('top').getBoundingClientRect().bottom+12)+'px';if(T3.ok)T3.resize()}
 try{
@@ -582,9 +585,21 @@ try{
 /* HTML that sits over the one canvas: the black panel with the role cards, the big word, the route title.
    Only these change with progress; the canvas stays mounted the whole time. */
 let tWord='';
-const PH=.19;
+/* scroll length of the trip. The story below is written in u (0..1); the warp decides how much scrolling each stretch
+   of u costs. The stretches without new words (orbit round the box, forklift loading, truck pulling out, the turn from
+   side to top) cost half what they did; the role cards and the six stops keep their length. */
+const HERO_VH=.19*2220;                                 // the opening and the waybill: unchanged
+const WU=[0,.1,.33,.38,.5,.54,.7,1],WF=[.5,.5,.5,1,1,.5,1];
+const WV=WU.map((_,i)=>WU.slice(0,i).reduce((s,_u,j)=>s+(WU[j+1]-WU[j])*WF[j],0)),WT=WV[WV.length-1];WV.forEach((v,i)=>WV[i]=v/WT);
+const STORY_VH=.81*2220*WT;
+const PH=HERO_VH/(HERO_VH+STORY_VH);
+$('trip').style.height=(100+HERO_VH+STORY_VH).toFixed(1)+'vh';
+const pw=(x,A,B)=>{for(let i=1;i<A.length;i++)if(x<=A[i])return mix(B[i-1],B[i],(x-A[i-1])/(A[i]-A[i-1]));return B[B.length-1]};
+const warp=v=>pw(cl(v),WV,WU),unwarp=u=>pw(cl(u),WU,WV);
+// the keyboard stops were placed on the old, unwarped scroll: map each one to where the same moment is now
+const tripQ=q=>q<.19?q/.19*PH:PH+unwarp((q-.19)/.81)*(1-PH);
 function drawTrip(q){
- const zoom=0,u=q<PH?0:(q-PH)/(1-PH),hp=cl(q/PH),hand=T3.ok?sst(.9,.96,hp):0;
+ const zoom=0,u=q<PH?0:warp((q-PH)/(1-PH)),hp=cl(q/PH),hand=T3.ok?sst(.9,.96,hp):0;
  if(q<PH+.02){if(T3.ok)T3.render(0);drawHero(hp)}
  $('heroArt').style.opacity=(1-hand).toFixed(3);$('me').querySelector('.wb').style.opacity=(1-hand).toFixed(3);
  $('hfloor').style.opacity=(sst(.76,.9,hp)*(1-hand)).toFixed(3);GLC.style.opacity=hand.toFixed(3);
@@ -613,15 +628,30 @@ const KF=[[0,'a',110,3,0],[.07,'a',110,3,0],[.16,'a',110,6,1],[.22,'a',110,6,1],
  [.66,'c',230,3,5],[.71,'c',230,3,5],[.78,'c',575,3,6],[.84,'c',575,3,6],[.92,'c',230,2,7],[1,'c',230,2,7]];
 const CAP=(C.buy&&C.buy.captions)||[];
 const BEAT=u=>u<.34?0:u<.66?1:2;
+/* The scroll position picks a step, never a value in between: each step is one keyframe's own numbers.
+   Between two steps the scroll's midpoint decides which one it is. When the step changes, the purchase quantity and
+   lead time count to the new numbers in 500 ms; the caption, the four lights and the chart stay on the old step
+   until the count lands, then switch together. So wherever the scroll stops, number, caption, verdict and curve agree. */
 function at(u){let i=0;while(i<KF.length-2&&KF[i+1][0]<=u)i++;const a=KF[i],b=KF[i+1];
- if(a[1]!==b[1])return {item:u<b[0]?a[1]:b[1],Q:u<b[0]?a[2]:b[2],L:u<b[0]?a[3]:b[3],cap:u<b[0]?a[4]:b[4]};
- const t=sst(a[0],b[0],u);return {item:a[1],Q:Math.round(mix(a[2],b[2],t)),L:Math.round(mix(a[3],b[3],t)),cap:t<.5?a[4]:b[4]}}
-let lastKey='';
-function drawSim(u){const s=at(u);S0=Object.assign({},ITEM[s.item],{Q:s.Q,L:s.L});
- const key=s.item+s.Q+'/'+s.L+'/'+s.cap;if(key===lastKey)return;lastKey=key;
- const r=calc(),n=v=>Math.round(v).toLocaleString();
+ const p=a[1]!==b[1]?(u<b[0]?a:b):(u<(a[0]+b[0])/2?a:b);return {item:p[1],Q:p[2],L:p[3],cap:p[4]}}
+const nfmt=v=>Math.round(v).toLocaleString();
+let simOn=null,simCur=null,simAnim=null;
+function valsHTML(Q,L,S,cnt){return '<span'+(cnt?' class="cnt"':'')+'>請購量 '+nfmt(Q)+'</span><span'+(cnt?' class="cnt"':'')+'>交貨 '+L+' 天</span><span class="'+(S0.promo?'':'off')+'">檔期'+(S0.promo?' ✓':' ✕')+'</span><span class="'+(S0.hol?'':'off')+'">連假'+(S0.hol?' ✓':' ✕')+'</span><span class="res">系統建議 '+nfmt(S)+'</span>'}
+function drawSim(u,now){const t=at(u),tk=t.item+t.Q+'/'+t.L+'/'+t.cap;
+ if(!simOn||(!simAnim&&tk===simOn.k))return simOn?void 0:showStep(t,tk);
+ if(simAnim&&simAnim.k===tk){}                                                   // already counting toward this step
+ else if(tk===simOn.k)simAnim=null;                                             // scrolled back before the count landed
+ else if(reduce||t.item!==simOn.s.item||(t.Q===simCur.Q&&t.L===simCur.L))return showStep(t,tk); // a new case, or nothing to count
+ else simAnim={k:tk,s:t,from:{Q:simCur.Q,L:simCur.L},t0:now};
+ if(!simAnim){simCur={Q:simOn.s.Q,L:simOn.s.L};$('vals').innerHTML=valsHTML(simCur.Q,simCur.L,simOn.S);return}
+ const k=cl((now-simAnim.t0)/500),e=1-Math.pow(1-k,3);
+ if(k>=1)return showStep(simAnim.s,simAnim.k);
+ simCur={Q:Math.round(mix(simAnim.from.Q,simAnim.s.Q,e)),L:Math.round(mix(simAnim.from.L,simAnim.s.L,e))};
+ $('vals').innerHTML=valsHTML(simCur.Q,simCur.L,simOn.S,true)}
+function showStep(s,k){simAnim=null;S0=Object.assign({},ITEM[s.item],{Q:s.Q,L:s.L});simCur={Q:s.Q,L:s.L};
+ const r=calc(),n=nfmt;simOn={s,k,S:r.S};
  $('cap').innerHTML='<b>'+String(s.cap+1).padStart(2,'0')+'</b><span>'+CAP[s.cap]+'</span>';
- $('vals').innerHTML='<span>請購量 '+n(S0.Q)+'</span><span>交貨 '+S0.L+' 天</span><span class="'+(S0.promo?'':'off')+'">檔期'+(S0.promo?' ✓':' ✕')+'</span><span class="'+(S0.hol?'':'off')+'">連假'+(S0.hol?' ✓':' ✕')+'</span><span class="res">系統建議 '+n(r.S)+'</span>';
+ $('vals').innerHTML=valsHTML(S0.Q,S0.L,r.S);
  const L=[];
  L.push(S0.Q<S0.MOQ?['bad','無法送出','低於最小採購量 '+S0.MOQ]:['','可以送出','符合最小採購量 '+S0.MOQ]);
  L.push(r.sd?['bad','缺貨 '+r.sd+' 天','少賣約 '+n(r.short)+' 件']:['','不會缺貨','D+'+r.arr+' 到貨']);
@@ -678,11 +708,20 @@ function drawEnd(now){const r=$('end').getBoundingClientRect();
 
 /* ---------- stats count up with scroll ---------- */
 const stats=[...document.querySelectorAll('.stat b')];
+/* 02 numbers: count up in time, not with the scroll. They start when about 60% of the block is on screen, run 900 ms
+   each with an ease-out-expo (fast, then settling; never past the target), 100 ms apart.
+   Replay rule: every time the block is entered again after leaving the screen completely, they count again. */
+const numS={t0:-1};
+function drawNums(now){const r=$('statBox').getBoundingClientRect(),H=Math.min(r.height,innerHeight)||1,
+  seen=cl((Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/H);
+ if(numS.t0<0&&seen>=.6)numS.t0=now;else if(numS.t0>=0&&seen<=0)numS.t0=-1;
+ stats.forEach((b,i)=>{const k=numS.t0<0?0:reduce?1:cl((now-numS.t0-i*100)/900),v=k>=1?1:1-Math.pow(2,-10*k);
+  const txt=Math.round(+b.dataset.n*v)+(b.dataset.s||'');if(b.textContent!==txt)b.textContent=txt})}
 
 /* ---------- navigation: clicker / arrow keys glide to the next beat ---------- */
 const navEl=$('nav');secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+s.dataset.nav;b.onclick=()=>glide(stopsOf(s)[0]);navEl.appendChild(b)});
 const HOLDS={trip:[0,0.0855,0.1932,0.271,0.3398,0.3966,0.4411,0.4897,0.5181,0.5464,0.5707,0.676,0.7489,0.7813,0.8218,0.8623,0.8825,0.9012,0.919,0.9376,0.9563,0.9798],buy:[.035,.19,.31,.39,.6,.69,.81,.96]};
-function stopsOf(s){const r=s.offsetHeight-innerHeight,h=HOLDS[s.id];return h?h.map(u=>s.offsetTop+u*r):[s.offsetTop]}
+function stopsOf(s){const r=s.offsetHeight-innerHeight,h=HOLDS[s.id];return h?h.map(u=>s.offsetTop+(s.id==='trip'?tripQ(u):u)*r):[s.offsetTop]}
 function stops(){return secs.flatMap(stopsOf).map(Math.round)}
 let tw=null;
 function glide(y){y=cl(y,0,document.documentElement.scrollHeight-innerHeight);if(reduce){scrollTo(0,y);return}
@@ -699,10 +738,9 @@ function vis(el){const r=el.getBoundingClientRect();return r.bottom>-20&&r.top<i
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=reduce?1:1-Math.exp(-dt*7);
  for(const id of ['trip','buy']){sm[id]+=(prog($(id))-sm[id])*k}
  if(vis($('trip')))drawTrip(cl(sm.trip));
- const nr=$('nums').getBoundingClientRect(),nT=cl((innerHeight-nr.top)/(innerHeight*.9));sm.nums+=(nT-sm.nums)*k;
- stats.forEach((b,i)=>{const v=ease(cl(sm.nums*1.25-i*.12));b.textContent=Math.round(+b.dataset.n*v)+(b.dataset.s||'')});
+ drawNums(now);
  // procurement
- if(vis($('buy'))){const u=cl(sm.buy),bi=BEAT(u);drawSim(u);
+ if(vis($('buy'))){const u=cl(sm.buy),bi=BEAT(u);drawSim(u,now);
   // the old beat fades out just before the boundary and the new one fades in just after it: the card switches exactly at the boundary
   const BF=.012,B0=[0,.34,.66],B1=[.34,.66,1];
   document.querySelectorAll('.beat').forEach((el,i)=>{const a=i?sst(B0[i],B0[i]+BF,u):1,o=i<2?1-sst(B1[i]-BF,B1[i],u):1,v=reduce?(i===bi?1:0):a*o;
