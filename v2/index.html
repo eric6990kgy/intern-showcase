@@ -73,7 +73,7 @@ mark{background:none;color:inherit;padding:0}
 .stat span{font:700 13px/1.5 var(--mono);letter-spacing:.02em;color:#555;padding-bottom:10px}
 
 /* 04 load-out and drive: one flat side view. The floor below the road turns black and carries the intro cards */
-#trip{height:2320vh;position:relative}
+#trip{height:3270vh;position:relative}
 #trip .stick{position:sticky;top:0;height:100vh;overflow:hidden;background:#fff}
 #tw{position:absolute;left:0;font:900 min(24vw,40vh)/.78 var(--sans);letter-spacing:-.03em;color:var(--g1);white-space:nowrap;pointer-events:none;user-select:none;will-change:transform}
 #floor{position:absolute;left:0;right:0;bottom:0;background:var(--g1)}
@@ -92,6 +92,8 @@ mark{background:none;color:inherit;padding:0}
 
 /* 05 route from above */
 #rtTxt{opacity:0}
+@media (min-aspect-ratio:1/1){#finTxt{top:auto!important;bottom:clamp(24px,7vh,72px)}}
+#finTxt{position:absolute;right:clamp(16px,4vw,64px);top:62px;z-index:3;opacity:0;background:#fff;padding:18px 22px 20px;border-top:6px solid var(--hl);max-width:min(520px,calc(100vw - 32px))}#finTxt h2{font-size:clamp(28px,3.2vw,50px)}#finTxt .kick{margin-bottom:10px}
 #rtTxt{position:absolute;left:clamp(16px,4vw,64px);top:62px;background:#fff;padding:18px 22px 20px;border-top:6px solid var(--hl);max-width:min(460px,calc(100vw - 32px))}
 #rtTxt h2{font-size:clamp(28px,3.2vw,50px)}
 #rtTxt .kick{margin-bottom:10px}
@@ -210,6 +212,7 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
   <div id="tw"></div>
   <div id="floor"><div id="cards"><p class="kick" data-c="trip.cardsKicker"></p><div class="row" id="cardRow"></div></div></div>
   <div id="spd">00 KM/H</div>
+  <div id="finTxt"><p class="kick" data-c="finale.kicker"></p><h2 class="two"><span class="g" data-c="finale.gray"></span><span class="b" data-c="finale.black"></span></h2></div>
   <div id="rtTxt"><p class="kick" data-c="route.kicker"></p><h2 class="two"><span class="g" data-c="route.gray"></span><span class="b" data-c="route.black"></span></h2></div>
  </div>
 </section>
@@ -369,7 +372,7 @@ try{
  const TL=(C.trip&&C.trip.truckLabel)||'',TL2s=(C.trip&&C.trip.truckLabel2)||'';
 
  /* ground, dock wall, road */
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),M('#f1f1ef',{roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),M('#f1f1ef',{roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
  const wallT=tex(1024,256,(g,w,h)=>{g.fillStyle='#ececea';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){g.fillStyle='#f7f7f5';g.fillRect(x,0,5,h);g.fillStyle='#dededc';g.fillRect(x+5,0,4,h)}});
  wallT.wrapS=THREE.RepeatWrapping;wallT.repeat.set(10,1);
  const WALL_END=14;
@@ -383,7 +386,7 @@ try{
   for(let s=s0;s<s1;s+=st){const e=Math.min(s+(dash?dash[0]:st),s1);[s,e].forEach(q=>{const p=P(q),nx=-Math.sin(p.a),nz=Math.cos(p.a);pos.push(p.x+nx*o1,y,p.z+nz*o1,p.x+nx*o2,y,p.z+nz*o2)});idx.push(n,n+2,n+1,n+1,n+2,n+3);n+=4}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));const m=new THREE.Mesh(g,mat);mat.side=THREE.DoubleSide;m.receiveShadow=true;S.add(m)};
  const asph=M('#1c1c1c',{roughness:.95}),paint=M('#f4f4f2',{roughness:.6});
- ribbon(-4.6,4.6,.02,asph,-12,420);ribbon(-.11,.11,.03,new THREE.MeshBasicMaterial({color:'#FAF054'}),-12,420,[2.4,2.6]);ribbon(4.1,4.25,.03,paint,-12,420);ribbon(-4.25,-4.1,.03,paint,-12,420);
+ ribbon(-4.6,4.6,.02,asph,-70,504);ribbon(-.11,.11,.03,new THREE.MeshBasicMaterial({color:'#FAF054'}),-70,504,[2.4,2.6]);ribbon(4.1,4.25,.03,paint,-70,504);ribbon(-4.25,-4.1,.03,paint,-70,504);
  // six stops, flat beside the road where it runs down the screen, like ALP cards
  const stopsC=(C.route&&C.route.stops)||[];
  const signT=(t,on)=>tex(1024,320,(g,w,h)=>{g.fillStyle=on?'#FAF054':'#F2F2F2';g.fillRect(0,0,w,h);g.fillStyle=on?'#0b0b0b':'#FAF054';g.beginPath();g.arc(150,160,82,0,7);g.fill();
@@ -480,6 +483,194 @@ try{
  const TCX=0;                         // truck centre in its own coordinates (between the axles)
  const TRUCK_S0=0;                    // where it waits at the dock, on the road
 
+ /* ---------- finale: the warehouse we started at, its fleet, and the routes out ----------
+    The dock wall at z=-11 is the front of a long multi-storey warehouse with a spiral truck ramp at each end.
+    Everything here lives in the same scene; only the camera pulls out. */
+ const BLD={x0:-70,x1:14,z0:-11.32,z1:-58,h:30};
+ const RL=11,RIN=7.2,ROUT=15,RH=20,RC={x:30,z:-34},LC={x:-86,z:-34};
+ const facadeTex=(w,h,openings)=>tex(w,h,(g,W,H)=>{g.fillStyle='#2c2f33';g.fillRect(0,0,W,H);
+  for(let x=0;x<W;x+=9){g.fillStyle='#363a3f';g.fillRect(x,0,3,H)}
+  for(let i=1;i<5;i++){g.fillStyle='#222528';g.fillRect(0,H*i/5-2,W,4)}
+  (openings||[]).forEach(([u,y0,uw,hh])=>{g.fillStyle='#0e0f10';g.fillRect(u*W-uw*W/2,H*(1-(y0+hh)/BLD.h),uw*W,H*hh/BLD.h)})});
+ const frontT=tex(2048,732,(g,W,H)=>{g.fillStyle='#2c2f33';g.fillRect(0,0,W,H);
+  for(let x=0;x<W;x+=9){g.fillStyle='#363a3f';g.fillRect(x,0,3,H)}
+  for(let i=1;i<5;i++){g.fillStyle='#222528';g.fillRect(0,H*i/5-2,W,4)}
+  // the white V bracing across the upper floors
+  const top=40,bot=H*(1-9/BLD.h);g.strokeStyle='#ececea';g.lineWidth=9;g.lineJoin='miter';g.beginPath();
+  for(let i=0,x=260;x<=1790;i++,x+=85){i?g.lineTo(x,i%2?bot:top):g.moveTo(x,top)}g.stroke()});
+ const D=BLD.z0-BLD.z1;
+ const endE=facadeTex(1024,660,[[(BLD.z0-(RC.z-RL))/D,RH,7.5/D,4.4]]);           // +x end: opening onto the right ramp bridge
+ const endW=facadeTex(1024,660,[[(LC.z+RL-BLD.z1)/D,RH,7.5/D,4.4]]);             // -x end: opening onto the left ramp bridge
+ const roofT=tex(1024,560,(g,W,H)=>{g.fillStyle='#3a3d41';g.fillRect(0,0,W,H);g.strokeStyle='#45494e';g.lineWidth=2;
+  for(let x=0;x<W;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=70){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  g.strokeStyle='#5a5e63';g.lineWidth=14;g.strokeRect(7,7,W-14,H-14)});
+ const backM=M('#2c2f33',{roughness:.85}),n0=S.children.length;
+ const bld=new THREE.Mesh(new THREE.BoxGeometry(BLD.x1-BLD.x0,BLD.h,D),[M('#fff',{map:endE,roughness:.85}),M('#fff',{map:endW,roughness:.85}),M('#fff',{map:roofT,roughness:.9}),backM,M('#fff',{map:frontT,roughness:.85}),backM]);
+ bld.position.set((BLD.x0+BLD.x1)/2,BLD.h/2,(BLD.z0+BLD.z1)/2);S.add(bld);
+ [[-52,-24,6,3],[-30,-46,9,4],[-8,-30,5,5],[-44,-44,4,4]].forEach(([x,z,w,d])=>box(w,1.6,d,M('#9a9ea3',{roughness:.6}),x,BLD.h+.8,z));
+
+ // a sampled path: points with cumulative length; at(s) gives position and heading a (dir = cos a, sin a in x,z)
+ const mkPath=pts=>{const L=[0];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];L.push(L[i-1]+Math.hypot(b.x-a.x,b.z-a.z,(b.y||0)-(a.y||0)))}
+  const len=L[L.length-1];
+  return{len,at(s){s=Math.max(0,Math.min(len,s));let lo=0,hi=L.length-1;while(hi-lo>1){const m=(lo+hi)>>1;L[m]<=s?lo=m:hi=m}
+   const a=pts[lo],b=pts[hi],t=(s-L[lo])/Math.max(1e-6,L[hi]-L[lo]);return{x:mix(a.x,b.x,t),y:mix(a.y||0,b.y||0,t),z:mix(a.z,b.z,t),a:Math.atan2(b.z-a.z,b.x-a.x)}}}};
+ const line=(a,b,out,n)=>{n=n||Math.max(2,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/2));for(let i=out.length?1:0;i<=n;i++)out.push({x:mix(a.x,b.x,i/n),y:mix(a.y||0,b.y||0,i/n),z:mix(a.z,b.z,i/n)});return out};
+ const arc=(cx,cz,r,f0,f1,y,out)=>{const n=Math.ceil(Math.abs(f1-f0)*r/1.2)+2;for(let i=1;i<=n;i++){const f=mix(f0,f1,i/n);out.push({x:cx+r*Math.cos(f),y:y||0,z:cz+r*Math.sin(f)})}return out};
+ // spiral ramp: helix of lane radius RL round (cx,cz), from angle th0 (at height H) to angle 0 (ground), angle increasing
+ const helixPts=(cx,cz,th0,out)=>{const n=Math.ceil(Math.abs(th0)*RL/1.0);for(let i=1;i<=n;i++){const th=mix(th0,0,i/n);out.push({x:cx+RL*Math.cos(th),y:RH*th/th0,z:cz+RL*Math.sin(th)})}return out};
+ const band=(cx,cz,th0,rad,y0,y1,mat)=>{const pos=[],idx=[],n=Math.ceil(Math.abs(th0)*16);for(let i=0;i<=n;i++){const th=mix(th0,0,i/n),y=RH*th/th0,x=cx+rad*Math.cos(th),z=cz+rad*Math.sin(th);pos.push(x,y+y0,z,x,y+y1,z);if(i<n){const k=2*i;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();mat.side=THREE.DoubleSide;const m=new THREE.Mesh(g,mat);S.add(m);return m};
+ const deck=(cx,cz,th0,r0,r1,y,mat)=>{const pos=[],idx=[],n=Math.ceil(Math.abs(th0)*16);for(let i=0;i<=n;i++){const th=mix(th0,0,i/n),h=RH*th/th0;[r0,r1].forEach(r=>pos.push(cx+r*Math.cos(th),h+y,cz+r*Math.sin(th)));if(i<n){const k=2*i;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));mat.side=THREE.DoubleSide;S.add(new THREE.Mesh(g,mat))};
+ const rampLane=M('#55595e',{roughness:.9}),rampWall=M('#f2f2f0',{roughness:.7}),rampEdge=M('#d5d5d5',{roughness:.8});
+ const spiral=(cx,cz,th0)=>{deck(cx,cz,th0,RIN,ROUT,.02,rampLane);band(cx,cz,th0,ROUT,-.8,1.15,rampWall);band(cx,cz,th0,RIN,-.8,.95,rampWall);
+  // dashed centre line
+  const pos=[],idx=[];let k=0;const n=Math.ceil(Math.abs(th0)*RL/1.6);for(let i=0;i<n;i+=2){[i,i+1].forEach(j=>{const th=mix(th0,0,j/n),y=RH*th/th0+.05;[RL-.14,RL+.14].forEach(r=>pos.push(cx+r*Math.cos(th),y,cz+r*Math.sin(th)))});idx.push(k,k+1,k+2,k+1,k+3,k+2);k+=4}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);S.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#f4f4f2',side:THREE.DoubleSide})));
+  for(let i=0;i<10;i++){const a=i*Math.PI/5;cyl(.4,RH,rampEdge,cx+(ROUT-.6)*Math.cos(a),RH/2,cz+(ROUT-.6)*Math.sin(a))}};
+ // right ramp: enter from the building at the north point heading +x, 2.25 turns down, leave at the east point heading +z
+ spiral(RC.x,RC.z,-4.5*Math.PI);spiral(LC.x,LC.z,-3.5*Math.PI);
+ const bridge=(x0,x1,z)=>{box(Math.abs(x1-x0),.6,7.4,rampEdge,(x0+x1)/2,RH-.3,z);box(Math.abs(x1-x0),.6,7.4,rampLane,(x0+x1)/2,RH+.01,z).scale.y=.05;
+  [-1,1].forEach(sd=>box(Math.abs(x1-x0),1.1,.2,rampWall,(x0+x1)/2,RH+.55,z+sd*3.7))};
+ bridge(BLD.x1,RC.x,RC.z-RL);bridge(LC.x,BLD.x0,LC.z+RL);
+ const FG=S.children.slice(n0);
+ const rampR=mkPath(arc(RC.x+8+RL,-8,8,Math.PI,Math.PI/2,0,line({x:RC.x+RL,z:RC.z},{x:RC.x+RL,z:-8},helixPts(RC.x,RC.z,-4.5*Math.PI,line({x:-66,y:RH,z:RC.z-RL},{x:RC.x,y:RH,z:RC.z-RL},[]))))),SMR=RC.x+RL+8;
+ const rampL=mkPath(arc(LC.x+8+RL,-8,8,Math.PI,Math.PI/2,0,line({x:LC.x+RL,z:LC.z},{x:LC.x+RL,z:-8},helixPts(LC.x,LC.z,-3.5*Math.PI,line({x:10,y:RH,z:LC.z+RL},{x:LC.x,y:RH,z:LC.z+RL},[]))))),SML=LC.x+RL+8;
+
+ // ---- the real map: Taoyuan, Hsinchu, Miaoli. 1 km = 20 units, north = -z, east = +x; the warehouse sits by Taoyuan.
+ //      The ground we have driven on all along simply is the island; the sea fades in round it as the camera climbs.
+ const LLm=(lon,lat)=>({x:120+(lon-121.165)*2018,y:0,z:230-(lat-24.905)*2220});
+ const COASTLL=[[121.54,25.30],[121.44,25.20],[121.40,25.17],[121.33,25.14],[121.25,25.12],[121.18,25.10],[121.10,25.06],[121.03,25.01],[121.00,24.95],[120.97,24.90],[120.94,24.86],[120.91,24.80],[120.89,24.75],[120.86,24.70],[120.82,24.66],[120.77,24.62],[120.72,24.56],[120.67,24.49],[120.63,24.43],[120.58,24.37],[120.52,24.27],[120.45,24.18],[120.40,24.07],[120.18,23.80],[120.10,23.38],[120.10,23.00],[120.27,22.60],[120.58,22.37],[120.70,22.00],[120.85,21.90],[120.90,22.33],[121.15,22.75],[121.38,23.10],[121.62,23.98],[121.87,24.58],[121.83,24.86],[122.00,25.01],[121.74,25.14]];
+ const seaSh=new THREE.Shape(),SE=30000;seaSh.moveTo(-SE,-SE);seaSh.lineTo(SE,-SE);seaSh.lineTo(SE,SE);seaSh.lineTo(-SE,SE);seaSh.closePath();
+ const isl=new THREE.Path();COASTLL.forEach((q,i)=>{const p=LLm(q[0],q[1]);i?isl.lineTo(p.x,-p.z):isl.moveTo(p.x,-p.z)});isl.closePath();seaSh.holes.push(isl);
+ const seaM=new THREE.MeshBasicMaterial({color:'#d5d5d5',transparent:true,opacity:0,depthWrite:false});
+ const seaMesh=new THREE.Mesh(new THREE.ShapeGeometry(seaSh),seaM);seaMesh.rotation.x=-Math.PI/2;seaMesh.position.y=.012;seaMesh.visible=false;S.add(seaMesh);
+ const straitM=new THREE.MeshBasicMaterial({map:tex(1024,192,(g,w,h)=>{g.fillStyle='#8f8f8c';g.font='700 120px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('台 灣 海 峽',w/2,h/2+6)}),transparent:true,opacity:0,depthWrite:false});
+ const strait=new THREE.Mesh(new THREE.PlaneGeometry(420,79),straitM);strait.rotation.x=-Math.PI/2;strait.position.set(-860,.05,470);strait.visible=false;S.add(strait);
+
+ // routes: the trunk runs south and meets National Freeway 1 at an interchange: an on-ramp curving onto the
+ // southbound carriageway, and a loop onto the northbound one. Each town then has its own exit ramp off the freeway.
+ const TX=XA+RR,sAtZ=z=>XA+ARC+(z-RR),LEAD=20;
+ const chaik=(Q,it)=>{for(let k=0;k<it;k++){const R2=[Q[0]];for(let i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1];R2.push({x:a.x*.75+b.x*.25,y:0,z:a.z*.75+b.z*.25},{x:a.x*.25+b.x*.75,y:0,z:a.z*.25+b.z*.75})}R2.push(Q[Q.length-1]);Q=R2}return Q};
+ const denseP=Q=>{const out=[Q[0]];for(let i=1;i<Q.length;i++)line(Q[i-1],Q[i],out);return out};
+ const pt=(x,z)=>({x,y:0,z}),add=(a,b,k)=>pt(a.x+b.x*k,a.z+b.z*k);
+ const I=pt(TX,230),dSW=pt(-Math.SQRT1_2,Math.SQRT1_2);
+ // the freeway, north-east to south-west, straight through the interchange
+ const F1=mkPath(denseP(chaik([LLm(121.33,25.04),LLm(121.24,24.975),add(I,dSW,-70),I,add(I,dSW,80),LLm(121.04,24.865),LLm(121.01,24.83),LLm(120.99,24.79),LLm(120.95,24.72),LLm(120.92,24.68),LLm(120.86,24.60),LLm(120.80,24.52),LLm(120.76,24.44),LLm(120.72,24.36)],3)));
+ const nearS=p=>{let b=0,bd=1e9;for(let s=0;s<=F1.len;s+=2){const q=F1.at(s),d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){bd=d;b=s}}return b};
+ const sI=nearS(I);
+ const fAt=s=>{const q=F1.at(s);return pt(q.x,q.z)},fDir=s=>{const q=F1.at(s);return pt(Math.cos(q.a),Math.sin(q.a))};
+ // two carriageways: southbound traffic keeps LANE to one side of the centre line, northbound to the other
+ const LANE=3.5,fN=s=>{const t=fDir(s);return pt(-t.z,t.x)},fLane=(s,dir)=>add(fAt(s),fN(s),dir*LANE);
+ const fRun=(s0,s1,dir)=>{const out=[],n=Math.max(1,Math.ceil(Math.abs(s1-s0)/45));for(let i=0;i<=n;i++)out.push(fLane(mix(s0,s1,i/n),dir));return out};
+ // the loop: carry on south under the freeway, then turn 225deg to join it heading north-east
+ const LR=22,LC2=pt(TX-LR,350+LANE*Math.SQRT2-TX+2.414*LR),loopPts=[];for(let i=0;i<=30;i++){const a=i/30*Math.PI*1.25;loopPts.push(pt(LC2.x+LR*Math.cos(a),LC2.z+LR*Math.sin(a)))}
+ const sM=nearS(loopPts[30]);
+ const SWM=sI+50,trunkIn=[pt(TX,140),pt(TX,160),pt(TX,180)];
+ const swIn=()=>trunkIn.concat([pt(TX,194),add(fLane(SWM,1),fDir(SWM),-26),fLane(SWM,1)]);
+ const neIn=()=>trunkIn.concat([pt(TX,230),pt(TX,LC2.z-12)]).concat(loopPts);
+ // an exit ramp: peel off the freeway on the town's side, then a local road to the town
+ const exitTo=(pre,sJ,dir,T)=>{const t=fDir(sJ),n=pt(-t.z,t.x),sd=Math.sign((T.x-fAt(sJ).x)*n.x+(T.z-fAt(sJ).z)*n.z)||1;
+  const s0=sJ-dir*55,s1=sJ-dir*20;return pre.concat(fRun(pre.lastS,s0,dir).slice(1),[add(fAt(s1),n,sd*16),add(fAt(sJ),n,sd*34),T])};
+ // towns, content.js order: 大溪 楊梅 竹東 竹北 新竹 頭份 苗栗 苑裡. A town that sits on the freeway gets its marker set back from it.
+ const TOWN=[[121.287,24.881],[121.146,24.907],[121.090,24.737],[121.004,24.839],[120.968,24.806],[120.910,24.688],[120.820,24.561],[120.649,24.439]].map(q=>LLm(q[0],q[1]));
+ TOWN[1]=pt(-24,164);                                           // Yangmei: the hero truck's town, just off the trunk
+ const clear=(T,k)=>{const s=nearS(T),q=fAt(s),d=Math.hypot(T.x-q.x,T.z-q.z);if(d>=k)return T;const t=fDir(s),n=pt(-t.z,t.x),sd=Math.sign((T.x-q.x)*n.x+(T.z-q.z)*n.z)||1;return add(q,n,sd*k)};
+ for(const i of [3,4,5,6])TOWN[i]=clear(TOWN[i],70);
+ // [zone, freeway junction (lon,lat), direction along the freeway: 1 south-west, -1 north-east]
+ const RT=[[0,[121.225,24.950],-1],[2,[121.000,24.812],1],[3,[121.022,24.848],1],[4,[120.985,24.785],1],[5,[120.925,24.692],1],[6,[120.845,24.578],1],[7,[120.770,24.455],1]];
+ const HW={};RT.forEach(([zi,J,dir])=>{const sJ=nearS(LLm(J[0],J[1])),pre=dir>0?swIn():neIn();pre.lastS=dir>0?SWM:sM;
+  HW[zi]={p:mkPath(denseP(chaik(exitTo(pre,sJ,dir,TOWN[zi]),3)))}});
+ const SPUR0=sAtZ(130),spur=mkPath(denseP(chaik([pt(TX,130),pt(TX,150),pt(TX,166),pt(96,180),pt(58,174),TOWN[1]],3)));
+ const ribbonOn=(PF,s0,s1,o1,o2,y,mat,dash)=>{const pos=[],idx=[];let n=0;const st=dash?dash[0]+dash[1]:1.2;
+  for(let s=s0;s<s1;s+=st){const e=Math.min(s+(dash?dash[0]:st),s1);[s,e].forEach(q=>{const p=PF(q),nx=-Math.sin(p.a),nz=Math.cos(p.a);pos.push(p.x+nx*o1,y,p.z+nz*o1,p.x+nx*o2,y,p.z+nz*o2)});idx.push(n,n+2,n+1,n+1,n+2,n+3);n+=4}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));mat.side=THREE.DoubleSide;const m=new THREE.Mesh(g,mat);S.add(m);return m};
+ // the freeway itself, grey like on a road map, plus the interchange ramps, all fading in with the sea
+ const fwM=new THREE.MeshBasicMaterial({color:'#bdbdbb',transparent:true,opacity:0,depthWrite:false});
+ ribbonOn(s=>F1.at(s),0,F1.len,-7,7,.03,fwM);
+ [swIn(),neIn().concat(fRun(sM,sM-60,-1).slice(1))].forEach(q=>{const p=mkPath(denseP(chaik(q,3)));ribbonOn(s=>p.at(s),LEAD,p.len,-4.5,4.5,.031,fwM)});
+ const fwLbl=new THREE.Mesh(new THREE.PlaneGeometry(64,64),new THREE.MeshBasicMaterial({map:tex(256,256,(g,w,h)=>{g.fillStyle='#fff';g.strokeStyle='#0b0b0b';g.lineWidth=14;g.beginPath();g.moveTo(40,30);g.lineTo(216,30);g.lineTo(216,140);g.quadraticCurveTo(216,220,128,240);g.quadraticCurveTo(40,220,40,140);g.closePath();g.fill();g.stroke();g.fillStyle='#0b0b0b';g.font='700 120px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('1',128,132)}),transparent:true,opacity:0,depthWrite:false}));
+ fwLbl.rotation.x=-Math.PI/2;{const q=fAt(nearS(LLm(121.11,24.885)));fwLbl.position.set(q.x+34,.12,q.z+40)}S.add(fwLbl);
+ const RW=4.5,stopAt=p=>p.len-36;
+ // each route is drawn behind the truck that takes it: a thin line while the camera is close,
+ // a wide one with a dark casing once it is a map, so the yellow still reads on the pale land
+ const thinM=new THREE.MeshBasicMaterial({color:'#FAF054',transparent:true,opacity:0,depthWrite:false}),caseM=thinM.clone(),wideM=thinM.clone();caseM.color.set('#0b0b0b');
+ const mkLine=(PF,s0,s1)=>{const L=[[thinM,1.4,.07],[caseM,RW+1.8,.05],[wideM,RW,.06]].map(([m,w,y])=>ribbonOn(PF,s0,s1,-w,w,y,m));
+  return{show(sr){const k=6*Math.max(0,Math.ceil((Math.min(sr,s1)-s0)/1.2));L.forEach(m=>m.geometry.setDrawRange(0,k))}}};
+ const trunkLine=mkLine(P,SML,sAtZ(160));Object.values(HW).forEach(h=>{h.line=mkLine(s=>h.p.at(s),LEAD,stopAt(h.p))});const spurLine=mkLine(s=>spur.at(s),LEAD,stopAt(spur));
+ // town markers: a yellow disc with the number, the name underneath
+ const zoneNames=(C.finale&&C.finale.zones)||[];
+ const discT=n=>tex(256,256,(g,w,h)=>{g.fillStyle='#FAF054';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.strokeStyle='#0b0b0b';g.lineWidth=8;g.stroke();g.fillStyle='#0b0b0b';g.font='700 118px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(n,128,136)});
+ const nameT=t=>tex(1024,256,(g,w,h)=>{g.fillStyle='#0b0b0b';g.font='900 150px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+8)});
+ const zoneMs=[],ZD=58;
+ TOWN.forEach((T,i)=>{const n=String(i+1).padStart(2,'0'),dm=new THREE.MeshBasicMaterial({map:discT(n),transparent:true,opacity:0,depthWrite:false}),d=new THREE.Mesh(new THREE.PlaneGeometry(ZD,ZD),dm);d.rotation.x=-Math.PI/2;d.position.set(T.x,.1,T.z);S.add(d);
+  const lm=new THREE.MeshBasicMaterial({map:nameT(zoneNames[i]||('配送區 '+n)),transparent:true,opacity:0,depthWrite:false}),l=new THREE.Mesh(new THREE.PlaneGeometry(200,50),lm);l.rotation.x=-Math.PI/2;if(i>=4&&i<7)l.position.set(T.x-ZD/2-106,.1,T.z);else l.position.set(T.x,.1,T.z+(i===1||i===3?-1:1)*(ZD/2+30));S.add(l);zoneMs.push(dm,lm)});
+
+ const outM=new THREE.MeshBasicMaterial({color:'#0b0b0b',transparent:true,opacity:0,depthWrite:false});
+ const outline=()=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(9.9,3.5),outM);o.rotation.x=-Math.PI/2;o.position.set(.15,.09,0);return o};
+ TRK.add(outline());
+ // the fleet: the same truck, simplified, since it is only ever seen from afar
+ const miniTruck=()=>{const g=new THREE.Group();g.rotation.order='YZX';
+  const body=new THREE.Mesh(new THREE.BoxGeometry(BL,BH,BW),[BM,BM,roofMat,BM,sideMat,sideMat]);body.position.set(bx,BY0+BH/2,0);g.add(body);
+  rbox(2.15,2.05,2.36,.14,CW,3.18,2.13,0,g);rbox(1.5,.42,2.24,.16,M('#aaa59e',{roughness:.6}),2.9,3.26,0,g);rbox(2.19,.42,2.4,.08,Bdark,3.18,1.3,0,g);
+  const gl=new THREE.Mesh(new THREE.BoxGeometry(.05,.95,2.1),GL);gl.position.set(4.27,2.62,0);g.add(gl);
+  const ch=new THREE.Mesh(new THREE.BoxGeometry(8.7,.5,2.2),Bdark);ch.position.set(0,.85,0);g.add(ch);
+  [[-3,.95],[-3,-.95],[3.35,.95],[3.35,-.95]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.36,16),M('#151515',{roughness:.95}));w.rotation.x=Math.PI/2;w.position.set(x,.5,z);g.add(w)});
+  g.add(outline());g.visible=false;S.add(g);return g};
+ // the convoy shares one virtual road coordinate v down the ramps and onto the trunk, so trucks keep their spacing.
+ // Past the hand-over point every truck follows its own route with the same accelerating curve X(w) = w + a*w^2:
+ // same curve for all, so on the shared freeway nobody catches up, and the gaps only grow. Each settles at its town.
+ const fleet=[];
+ const addFleet=(ramp,sm,startX,dirX)=>{const p=dirX>0?startX-(-66):10-startX;fleet.push({g:miniTruck(),ramp,sm,base:sm-ramp.len+p})};
+ [5,-15,-35,-55].forEach(x=>addFleet(rampR,SMR,x,1));[-61,-41,-21].forEach(x=>addFleet(rampL,SML,x,-1));
+ // the leader takes the longest route
+ const byLen=RT.map(r=>HW[r[0]]).sort((a,b)=>b.p.len-a.p.len);
+ fleet.sort((a,b)=>b.base-a.base).forEach((t,i)=>{t.h=byLen[i];t.L=t.h.p.len-78});
+ const SC=sAtZ(160),DMAX=SC-Math.min(...fleet.map(t=>t.base))+160;
+ fleet.forEach(t=>{t.W=t.base+DMAX-SC});
+ const XA2=Math.max(...fleet.map(t=>(t.L-LEAD-t.W)/(t.W*t.W)),0);
+ const soft=(v,end,d)=>v<end-d?v:end-d*Math.exp(-(v-(end-d))/d);
+ const hwAt=(t,v)=>{const w=v-SC;return soft(LEAD+w+XA2*w*w,t.L,90)};
+ const routePos=(t,v)=>v<t.sm?t.ramp.at(v-(t.sm-t.ramp.len)):v<SC?Object.assign({y:0},P(v)):t.h.p.at(hwAt(t,v));
+ const place3=(g,PF,s)=>{const f=PF(s+3.35),r=PF(s-3.0),ha=Math.atan2(f.z-r.z,f.x-r.x),d=Math.hypot(f.x-r.x,f.z-r.z);
+  g.position.set(mix(r.x,f.x,3/6.35),mix(r.y||0,f.y||0,3/6.35),mix(r.z,f.z,3/6.35));g.rotation.y=-ha;g.rotation.z=Math.atan2((f.y||0)-(r.y||0),d)};
+ // place3 looks 3 units either side; across the hand-over it reads one function that is continuous there
+ const posFn=t=>v=>v<SC-LEAD?routePos(t,v):(v<SC?t.h.p.at(v-(SC-LEAD)):routePos(t,v));
+ const convoy=f=>DMAX*lin(f,[[.2,0],[.3,.03],[.55,.2],[.65,.45],[.78,.8],[.95,1]]);
+ // the hero truck turns off into Yangmei while the camera pulls back to the warehouse
+ const heroLen=spur.len-60,heroRun=f=>{const s0=truckS(1)-SPUR0;return mix(s0,heroLen,sst(0,.12,f))};
+ // seen from afar, every truck grows a little so it still reads as a truck on the map
+ const mapScale=f=>mix(1,6.5,sst(.81,.94,f));
+ // finale time: the first .45 belongs to the return slip; the fleet and the map run on FM(f), which waits till then
+ const FM=f=>lin(f,[[0,0],[.45,.2],[1,1]]);T3.FM=FM;
+ // the return slip: pops out of the parked truck, flies back over the road it came by, and slides into the dock
+ const slipT=tex(280,360,(g,w,h)=>{g.fillStyle='#F2F2F2';g.fillRect(0,0,w,h);g.fillStyle='#0b0b0b';g.fillRect(0,0,w,64);
+  g.fillStyle='#fff';g.font='700 38px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.textBaseline='middle';g.fillText('回單',20,34);
+  g.fillStyle='#FAF054';g.fillRect(w-112,16,94,34);g.fillStyle='#0b0b0b';g.font='700 22px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillText('已簽收',w-102,34);
+  g.fillStyle='#c9c9c7';for(let i=0;i<5;i++)g.fillRect(20,96+i*36,i%2?150:230,10);
+  g.strokeStyle='#0b0b0b';g.lineWidth=10;g.beginPath();g.moveTo(170,300);g.lineTo(200,330);g.lineTo(255,262);g.stroke();
+  g.strokeStyle='#0b0b0b';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6)});
+ // the store's driveway, so the truck parks on a road rather than on bare ground
+ ribbonOn(s2=>spur.at(s2),14,spur.len-30,-4.6,4.6,.021,asph);
+ const slip=new THREE.Mesh(new THREE.PlaneGeometry(5.4,7),new THREE.MeshBasicMaterial({map:slipT,transparent:true,depthWrite:false}));
+ slip.rotation.x=-Math.PI/2;slip.renderOrder=5;slip.visible=false;S.add(slip);
+ const parked=spur.at(heroLen),slipPath=(()=>{const q=[{x:parked.x,y:3.5,z:parked.z},{x:parked.x,y:10,z:parked.z},{x:TX,y:10,z:parked.z}];
+  for(let s2=sAtZ(parked.z)-4;s2>2;s2-=6){const p=P(s2);q.push({x:p.x,y:10,z:p.z})}q.push({x:-8,y:10,z:-2},{x:-28,y:4,z:-10});return mkPath(q)})();
+ const slipE=f=>sst(.12,.44,f),slipAt=f=>slipPath.at(slipPath.len*slipE(f));
+ const signMats=signs.map(o=>{o.m.material.transparent=true;return o.m.material});
+ asph.transparent=true;paint.transparent=true;
+ function updateFinale(f0){
+  const f=FM(f0);
+  {const sv=sst(.05,.1,f0)*(1-sst(.42,.46,f0));slip.visible=sv>.002&&f0>0;if(slip.visible){const p=slipAt(f0);slip.position.set(p.x,p.y,p.z);slip.scale.setScalar(sv*(1+2.2*sst(.1,.45,f0)))}}
+  const d=convoy(f),sc=mapScale(f);fleet.forEach(t=>{t.g.visible=f>.001;if(t.g.visible){place3(t.g,posFn(t),t.base+d);t.g.scale.setScalar(sc)}});
+  TRK.scale.setScalar(f0>0?sc:1);
+  const lines=sst(.6,.8,f),wide=sst(.72,.82,f),sea=sst(.58,.8,f);thinM.opacity=lines*(1-wide);wideM.opacity=wide;caseM.opacity=sst(.8,.88,f);outM.opacity=caseM.opacity;asph.opacity=1-lines;paint.opacity=1-lines;
+  fwM.opacity=sea;fwLbl.material.opacity=sst(.72,.86,f);
+  trunkLine.show(Math.max(...fleet.map(t=>t.base+d)));fleet.forEach(t=>t.h.line.show(t.base+d<SC?0:hwAt(t,t.base+d)));spurLine.show(f0>0?heroRun(f0):0);
+  seaM.opacity=sea;straitM.opacity=sst(.72,.86,f);seaMesh.visible=strait.visible=sea>.001;
+  zoneMs.forEach(m=>m.opacity=sst(.7,.85,f));signMats.forEach(m=>m.opacity=1-sst(.55,.7,f));
+  return d}
+
  /* ---------- scroll progress -> objects ---------- */
  // when the truck is at road position s, both axles sit on the centre line, so it turns without leaving the road
  const placeTruck=s=>{const pf=P(s+3.35),pr=P(s-3.0),ha=Math.atan2(pf.z-pr.z,pf.x-pr.x);const x=pr.x+Math.cos(ha)*3.0,z=pr.z+Math.sin(ha)*3.0;
@@ -488,14 +679,14 @@ try{
  const truckS=u=>lin(u,[[0,0],[.33,0],[.36,1.5],[.56,48],[.66,70],[.73,XA-4],[.83,XA+ARC+4],[1,XA+ARC+124]]);
  const forkX=u=>key(u,[[0,-27],[.1,-27],[.16,PALLET0-.85],[.18,PALLET0-.85],[.25,BX0-.25],[.27,BX0-.25],[.32,-24],[1,-24]]);
  const forkY=u=>key(u,[[0,0],[.16,0],[.19,.45],[.21,BY0+.38],[.25,BY0+.38],[.26,BY0+.29],[.27,BY0+.2],[1,BY0+.2]]);
- function updateScene(u){
+ function updateScene(u,f=0){
   const fx=forkX(u),fy=forkY(u);F.position.set(fx,0,0);FC.position.y=fy;fWheels.forEach(w=>w.rotation.z=-fx/.33);
-  const tr=placeTruck(truckS(u));tWheels.forEach(w=>w.rotation.z=-truckS(u)/.5);
+  let tr;if(f>0){place3(TRK,q=>spur.at(q),heroRun(f));tr={x:TRK.position.x,z:TRK.position.z,ha:-TRK.rotation.y}}else{tr=placeTruck(truckS(u));TRK.rotation.z=0}tWheels.forEach(w=>w.rotation.z=-truckS(u)/.5);
   // the pallet rides the forks, then stays inside the truck: reparented once, never copied
   if(u<.265){if(PB.parent!==S)S.add(PB);const held=u>=.17;PB.position.set(held?fx+.85:PALLET0,held?Math.max(0,fy-.08):0,0);PB.rotation.set(0,0,0)}
   else if(PB.parent!==TRK){TRK.add(PB);PB.position.set(BX0+.6,BY0+.12,0);PB.rotation.set(0,0,0)}
   doors.forEach(g=>g.rotation.y=g.userData.sd*.56*Math.PI*(1-sst(.29,.33,u))*sst(.06,.12,u));
-  word.position.x=tr.x*.55+34;wordM.opacity=sst(.3,.38,u)*(1-sst(.56,.62,u));word.visible=wordM.opacity>.003;
+  word.position.x=tr.x*.55+34;wordM.opacity=0;word.visible=wordM.opacity>.003;
   signs.forEach(o=>{const on=tr.z>o.z-4&&u>.7;if(on!==o.lit){o.lit=on;o.m.material.map=on?o.on:o.off;o.m.material.needsUpdate=true}});
   return tr}
 
@@ -507,14 +698,14 @@ try{
  const tgt=new THREE.Vector3(),pos=new THREE.Vector3();
  const fitR=(halfW,halfH)=>{const t=Math.tan(cam.fov*Math.PI/360);return Math.max(halfH/t,halfW/(t*cam.aspect))};
  const LABEL={x:PALLET0-.5+(232+128)/512,y:.125+.4+.4-(176+106)/410*.8,z:.452};
- function updateCameraByProgress(u,tr,zoom=0){
+ function updateCameraByProgress(u,tr,zoom=0,f=0){
   const ph=lay.ph,t=Math.tan(cam.fov*Math.PI/360);
   // phase 0: a slow full orbit round the box on its pallet
   let tx=PALLET0,ty=.6,tz=0,r=fitR(ph?1.1:2.2,1.4),phi=Math.PI/2,th=2*Math.PI*sst(0,.1,u);
   // follow the forklift to the back of the truck, still from the side
   const fx=forkX(u),wA=sst(.1,.17,u);tx=mix(tx,Math.min(fx+1.5,BX0+1.2),wA);ty=mix(ty,1.6,wA);r=mix(r,fitR(ph?4.4:7.5,2.4),wA);
   // phase 1: ride alongside the whole truck
-  const wB=sst(.27,.35,u),side=fitR(ph?5.4:6.4,ph?4.6:4.4);tx=mix(tx,tr.x+Math.cos(tr.ha)*TCX,wB);tz=mix(tz,tr.z,wB);ty=mix(ty,1.9,wB);r=mix(r,side,wB);
+  const wB=sst(.27,.35,u),side=mix(fitR(ph?5.4:6.4,ph?4.6:4.4),fitR(ph?8:11.5,ph?7:7.2),sst(.35,.44,u));tx=mix(tx,tr.x+Math.cos(tr.ha)*TCX,wB);tz=mix(tz,tr.z,wB);ty=mix(ty,1.9,wB);r=mix(r,side,wB);
   // phase 2 -> 3: rise over the truck; radius grows so the road and the stops fit when seen from above
   const wC=sst(.54,.68,u),top=fitR(ph?9:20,ph?26:11);
   phi=mix(phi,Math.PI/180*3,wC);r=mix(r,top,wC);ty=mix(ty,0,wC);
@@ -522,6 +713,14 @@ try{
   const down=sst(XA,XA+ARC,truckS(u));tx+=wC*(ph?7.5:2.5)*down;tz+=wC*(ph?mix(0,-6,down):-3.5);
   // zoom: straight in toward the waybill on the carton's front face, still level
   const Wc=R.domElement.clientWidth,Hc=R.domElement.clientHeight,wb=lay.wb||{x:Wc/2,y:Hc/2,w:Wc*.4};
+  if(f>0){th=th%(2*Math.PI);const fm=FM(f),A=sst(.1,.45,f),Cm=sst(.55,.85,fm),drift=sst(.3,.55,fm),Fs=sst(.08,.16,f),G=sst(.36,.47,f),sp=slipAt(f);
+   const ar=fitR(ph?80:112,ph?90:60),mr=fitR(ph?790:1000,ph?0:770),MX=ph?-275:-90,MZ=ph?790:640;
+   const lift=1+.4*Math.sin(Math.PI*A);
+   const r0=mix(r,ar,A)*lift,rz=Math.exp(mix(Math.log(r0),Math.log(mr),Cm)),w=(rz-r0)/(mr-r0);
+   // follow the slip back, then settle on the warehouse
+   tx=mix(mix(tx,mix(sp.x,-30,G),Fs),MX,w);ty=mix(mix(ty,mix(sp.y,7,G),Fs),0,Cm);tz=mix(mix(tz,mix(sp.z,-26,G),Fs),MZ,w);
+   phi=mix(mix(phi,52*Math.PI/180,A),2*Math.PI/180,Cm);th=mix(mix(th,mix(.55,.36,drift),A),0,Cm);r=rz}
+  cam.near=Math.max(.5,r*.08);cam.far=r*2.5+400;
   if(zoom>0){const zr=.5*Wc/(wb.w*2*t*cam.aspect);tx=mix(tx,LABEL.x,zoom);ty=mix(ty,LABEL.y,zoom);tz=mix(tz,LABEL.z,zoom);r=mix(r,zr,zoom*zoom*(3-2*zoom))}
   tgt.set(tx,ty,tz);
   pos.set(tx+r*Math.sin(phi)*Math.sin(th),ty+r*Math.cos(phi),tz+r*Math.sin(phi)*Math.cos(th));
@@ -535,7 +734,7 @@ try{
   return{wB,wC,down}}
 
  T3.resize=()=>{const W=GLC.clientWidth,H=GLC.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};
- T3.render=(u,zoom=0)=>{const tr=updateScene(u);const c=updateCameraByProgress(u,tr,zoom);R.render(S,cam);return c};
+ T3.render=(u,zoom=0,f=0)=>{const tr=updateScene(u,f);updateFinale(f);const c=updateCameraByProgress(u,tr,zoom,f);R.render(S,cam);return c};
  T3.dispose=()=>{S.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});R.dispose()};
  T3.boxRect=()=>{const v=new THREE.Vector3(),r=GLC.getBoundingClientRect();const q=[[-.5,PH3+110/130],[.5,PH3]].map(([x,y])=>{v.set(PALLET0+x,y,.45).project(cam);return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]});return{left:q[0][0],top:q[0][1],width:q[1][0]-q[0][0],height:q[1][1]-q[0][1]}};
  T3.ok=true;T3.cam=cam;T3.TRK=TRK;T3.R=R;
@@ -544,20 +743,22 @@ try{
 /* HTML that sits over the one canvas: the black panel with the role cards, the big word, the route title.
    Only these change with progress; the canvas stays mounted the whole time. */
 let tWord='';
-const PH=.19;
-function drawTrip(q){
+const PH=.19,KT=(2320-100)/(3270-100);
+function drawTrip(qq){
+ const q=Math.min(1,qq/KT),f=cl((qq-KT)/(1-KT));
  const zoom=0,u=q<PH?0:(q-PH)/(1-PH),hp=cl(q/PH),hand=T3.ok?sst(.9,.96,hp):0;
  if(q<PH+.02){if(T3.ok)T3.render(0);drawHero(hp)}
  $('heroArt').style.opacity=(1-hand).toFixed(3);$('me').querySelector('.wb').style.opacity=(1-hand).toFixed(3);
  $('hfloor').style.opacity=(sst(.76,.9,hp)*(1-hand)).toFixed(3);GLC.style.opacity=hand.toFixed(3);
- if(hand>=1&&$('heroArt').style.visibility!=='hidden'){$('heroArt').style.visibility='hidden';$('me').style.visibility='hidden'}else if(hand<1&&$('heroArt').style.visibility==='hidden'){$('heroArt').style.visibility='';$('me').style.visibility=''}
- const c=T3.ok?T3.render(u,zoom):{wB:sst(.27,.35,u),wC:sst(.56,.68,u),down:0};
+ if(hand>=1&&$('heroArt').style.visibility!=='hidden'){$('heroArt').style.visibility='hidden';$('me').style.visibility='hidden';$('heroGrid').style.visibility='hidden'}else if(hand<1&&$('heroArt').style.visibility==='hidden'){$('heroArt').style.visibility='';$('me').style.visibility='';$('heroGrid').style.visibility=''}
+ const c=T3.ok?T3.render(u,zoom,f):{wB:sst(.27,.35,u),wC:sst(.56,.68,u),down:0};
  const panel=(1-sst(.5,.545,u))*hand;
  $('floor').style.opacity=panel.toFixed(3);$('spd').style.opacity=(sst(.34,.38,u)*panel).toFixed(3);
  $('cards').classList.toggle('on',u>.38&&u<.5);
  document.querySelectorAll('.cd').forEach((el,i)=>el.classList.toggle('on',u>.39+i*.025&&u<.5));
  $('spd').textContent=String(Math.round(60*sst(.34,.4,u))).padStart(2,'0')+' KM/H';
- $('rtTxt').style.opacity=(sst(.66,.71,u)*(lay.ph?1-c.down:1)).toFixed(3)}
+ $('rtTxt').style.opacity=(sst(.66,.71,u)*(lay.ph?1-c.down:1)*(1-sst(0,.08,f))).toFixed(3);
+ $('finTxt').style.opacity=sst(.8,.9,T3.FM?T3.FM(f):f).toFixed(3)}
 addEventListener('pagehide',()=>{if(T3.ok)T3.dispose()});
 
 /* ---------- replenishment model (same rules as v1) ---------- */
@@ -620,12 +821,21 @@ const stats=[...document.querySelectorAll('.stat b')];
 /* ---------- navigation: clicker / arrow keys glide to the next beat ---------- */
 const navEl=$('nav');secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+s.dataset.nav;b.onclick=()=>glide(stopsOf(s)[0]);navEl.appendChild(b)});
 const HOLDS={trip:[0,0.0855,0.1932,0.271,0.3398,0.3966,0.4411,0.4897,0.5181,0.5464,0.5707,0.676,0.7489,0.7813,0.8218,0.8623,0.8825,0.9012,0.919,0.9376,0.9563,0.9798],buy:[.035,.19,.31,.39,.6,.69,.81,.96]};
+HOLDS.trip=HOLDS.trip.map(h=>h*KT).concat([.12,.3,.47,.62,.8,.95].map(f=>KT+(1-KT)*f));
 function stopsOf(s){const r=s.offsetHeight-innerHeight,h=HOLDS[s.id];return h?h.map(u=>s.offsetTop+u*r):[s.offsetTop]}
 function stops(){return secs.flatMap(stopsOf).map(Math.round)}
 let tw=null;
+// one keypress = travel at a steady, limited speed: ease in, cruise, ease out. A press while moving retargets without
+// restarting, so the speed carries on instead of dropping and surging again.
 function glide(y){y=cl(y,0,document.documentElement.scrollHeight-innerHeight);if(reduce){scrollTo(0,y);return}
- const y0=scrollY,d=Math.abs(y-y0),dur=cl(500+d*.45,700,1600),t0=performance.now();tw={y};
- const f=n=>{if(!tw||tw.y!==y)return;const k=cl((n-t0)/dur);scrollTo(0,y0+(y-y0)*ease(k));if(k<1)requestAnimationFrame(f);else tw=null};requestAnimationFrame(f)}
+ if(tw){tw.y=y;return}
+ tw={y,v:0,p:scrollY,t:performance.now()};
+ const f=n=>{if(!tw)return;const dt=Math.min(.05,(n-tw.t)/1000);tw.t=n;const H=innerHeight,vmax=1.1*H,acc=2.2*H,dec=1.5*H;
+  const rem=tw.y-tw.p,dir=Math.sign(rem),want=dir*Math.min(vmax,Math.sqrt(2*dec*Math.abs(rem)));
+  tw.v+=cl(want-tw.v,-acc*dt,acc*dt);
+  if(Math.abs(rem)<.6){scrollTo(0,tw.y);tw=null;return}
+  const nx=tw.p+tw.v*dt;tw.p=(dir>0?Math.min(nx,tw.y):Math.max(nx,tw.y));scrollTo(0,tw.p);requestAnimationFrame(f)};
+ requestAnimationFrame(f)}
 function step(dir){const S=stops(),cur=tw?tw.y:scrollY;const nx=dir>0?S.find(y=>y>cur+4):[...S].reverse().find(y=>y<cur-4);if(nx!=null)glide(nx)}
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1)}});
 addEventListener('wheel',()=>{tw=null},{passive:true});addEventListener('touchstart',()=>{tw=null},{passive:true});
