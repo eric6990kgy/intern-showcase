@@ -922,7 +922,7 @@ try{
   g.position.set(mix(r.x,f.x,3/6.35),mix(r.y||0,f.y||0,3/6.35),mix(r.z,f.z,3/6.35));g.rotation.y=-ha;g.rotation.z=Math.atan2((f.y||0)-(r.y||0),d)};
  // place3 looks 3 units either side; across the hand-over it reads one function that is continuous there
  const posFn=t=>v=>v<SC-LEAD?routePos(t,v):(v<SC?t.h.p.at(v-(SC-LEAD)):routePos(t,v));
- const convoy=f=>DMAX*lin(f,[[.2,0],[.3,.03],[.55,.2],[.65,.45],[.78,.8],[.95,1]]);
+ const convoy=f=>DMAX*lin(f,[[.16,0],[.3,.05],[.5,.24],[.65,.5],[.8,.83],[.95,1]]);   // pulls away smoothly, no stall once the slip is home
  // the hero truck turns off into Yangmei while the camera pulls back to the warehouse
  const heroLen=spur.len-60,heroRun=f=>{const s0=truckS(1)-SPUR0;return mix(s0,heroLen,sst(0,.12,f))};
  // seen from afar, every truck grows a little so it still reads as a truck on the map
@@ -1042,7 +1042,11 @@ const WV=WU.map((_,i)=>WU.slice(0,i).reduce((s,_u,j)=>s+(WU[j+1]-WU[j])*WF[j],0)
 const STORY_VH=.81*2220*WT;
 const PH=HERO_VH/(HERO_VH+STORY_VH);
 // the finale (camera pulls back over the warehouse, the fleet leaves for 桃竹苗) follows the story: its own 950vh of scroll
-const FIN_VH=3270-2320,KT=(HERO_VH+STORY_VH)/(HERO_VH+STORY_VH+FIN_VH);
+// one press plays it through: the slip flies home, the fleet leaves, the camera pulls out to 桃竹苗. The quiet middle
+// (slip already home, fleet still slow) costs less scroll than the rest, so the motion never seems to stall.
+const FIN_VH=560,KT=(HERO_VH+STORY_VH)/(HERO_VH+STORY_VH+FIN_VH);
+const FR=[0,.45,.62,1],FCOST=[1,.45,1],FV=FR.map((_,i)=>FR.slice(0,i).reduce((s,_r,j)=>s+(FR[j+1]-FR[j])*FCOST[j],0));{const t=FV[FV.length-1];FV.forEach((v,i)=>FV[i]=v/t)}
+const finF=v=>pw(cl(v),FV,FR),finV=f=>pw(cl(f),FR,FV);
 $('trip').style.height=(100+HERO_VH+STORY_VH+FIN_VH).toFixed(1)+'vh';
 const pw=(x,A,B)=>{for(let i=1;i<A.length;i++)if(x<=A[i])return mix(B[i-1],B[i],(x-A[i-1])/(A[i]-A[i-1]));return B[B.length-1]};
 const warp=v=>pw(cl(v),WV,WU),unwarp=u=>pw(cl(u),WU,WV);
@@ -1070,7 +1074,7 @@ function drawCap(u,hand,f){const n=!CAPS.length?-1:u<.2?0:u<.33?1:2,el=$('capTxt
  if(n===capN||n<0||!CAPS[n])return;const first=capN<0;capN=n;const s=CAPS[n],put=()=>{inn.querySelector('.kick').textContent=s[0];inn.querySelector('h3').textContent=s[1];inn.querySelector('.tx').textContent=s[2];inn.classList.remove('swap')};
  if(first||reduce)put();else{inn.classList.add('swap');setTimeout(put,200)}}
 function drawTrip(qq){
- const q=Math.min(1,qq/KT),f=cl((qq-KT)/(1-KT));                 // q: the story up to the end of the route; f: the finale
+ const q=Math.min(1,qq/KT),f=finF((qq-KT)/(1-KT));               // q: the story up to the end of the route; f: the finale
  const zoom=0,u=q<PH?0:warp((q-PH)/(1-PH)),hp=cl(q/PH),hand=T3.ok?sst(.9,.96,hp):0;
  // past the opening, put it in its end state once, even if the page was entered mid-trip (reload, jump) and never scrolled through it
  if(q<PH+.02){if(T3.ok)T3.render(0);drawHero(hp);heroDone=false}else if(!heroDone){heroDone=true;drawHero(1)}
@@ -1251,7 +1255,7 @@ const HOLDS={buy:[.035,.19,.31,.39,.6,.69,.81,.96]};
 // trip stops: the opening, the waybill, then one stop per caption (packed / loaded / driving off with the role cards),
 // the route seen from above with its six stops listed, the end of the route with all six ticked; then the finale
 const qOfU=u=>PH+unwarp(u)*(1-PH);
-HOLDS.trip=[0,.45*PH,qOfU(.1),qOfU(.255),qOfU(.44),qOfU(.715),qOfU(.99)].map(q=>q*KT).concat([.12,.3,.47,.62,.8,.95].map(f=>KT+(1-KT)*f));
+HOLDS.trip=[0,.45*PH,qOfU(.1),qOfU(.255),qOfU(.44),qOfU(.715),qOfU(.99)].map(q=>q*KT).concat([KT+(1-KT)*finV(.95)]);   // the finale: one press, start to finish
 function stopsOf(s){const r=s.offsetHeight-innerHeight,h=HOLDS[s.id];return h?h.map(u=>s.offsetTop+u*r):[s.offsetTop]}
 function stops(){return secs.flatMap(stopsOf).map(Math.round)}
 let tw=null;
