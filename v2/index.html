@@ -261,6 +261,35 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #scrBox .file.sub{margin-left:22px}
 @media (max-width:820px){#scrBox{display:none}}
 @media (prefers-reduced-motion:reduce){#scrBox,#scrBox .pg,#scrBox .pg.af{transition:none}}
+/* the road down the left edge, from procurement to the big picture */
+#spine{position:fixed;left:26px;top:0;bottom:0;width:4px;z-index:30;pointer-events:none;opacity:0;
+ background:repeating-linear-gradient(to bottom,var(--hl) 0 18px,transparent 18px 36px);background-size:4px 36px}
+#spineT{position:absolute;left:-9px;top:0;width:22px;height:38px;background:#fff;border:1.5px solid var(--ink);box-shadow:0 0 0 3px #fff}
+#spineT::before{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:9px;background:var(--hl);border-top:1.5px solid var(--ink)}
+@media (max-width:820px){#spine{display:none}}
+/* seams: the last thing of one section turns into the first thing of the next, driven by the scroll */
+.seam{position:fixed;left:0;top:0;width:0;height:0;z-index:41;display:none;pointer-events:none;overflow:hidden;background:#fff;border:1.5px solid var(--ink)}
+.seam.ink{background:var(--ink)}
+.seam .tk{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:.35em;padding:0 .9em;border-top:.5em solid var(--hl)}
+.seam .tk b{font:700 .55em var(--mono);letter-spacing:.08em;color:#555}
+.seam .tk span{font-weight:900;font-size:1em;white-space:nowrap}
+.seam .tk em{position:absolute;right:.7em;bottom:.6em;font-style:normal;font-weight:900;font-size:.7em;color:var(--bad);border:3px double var(--bad);padding:.15em .5em;transform:rotate(-8deg)}
+.seam .tm{display:flex;align-items:center;gap:6px;padding:10px 14px;font:700 14px var(--mono);color:var(--hl)}
+.seam .tm i{width:9px;height:9px;border-radius:50%;background:#3a3a3a}.seam .tm span{margin-left:8px}
+/* the ticket wall in the numbers: one square per ticket */
+#wallBox{margin-top:clamp(18px,3vh,32px)}
+#wall{display:grid;grid-template-columns:repeat(15,clamp(12px,1.25vw,18px));gap:4px}
+#wall i{display:block;aspect-ratio:1;border:1.5px solid var(--g2);transition:background .25s,border-color .25s}
+#wall.go i{animation:wIn .25s calc(var(--i)*7ms) both}
+#wall.go i.dn{animation:wIn .25s calc(var(--i)*7ms) both,wDone .3s calc(1.3s + var(--i)*8ms) both}
+@keyframes wIn{from{background:transparent;border-color:var(--g2)}to{background:#e4e4e4;border-color:#bdbdbd}}
+@keyframes wDone{to{background:var(--ink);border-color:var(--ink)}}
+#wallLg{margin:10px 0 0;font:700 12px var(--mono);color:#555;display:flex;gap:16px;flex-wrap:wrap}
+#wallLg i{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:6px;border:1.5px solid #bdbdbd;background:#e4e4e4}
+#wallLg i.dn{background:var(--ink);border-color:var(--ink)}
+.lead{margin:0 0 10px;font-weight:800;font-size:clamp(16px,1.3vw,20px);color:#555}
+.lead:empty{display:none}
+@media (prefers-reduced-motion:reduce){#wall.go i,#wall.go i.dn{animation-duration:.01s!important;animation-delay:0s!important}}
 /* hand-over to procurement: the checklist's 採購 row turns yellow and grows into the simulator card */
 #rtList li.pick{background:var(--hl);color:var(--ink)}
 #morph{position:fixed;left:0;top:0;width:0;height:0;z-index:40;background:var(--hl);display:none;pointer-events:none;overflow:hidden;align-items:flex-start;box-shadow:0 0 0 1px var(--ink)}
@@ -593,6 +622,12 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
 </section>
 
 <div id="morph" aria-hidden="true"><span></span></div>
+<!-- the road goes on after the route: a thin yellow line down the left edge, with the truck still driving -->
+<div id="spine" aria-hidden="true"><i id="spineT"></i></div>
+<div class="seam" id="seam1" aria-hidden="true"><div class="tk"><b>工單</b><span>採購 · 補貨建議</span><em>已上線</em></div></div>
+<div class="seam" id="seam2" aria-hidden="true"><div class="tk"><b>工單</b><span>#150</span></div></div>
+<div class="seam ink" id="seam3" aria-hidden="true"><div class="tm"><i></i><i></i><i></i><span>$ _</span></div></div>
+<div class="seam ink" id="seam4" aria-hidden="true"></div>
 <section id="buy" data-nav="採購">
  <div class="stick">
   <div>
@@ -633,6 +668,7 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
  <div>
   <p class="kick" data-c="nums.kicker"></p>
   <h2 class="two"><span class="g" data-c="nums.gray"></span><span class="b" data-c="nums.black"></span></h2>
+  <div id="wallBox"><div id="wall" aria-hidden="true"></div><p id="wallLg"></p></div>
  </div>
  <div id="statBox"></div>
 </section>
@@ -1546,7 +1582,7 @@ const stats=[...document.querySelectorAll('.stat b')];
 const numS={t0:-1};
 function drawNums(now){const r=$('statBox').getBoundingClientRect(),H=Math.min(r.height,innerHeight)||1,
   seen=cl((Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/H);
- if(numS.t0<0&&seen>=.6)numS.t0=now;
+ if(numS.t0<0&&seen>=.6){numS.t0=now;$('wall').classList.add('go')}
  stats.forEach((b,i)=>{const k=numS.t0<0?0:reduce?1:cl((now-numS.t0-i*100)/900),v=k>=1?1:1-Math.pow(2,-10*k);
   const n=+b.dataset.n,dp=(String(b.dataset.n).split('.')[1]||'').length;
   const txt=(n*v).toFixed(dp)+(b.dataset.s||'');if(b.textContent!==txt)b.textContent=txt})}
@@ -1629,11 +1665,47 @@ function drawMorph(){if(moRow<0||!moCard)return;const top=$('buy').getBoundingCl
  MO.style.display='flex';MO.style.left=L+'px';MO.style.top=T+'px';MO.style.width=W+'px';MO.style.height=H+'px';
  MO.firstElementChild.style.fontSize=mix(parseFloat(getComputedStyle(row).fontSize),26,t)+'px';
  MO.style.opacity=(1-sst(.82,.97,e)).toFixed(3);moCard.style.opacity=sst(.72,.92,e).toFixed(3)}
+/* ---------- after the route: one road, and one ticket handed from section to section ---------- */
+// the ticket wall: one square per ticket; the ones done turn black. Only the numbers given in content.js (total, done).
+{const S=(C.nums&&C.nums.stats)||[],tot=Math.round((S[0]||[0])[0]),dn=Math.round((S[1]||[0])[0]);
+ $('wall').innerHTML=Array.from({length:tot},(_,i)=>'<i'+(i<dn?' class="dn"':'')+' style="--i:'+i+'"></i>').join('');
+ $('wallLg').innerHTML=tot?'<span><i class="dn"></i>'+'完成 '+dn+'</span><span><i></i>其他 '+(tot-dn)+'</span><span>一格 = 一張工單</span>':''}
+// optional one-line lead-ins above a section's kicker (empty by default; the wording is the speaker's)
+[['judge','#judge .jh'],['nums','#nums>div'],['agent','#agent>div']].forEach(([k,sel])=>{const t=C[k]&&C[k].lead,box=document.querySelector(sel);
+ if(t&&box){const p=document.createElement('p');p.className='lead';p.textContent=t;box.insertBefore(p,box.firstChild)}});
+// the road down the left edge: shows from procurement until the big picture, the truck rides it with the scroll
+const SP=$('spine'),SPT=$('spineT');let spRun=0,spT=performance.now();
+function drawSpine(now){const b=$('buy'),f=$('fin'),y0=b.offsetTop+(b.offsetHeight-innerHeight)*.9,y1=f.offsetTop-innerHeight*.3;
+ const k=cl((scrollY-y0)/Math.max(1,y1-y0)),on=scrollY>y0-innerHeight*.2&&scrollY<y1+innerHeight*.25;
+ const o=on?Math.min(sst(y0-innerHeight*.2,y0+innerHeight*.2,scrollY),1-sst(y1,y1+innerHeight*.25,scrollY)):0;
+ SP.style.opacity=o.toFixed(3);if(o<=0)return;
+ const dt=Math.min(.1,(now-spT)/1000);spT=now;spRun=(spRun+dt*60)%36;SP.style.backgroundPosition='0 '+(-spRun).toFixed(1)+'px';
+ SPT.style.transform='translateY('+(70+k*(innerHeight-150)).toFixed(1)+'px)'}
+// four seams. e: how far the next section has come up the screen (0 → 1). The piece flies from the last thing of the
+// section above to the first thing of the next, then hands over; both ends are read live, so it follows the scroll.
+const wallLast=()=>$('wall').lastElementChild||$('wall');
+const SEAMS=[
+ {el:$('seam1'),sec:$('judge'),a:()=>document.querySelector('#buy .card'),b:()=>$('jdemo'),fs:[26,22],txt:[0,.75],enter:()=>drawJudge()},
+ {el:$('seam2'),sec:$('nums'),a:()=>$('jdemo'),b:wallLast,fs:[22,4],txt:[0,.45]},
+ {el:$('seam3'),sec:$('agent'),a:()=>$('wall'),b:()=>$('term'),fs:[14,14],txt:[1,1]},
+ {el:$('seam4'),sec:$('fin'),a:()=>$('term'),b:()=>SPT,fs:[14,14],txt:[1,1]}];
+SEAMS.forEach(s=>{s.on=false;s.fired=false});
+function drawSeams(){if(reduce||lay.ph)return;SEAMS.forEach(s=>{const e=cl(1-s.sec.getBoundingClientRect().top/innerHeight),act=e>0&&e<1;
+ const A=s.a(),B=s.b();if(!A||!B)return;
+ if(e>.85&&!s.fired){s.fired=true;s.enter&&s.enter()}else if(e<.3)s.fired=false;
+ if(!act){if(s.on){s.on=false;s.el.style.display='none';A.style.opacity='';B.style.opacity=''}return}
+ s.on=true;const a=A.getBoundingClientRect(),b=B.getBoundingClientRect(),t=sst(.05,.85,e);
+ Object.assign(s.el.style,{display:'block',left:mix(a.left,b.left,t)+'px',top:mix(a.top,b.top,t)+'px',width:mix(a.width,b.width,t)+'px',height:mix(a.height,b.height,t)+'px',
+  fontSize:mix(s.fs[0],s.fs[1],t)+'px',opacity:(sst(0,.06,e)*(1-sst(.88,.98,e))).toFixed(3)});
+ const c=s.el.firstElementChild;if(c)c.style.opacity=(s.txt[0]>=s.txt[1]?1:1-sst(s.txt[0],s.txt[1],t)).toFixed(3);
+ // seam 4 lands on the little truck: it turns from the terminal's black to the truck's yellow
+ if(s.el.id==='seam4')s.el.style.background=t>.7?'var(--hl)':'';
+ A.style.opacity=(1-sst(.02,.12,e)).toFixed(3);B.style.opacity=sst(.8,.96,e).toFixed(3)})}
 function vis(el){const r=el.getBoundingClientRect();return r.bottom>-20&&r.top<innerHeight+20}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=reduce?1:1-Math.exp(-dt*7);
  for(const id of ['trip','buy','fin']){sm[id]+=(prog($(id))-sm[id])*k}
  if(vis($('trip')))drawTrip(cl(sm.trip));else if(vis($('fin')))drawFin(cl(sm.fin));
- drawMorph();
+ drawMorph();drawSpine(now);drawSeams();
  drawNums(now);drawAgent(now);
  // the judgement cards face front again once you have gone back above them
  if((J.c||J.p)&&$('judge').getBoundingClientRect().top>innerHeight){J.c=0;J.p=0;drawJudge()}
