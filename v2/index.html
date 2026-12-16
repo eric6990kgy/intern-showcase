@@ -92,7 +92,6 @@ mark{background:none;color:inherit;padding:0}
 #tw{position:absolute;left:0;font:900 min(24vw,40vh)/.78 var(--sans);letter-spacing:-.03em;color:var(--g1);white-space:nowrap;pointer-events:none;user-select:none;will-change:transform}
 #floor{position:absolute;left:0;right:0;bottom:0;background:var(--g1)}
 #gl3{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;opacity:0}#floor{z-index:2;background:#0b0b0b!important;opacity:0}#rtTxt,#spd{z-index:3}#tw{display:none}
-#spd{position:absolute;left:clamp(16px,3vw,40px);top:64px;font:700 13px var(--mono);letter-spacing:.08em;opacity:0}
 #cards{position:absolute;left:0;right:0;top:0;padding:clamp(22px,5vh,56px) max(130px,8vw) clamp(16px,4vh,40px) clamp(20px,6vw,96px);color:#fff;pointer-events:none}
 #cards .kick{color:#fff;margin-bottom:clamp(14px,3vh,30px);visibility:hidden}
 #cards.on .kick{visibility:visible}
@@ -166,9 +165,69 @@ mark{background:none;color:inherit;padding:0}
 .foot:empty{display:none}
 .foot{font:600 11px var(--mono);color:#888;padding:8px 18px;border-top:1px solid var(--line)}
 #chartWrap{transition:opacity .25s}
+/* the formula, term by term: when a parameter changes, the terms light one after another */
+#fx{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;font:700 12px var(--mono);margin:2px 0 8px;color:#555}
+#fx span{white-space:nowrap;padding:1px 6px;border:1px solid var(--line);transition:background .35s,border-color .35s}
+#fx span b{color:var(--ink);font-variant-numeric:tabular-nums}
+#fx span.lit{background:var(--hl);border-color:var(--ink)}
+#fx em{font-style:normal;color:var(--mute)}
+/* live parameters: real sliders, plus "照建議量" which sets the quantity to the suggestion */
+#ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px 14px;align-items:end;margin:0 0 6px;padding:8px 0 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#ctl label{display:flex;flex-direction:column;gap:2px;font:700 11px var(--mono);color:#555;min-width:0}
+#ctl label b{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+#ctl input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--ink);cursor:pointer;height:22px}
+#ctl input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#ctl button{all:unset;cursor:pointer;font:700 12px var(--mono);background:var(--ink);color:#fff;padding:8px 12px;white-space:nowrap;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s}
+#ctl button:hover{background:#333}#ctl button:active{transform:scale(.96)}#ctl button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+#cap.man b{background:var(--hl);color:var(--ink)}
+
+/* the HUD on the trip: mono read-outs that follow the scroll, so the long drive always says something */
+#spd{position:absolute;right:clamp(16px,3vw,40px);top:64px;opacity:0;background:var(--ink);color:#fff;padding:10px 14px;display:grid;gap:3px;min-width:230px;font:700 12px var(--mono);letter-spacing:.06em;pointer-events:none}
+#spd div{display:flex;justify-content:space-between;gap:16px}
+#spd span{color:#9a9a9a}#spd b{color:var(--hl);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* the waybill's barcode is scanned once when the card fills the screen */
+.wb .bc{position:relative;overflow:hidden}
+.wb .bc::after{content:"";position:absolute;left:12px;right:12px;top:8px;height:3px;background:var(--hl);box-shadow:0 0 0 1px var(--ink);opacity:0;pointer-events:none}
+.wb .bc.scan::after{animation:scan .9s cubic-bezier(.45,0,.55,1) forwards}
+@keyframes scan{0%{opacity:1;transform:translateY(0)}85%{opacity:1;transform:translateY(48px)}100%{opacity:0;transform:translateY(48px)}}
+
+/* judgement: three cards, each turns over on a click (or →): what was asked on the front, what it really was on the back */
+#judge{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,5vh,56px);padding:12vh max(130px,8vw) 10vh clamp(20px,6vw,96px);border-top:1px solid var(--g2)}
+#judge h2{font-size:clamp(38px,4.6vw,76px)}
+#judge .hint{font:700 12px var(--mono);color:var(--mute);margin:14px 0 0}
+#flips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px)}
+.flip{all:unset;box-sizing:border-box;cursor:pointer;perspective:1400px;min-height:clamp(220px,34vh,320px);display:block;position:relative}
+.flip:focus-visible{outline:3px solid var(--hl);outline-offset:4px}
+.flip .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.flip.on .in{transform:rotateY(180deg)}
+.flip:active .in{scale:.98}
+.flip .fa{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:20px 22px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--ink)}
+.flip .fa i{font:700 12px var(--mono);font-style:normal;letter-spacing:.06em;align-self:flex-start;padding:2px 8px;background:var(--ink);color:#fff}
+.flip .fa .t{margin:0;font-weight:700;font-size:clamp(17px,1.35vw,22px);line-height:1.5}
+.flip .fa small{margin-top:auto;font:700 11px var(--mono);color:var(--mute)}
+.flip .bk{transform:rotateY(180deg);background:var(--ink);color:#fff}
+.flip .bk i{background:var(--hl);color:var(--ink)}
+.flip .bk .t{font-weight:500;font-size:clamp(15px,1.15vw,19px)}
+
+/* agent: a small terminal that types its lines once */
+#agent{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:center;padding:14vh max(130px,8vw) 14vh clamp(20px,6vw,96px);border-top:1px solid var(--g2)}
+#agent h2{font-size:clamp(40px,5.2vw,84px)}
+#term{background:var(--ink);color:#e9e9e9;font:700 clamp(15px,1.3vw,20px)/1.9 var(--mono);min-height:240px}
+#term .th{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid #2a2a2a;font-size:12px;color:#8d8d8d}
+#term .th i{width:10px;height:10px;border-radius:50%;background:#3a3a3a}#term .th span{margin-left:8px}
+#termBody{padding:16px 20px 22px;white-space:pre-wrap}
+#termBody .p{color:var(--hl)}
+#termBody .cur{display:inline-block;width:.6em;height:1.1em;vertical-align:-.15em;background:var(--hl);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* numbers: four, two by two */
+#statBox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(16px,3vw,40px)}
+#statBox .stat{grid-template-columns:1fr;gap:8px;padding:14px 0 22px}
+#statBox .stat b{font-size:clamp(48px,4.8vw,88px);white-space:nowrap}
+#statBox .stat span{padding-bottom:0}
 
 /* 07 end */
-#end{min-height:100vh;background:#fff;display:flex;flex-direction:column;justify-content:center;padding:12vh clamp(20px,6vw,96px);border-top:1px solid var(--g2)}
+#end{min-height:100vh;overflow-x:clip;background:#fff;display:flex;flex-direction:column;justify-content:center;padding:12vh clamp(20px,6vw,96px);border-top:1px solid var(--g2)}
 #end h2{font-size:clamp(44px,6.4vw,104px)}
 /* the arrival: the truck, seen from above like on the route, drives along the five next stops; each lights as it gets there */
 #endRoute{position:relative;margin:56px 0 0;padding-top:58px;margin-right:max(0px,calc(max(130px,8vw) - clamp(20px,6vw,96px)))}
@@ -178,6 +237,10 @@ mark{background:none;color:inherit;padding:0}
 #end ol li{display:flex;flex-direction:column;align-items:center;gap:12px;transition:color .25s}
 #end ol li::before{content:"";width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--g2);box-sizing:border-box;transition:background .25s,border-color .25s}
 #end ol li.on{color:var(--ink)}#end ol li.on::before{background:var(--hl);border-color:var(--ink)}
+/* once the truck has driven off: every stop turns green */
+#end ol.go li.on::before{background:var(--ok);border-color:var(--ok)}
+#thanks{margin:40px 0 0;font-weight:900;font-size:clamp(24px,2.6vw,42px);opacity:0;transform:translateY(8px);transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1)}
+#thanks.on{opacity:1;transform:none}
 #etruck{position:absolute;left:0;top:6px;width:150px;height:40px;transform-origin:100% 50%;will-change:transform}
 #etruck svg{display:block;width:100%;height:100%;overflow:visible}
 #endRoute.land{animation:land .28s cubic-bezier(.3,.7,.4,1)}
@@ -202,9 +265,16 @@ mark{background:none;color:inherit;padding:0}
  .card .bd{padding:10px 12px}#cap{font-size:15px;min-height:4.4em}
  #lights{grid-template-columns:repeat(2,minmax(0,1fr))}
  .lt{font-size:12px}.lt b{font-size:14px}
+ /* phone: the parameters stack, one per row, the button under them */
+ #ctl{grid-template-columns:1fr;gap:2px;padding:6px 0 8px}#ctl label{display:grid;grid-template-columns:5em 4.6em minmax(0,1fr);align-items:center;column-gap:6px}#ctl input[type=range]{margin:0;height:20px}#ctl button{justify-self:start;padding:6px 10px;margin-top:2px}
+ #fx{font-size:11px}
+ #spd{min-width:0;left:auto;right:12px;top:56px;padding:6px 9px;font-size:10px}
+ #judge{padding:80px 16px 40px}#flips{grid-template-columns:1fr}.flip{min-height:170px}
+ #agent{grid-template-columns:1fr;padding:12vh 20px}#term{min-height:180px}
+ #statBox .stat b{font-size:48px}
 }
 @media (max-width:820px){.wb .bc svg{flex:0 1 auto;min-width:0}#endRoute{padding-top:46px;margin-top:40px;margin-right:0}#endRoute .ln{top:56px}#etruck{width:96px;height:26px;top:8px}#end ol{font-size:11px}}
-@media (prefers-reduced-motion:reduce){.beat,.ci,.wb .r,.mi,#railInd{transition:none!important}.mi{transform:none!important}#endRoute.land,#endRoute.land #etruck svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.beat,.ci,.wb .r,.mi,#railInd{transition:none!important}.mi{transform:none!important}#endRoute.land,#endRoute.land #etruck svg{animation:none}.wb .bc.scan::after{animation:none}#termBody .cur{animation:none}.flip .in,#thanks,#fx span{transition:none!important}}
 </style>
 </head>
 <body>
@@ -252,20 +322,11 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
   <canvas id="gl3" aria-label="同一台卡車：堆高機把貨送上車，卡車開走，鏡頭繞到上方看它轉彎往下"></canvas>
   <div id="tw"></div>
   <div id="floor"><div id="cards"><p class="kick" data-c="trip.cardsKicker"></p><div class="row" id="cardRow"></div></div></div>
-  <div id="spd">00 KM/H</div>
+  <div id="spd" aria-hidden="true"><div><span>SPEED</span><b id="hSpd">00 KM/H</b></div><div><span>NEXT STOP</span><b id="hNext">—</b></div><div><span>DISTANCE</span><b id="hDist">—</b></div><div><span>STATUS</span><b id="hStat">—</b></div></div>
   <div id="finTxt"><p class="kick" data-c="finale.kicker"></p><h2 class="two"><span class="g" data-c="finale.gray"></span><span class="b" data-c="finale.black"></span></h2></div>
   <div id="rtTxt"><p class="kick" data-c="route.kicker"></p><h2 class="two"><span class="g" data-c="route.gray"></span><span class="b" data-c="route.black"></span></h2></div>
  </div>
 </section>
-
-<section id="nums" data-nav="數字">
- <div>
-  <p class="kick" data-c="nums.kicker"></p>
-  <h2 class="two"><span class="g" data-c="nums.gray"></span><span class="b" data-c="nums.black"></span></h2>
- </div>
- <div id="statBox"></div>
-</section>
-
 
 <section id="buy" data-nav="採購">
  <div class="stick">
@@ -278,6 +339,8 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
    <div class="bd">
     <p id="cap"><b>01</b><span></span></p>
     <div id="vals"></div>
+    <div id="fx" aria-live="polite"></div>
+    <div id="ctl"></div>
     <div id="chartWrap"><div id="lgd"></div><svg id="chart" viewBox="0 0 640 230" role="img" aria-label="預估庫存曲線"></svg></div>
     <div id="lights"></div>
    </div>
@@ -286,10 +349,36 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
  </div>
 </section>
 
+<section id="judge" data-nav="判斷">
+ <div class="jh">
+  <p class="kick" data-c="judge.kicker"></p>
+  <h2 class="two"><span class="g" data-c="judge.gray"></span><span class="b" data-c="judge.black"></span></h2>
+  <p class="hint" data-c="judge.hint"></p>
+ </div>
+ <div id="flips"></div>
+</section>
+
+<section id="nums" data-nav="數字">
+ <div>
+  <p class="kick" data-c="nums.kicker"></p>
+  <h2 class="two"><span class="g" data-c="nums.gray"></span><span class="b" data-c="nums.black"></span></h2>
+ </div>
+ <div id="statBox"></div>
+</section>
+
+<section id="agent" data-nav="收穫">
+ <div>
+  <p class="kick" data-c="agent.kicker"></p>
+  <h2 class="two"><span class="g" data-c="agent.gray"></span><span class="b" data-c="agent.black"></span></h2>
+ </div>
+ <div id="term"><div class="th"><i></i><i></i><i></i><span data-c="agent.title"></span></div><div id="termBody" aria-live="polite"></div></div>
+</section>
+
 <section id="end" data-nav="待續">
  <p class="kick" data-c="end.kicker"></p>
  <h2 class="two"><span class="g" data-c="end.gray"></span><span class="b" data-c="end.black"></span></h2>
  <div id="endRoute"><div class="ln"><i></i></div><div id="etruck" aria-hidden="true"></div><ol id="endList"></ol></div>
+ <p id="thanks" data-c="end.thanks"></p>
  <a href="../" data-c="end.link"></a>
 </section>
 
@@ -322,11 +411,16 @@ if(C.trip)$('cardRow').innerHTML=(C.trip.cards||[]).map((c,i)=>'<div class="cd">
 // spotlight follows the pointer inside each role card
 $('cardRow').addEventListener('pointermove',e=>{const c=e.target.closest('.ci');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
 // section titles that reveal through a mask (the procurement titles slide sideways instead, see the beats)
-document.querySelectorAll('#me h2,#nums h2,#rtTxt h2,#end h2').forEach(h=>{h.classList.add('rvl');h.querySelectorAll('.g,.b').forEach(l=>l.innerHTML='<span class="mi">'+l.innerHTML+'</span>')});
+document.querySelectorAll('#me h2,#nums h2,#rtTxt h2,#end h2,#judge h2,#agent h2').forEach(h=>{h.classList.add('rvl');h.querySelectorAll('.g,.b').forEach(l=>l.innerHTML='<span class="mi">'+l.innerHTML+'</span>')});
 const reveal=(el,on)=>{if(el.classList.contains('rv')!==on)el.classList.toggle('rv',on)};
 if(C.buy){$('rail').innerHTML=C.buy.rail.map(r=>'<button type="button">'+r+'</button>').join('')+'<span id="railInd" aria-hidden="true"></span>';
  $('beats').innerHTML=C.buy.beats.map(b=>'<div class="beat"><h2 class="two"><span class="g">'+b.gray+'</span><span class="b">'+b.black+'</span></h2><dl>'+b.rows.map(r=>'<dt'+(r[2]?' class="y"':'')+'>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl></div>').join('')}
 if(C.end)$('endList').innerHTML=(C.end.list||[]).map(x=>'<li>'+x+'</li>').join('');
+// judgement cards: real buttons; a click (or →) turns one over
+if(C.judge)$('flips').innerHTML=(C.judge.cards||[]).map(c=>'<button type="button" class="flip" aria-pressed="false"><span class="in"><span class="fa fr"><i>'+c[0]+'</i><span class="t">'+c[1]+'</span><small>翻面 →</small></span><span class="fa bk"><i>'+c[2]+'</i><span class="t">'+c[3]+'</span></span></span></button>').join('');
+const flips=[...document.querySelectorAll('.flip')];
+const setFlip=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)};
+flips.forEach(b=>b.addEventListener('click',()=>setFlip(b,!b.classList.contains('on'))));
 const secs=[...document.querySelectorAll('section')];
 const prog=el=>cl((scrollY-el.offsetTop)/Math.max(1,el.offsetHeight-innerHeight));
 const sm={buy:0,nums:0,trip:0};
@@ -375,7 +469,10 @@ function drawHero(p){
  $('hext').setAttribute('opacity',(sst(.18,.3,p)*(1-sst(.62,.76,p))).toFixed(3));
  $('hfloor').style.top=(lay.ph?47:60)+'%';
  const t=1-sst(.02,.16,p);document.querySelectorAll('#heroGrid>div,#heroGrid .bw').forEach(el=>el.style.opacity=t.toFixed(3));
- const a=sst(.29,.36,p)*(1-sst(.56,.62,p));txt.style.opacity=a.toFixed(3);me.style.pointerEvents=a>.5?'auto':'none';reveal(txt.querySelector('h2'),a>.3)}
+ const a=sst(.29,.36,p)*(1-sst(.56,.62,p));txt.style.opacity=a.toFixed(3);me.style.pointerEvents=a>.5?'auto':'none';reveal(txt.querySelector('h2'),a>.3);
+ // the barcode is scanned once when the waybill has filled the screen; leaving the card resets it for next time
+ const bc=wb.querySelector('.bc'),sc0=bc.classList.contains('scan');
+ if(p>=.33&&p<.6&&!sc0)bc.classList.add('scan');else if((p<.25||p>.64)&&sc0)bc.classList.remove('scan')}
 
 /* ---------- 04 one Three.js scene for the whole trip ----------
    One renderer, one scene, one camera, one truck. They are built once, here, and never rebuilt.
@@ -768,6 +865,9 @@ try{
   TRK.position.set(x,0,z);TRK.rotation.y=-ha;return{x,z,ha}};
  // truck road position by progress: still while loading, slow start, steady through the cards, then the slow wide turn
  const truckS=u=>lin(u,[[0,0],[.33,0],[.36,1.5],[.56,48],[.66,70],[.73,XA-4],[.83,XA+ARC+4],[1,XA+ARC+124]]);
+ // the HUD: which stop is next and how far along the road it is (a stop counts as reached where its sign lights)
+ const stopS=signs.map(o=>sAtZ(o.z-4));
+ T3.hud=u=>{const s=truckS(u),i=stopS.findIndex(v=>s<v);return{i,dist:i<0?0:stopS[i]-s,moving:u>.335,past:i<0?s-stopS[stopS.length-1]:0}};
  const forkX=u=>key(u,[[0,-27],[.1,-27],[.16,PALLET0-.85],[.18,PALLET0-.85],[.25,BX0-.25],[.27,BX0-.25],[.32,-24],[1,-24]]);
  const forkY=u=>key(u,[[0,0],[.16,0],[.19,.45],[.21,BY0+.38],[.25,BY0+.38],[.26,BY0+.29],[.27,BY0+.2],[1,BY0+.2]]);
  function updateScene(u,f=0){
@@ -851,6 +951,14 @@ const warp=v=>pw(cl(v),WV,WU),unwarp=u=>pw(cl(u),WU,WV);
 // the keyboard stops were placed on the old, unwarped scroll: map each one to where the same moment is now
 const tripQ=q=>q<.19?q/.19*PH:PH+unwarp((q-.19)/.81)*(1-PH);
 let heroDone=false;
+// HUD read-outs, all from the same scroll position as the truck (1 scene unit = 10 m)
+const STOPN=((C.route&&C.route.stops)||[]).map(s=>s[0]+' '+s[1]);
+const hudSet=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
+function drawHud(u){const h=T3.ok&&T3.hud?T3.hud(u):{i:0,dist:0,moving:u>.335},m=h.dist*10;
+ hudSet('hSpd',String(Math.round(60*sst(.34,.4,u)*(1-sst(0,30,h.past||0)))).padStart(2,'0')+' KM/H');   // slows to a stop after the last stop
+ hudSet('hNext',h.i<0?'—':(STOPN[h.i]||'—'));
+ hudSet('hDist',h.i<0?'0 M':m>=1000?(m/1000).toFixed(1)+' KM':(Math.round(m/10)*10)+' M');
+ hudSet('hStat',u<.1?'PACKED':u<.27?'LOADING':!h.moving?'READY':h.i<0?'DELIVERED':m<60?'ARRIVING':'IN TRANSIT')}
 function drawTrip(qq){
  const q=Math.min(1,qq/KT),f=cl((qq-KT)/(1-KT));                 // q: the story up to the end of the route; f: the finale
  const zoom=0,u=q<PH?0:warp((q-PH)/(1-PH)),hp=cl(q/PH),hand=T3.ok?sst(.9,.96,hp):0;
@@ -861,11 +969,12 @@ function drawTrip(qq){
  if(hand>=1&&$('heroArt').style.visibility!=='hidden'){$('heroArt').style.visibility='hidden';$('me').style.visibility='hidden';$('heroGrid').style.visibility='hidden'}else if(hand<1&&$('heroArt').style.visibility==='hidden'){$('heroArt').style.visibility='';$('me').style.visibility='';$('heroGrid').style.visibility=''}
  const c=T3.ok?T3.render(u,zoom,f):{wB:sst(.27,.35,u),wC:sst(.56,.68,u),down:0};
  const panel=(1-sst(.5,.545,u))*hand;
- $('floor').style.opacity=panel.toFixed(3);$('spd').style.opacity=(sst(.34,.38,u)*panel).toFixed(3);
+ $('floor').style.opacity=panel.toFixed(3);
+ // HUD: on from the moment the box is loaded until the camera pulls back for the finale
+ $('spd').style.opacity=(hand*sst(.23,.27,u)*(1-sst(0,.08,f))).toFixed(3);drawHud(u);
  $('cards').classList.toggle('on',u>.38&&u<.5);
  // all four go on together; each card's own 60 ms delay staggers them (whole group under 0.5 s)
  const cdOn=u>.39&&u<.5;document.querySelectorAll('.cd').forEach(el=>{if(el.classList.contains('on')!==cdOn)el.classList.toggle('on',cdOn)});
- $('spd').textContent=String(Math.round(60*sst(.34,.4,u))).padStart(2,'0')+' KM/H';
  const ro=sst(.66,.71,u)*(lay.ph?1-c.down:1)*(1-sst(0,.08,f));$('rtTxt').style.opacity=ro.toFixed(3);reveal($('rtTxt').querySelector('h2'),ro>.3);
  $('finTxt').style.opacity=sst(.8,.9,T3.FM?T3.FM(f):f).toFixed(3)}
 addEventListener('pagehide',()=>{if(T3.ok)T3.dispose()});
@@ -895,6 +1004,8 @@ const nfmt=v=>Math.round(v).toLocaleString();
 let simOn=null,simCur=null,simAnim=null;
 function valsHTML(Q,L,S,cnt){return '<span'+(cnt?' class="cnt"':'')+'>請購量 '+nfmt(Q)+'</span><span'+(cnt?' class="cnt"':'')+'>交貨 '+L+' 天</span><span class="'+(S0.promo?'':'off')+'">檔期'+(S0.promo?' ✓':' ✕')+'</span><span class="'+(S0.hol?'':'off')+'">連假'+(S0.hol?' ✓':' ✕')+'</span><span class="res">系統建議 '+nfmt(S)+'</span>'}
 function drawSim(u,now){const t=at(u),tk=t.item+t.Q+'/'+t.L+'/'+t.cap;
+ // manual: the sliders own the card until the scroll moves to another step; then count from the presenter's numbers
+ if(man){if(tk===man.k)return;man=null;simCur={Q:S0.Q,L:S0.L}}
  if(!simOn||(!simAnim&&tk===simOn.k))return simOn?void 0:showStep(t,tk);
  if(simAnim&&simAnim.k===tk){}                                                   // already counting toward this step
  else if(reduce||t.item!==simOn.s.item||(tk!==simOn.k&&t.Q===simCur.Q&&t.L===simCur.L))return showStep(t,tk); // a new case, or nothing to count
@@ -905,20 +1016,45 @@ function drawSim(u,now){const t=at(u),tk=t.item+t.Q+'/'+t.L+'/'+t.cap;
  if(k>=1)return showStep(simAnim.s,simAnim.k);
  const Q=Math.round(mix(simAnim.from.Q,simAnim.s.Q,e)),L=Math.round(mix(simAnim.from.L,simAnim.s.L,e));
  if(simCur.Q===Q&&simCur.L===L&&k>0)return;simCur={Q,L};
- S0=Object.assign({},ITEM[simAnim.s.item],{Q,L});drawChart(calc());
+ S0=Object.assign({},ITEM[simAnim.s.item],{Q,L});const r=calc();drawChart(r);fxSet(r);ctlSet();
  $('vals').innerHTML=valsHTML(Q,L,simOn.S,true)}
 function showStep(s,k){simAnim=null;S0=Object.assign({},ITEM[s.item],{Q:s.Q,L:s.L});simCur={Q:s.Q,L:s.L};
- const r=calc(),n=nfmt;simOn={s,k,S:r.S};
- $('cap').innerHTML='<b>'+String(s.cap+1).padStart(2,'0')+'</b><span>'+CAP[s.cap]+'</span>';
+ const r=calc();simOn={s,k,S:r.S};
+ $('cap').innerHTML='<b>'+String(s.cap+1).padStart(2,'0')+'</b><span>'+CAP[s.cap]+'</span>';$('cap').classList.remove('man');
  $('vals').innerHTML=valsHTML(S0.Q,S0.L,r.S);
+ $('lights').innerHTML=lightsHTML(r);fxSet(r);ctlSet();
+ drawChart(r)}
+// the four verdict lights for what S0 holds now
+function lightsHTML(r){const n=nfmt;
  const L=[];
  L.push(S0.Q<S0.MOQ?['bad','無法送出','低於最小採購量 '+S0.MOQ]:['','可以送出','符合最小採購量 '+S0.MOQ]);
  L.push(r.sd?['bad','缺貨 '+r.sd+' 天','少賣約 '+n(r.short)+' 件']:['','不會缺貨','D+'+r.arr+' 到貨']);
  const x2=r.S>0?S0.Q/r.S:0;
  L.push(x2>2?['warn','送主管審核','建議量的 '+x2.toFixed(1)+' 倍']:['','倍數正常','建議量的 '+x2.toFixed(1)+' 倍']);
  L.push(r.cover>S0.C*2?['warn','送主管審核','供貨 '+r.cover.toFixed(1)+' 天，超過 '+S0.C*2+' 天']:['','供貨天數正常','供貨 '+r.cover.toFixed(1)+' 天']);
- $('lights').innerHTML=L.map(l=>'<div class="lt '+l[0]+'"><b>'+l[1]+'</b>'+l[2]+'</div>').join('');
- drawChart(r)}
+ return L.map(l=>'<div class="lt '+l[0]+'"><b>'+l[1]+'</b>'+l[2]+'</div>').join('')}
+
+/* ---------- live parameters: the presenter drags them on stage ----------
+   Dragging any slider switches the card to manual: the formula, the four lights and the curve follow the sliders at once,
+   and the terms of the formula light one after another when the suggestion changes. Scrolling on to another step
+   (or a case tab) leaves manual and shows that step's own numbers again. */
+const FXT=[['F','撐到下次到貨要賣'],['SS','保底庫存'],['PS','檔期加碼'],['W','手上庫存'],['S','建議量']];
+$('fx').innerHTML=FXT.map((t,i)=>['','<em>+</em>','<em>+</em>','<em>−</em>','<em>=</em>'][i]+'<span data-t="'+t[0]+'">'+t[1]+' <b>0</b></span>').join('');
+const CTL=[['d','日銷量','件'],['I0','現有庫存','件'],['Q','請購量','件'],['L','交期','天']];
+$('ctl').innerHTML=CTL.map(c=>'<label>'+c[1]+' <b id="cv_'+c[0]+'"></b><input type="range" id="c_'+c[0]+'" aria-label="'+c[1]+'"></label>').join('')+'<button type="button" id="cSug">照建議量</button>';
+let man=null,fxLitT=0;
+function fxSet(r){const v={F:r.F,SS:S0.SS,PS:r.PS,W:r.W,S:r.S};$('fx').querySelectorAll('span').forEach(s=>{const b=s.querySelector('b'),t=nfmt(v[s.dataset.t]);if(b.textContent!==t)b.textContent=t})}
+function fxLight(){if(reduce)return;const now=performance.now();if(now-fxLitT<800)return;fxLitT=now;
+ [...$('fx').querySelectorAll('span')].forEach((s,i)=>{setTimeout(()=>s.classList.add('lit'),i*130);setTimeout(()=>s.classList.remove('lit'),i*130+700)})}
+function ctlSet(){const big=S0.d>5,R={d:[1,big?40:10,1],I0:[0,big?200:60,1],Q:[0,big?800:40,big?5:1],L:[1,8,1]};
+ CTL.forEach(([k,,unit])=>{const el=$('c_'+k),[a,b,st]=R[k];if(+el.max!==b){el.min=a;el.max=b;el.step=st}if(+el.value!==S0[k])el.value=S0[k];$('cv_'+k).textContent=nfmt(S0[k])+' '+unit})}
+function manualDraw(){const r=calc();
+ $('cap').innerHTML='<b>試算</b><span>'+(get('buy.manual')||'')+'</span>';$('cap').classList.add('man');
+ $('vals').innerHTML=valsHTML(S0.Q,S0.L,r.S);$('lights').innerHTML=lightsHTML(r);fxSet(r);drawChart(r);
+ CTL.forEach(([k,,unit])=>$('cv_'+k).textContent=nfmt(S0[k])+' '+unit)}
+function manStart(){if(!simOn)return false;if(!man){man={k:simOn.k};simAnim=null;S0=Object.assign({},ITEM[simOn.s.item],{Q:simCur.Q,L:simCur.L})}return true}
+CTL.forEach(([k])=>$('c_'+k).addEventListener('input',e=>{if(!manStart())return;const S1=calc().S;S0[k]=+e.target.value;if(calc().S!==S1)fxLight();manualDraw()}));
+$('cSug').addEventListener('click',()=>{if(!manStart())return;const st=+$('c_Q').step||1;S0.Q=Math.min(+$('c_Q').max,Math.ceil(calc().S/st)*st);$('c_Q').value=S0.Q;fxLight();manualDraw()});
 // the stock curve and its legend for whatever S0 holds now (a step, or a moment of the count between two steps)
 function drawChart(r){const n=nfmt;
  const N=r.N,W=640,H=230,ml=40,mr=12,mt=14,mb=26,iw=W-ml-mr,ih=H-mt-mb;
@@ -957,14 +1093,20 @@ const endS={on:false,t0:0,landed:false,k:-1};
 function setBarEnd(on){const b=$('barR');if(b.classList.contains('act')===on)return;b.classList.toggle('act',on);b.innerHTML=on?(get('bar.end')||'↑'):(get('bar.right')||'');b.setAttribute('role',on?'button':'');b.tabIndex=on?0:-1}
 $('barR').addEventListener('click',()=>{if($('barR').classList.contains('act'))jump(0)});
 $('barR').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('barR').classList.contains('act')){e.preventDefault();e.stopPropagation();jump(0)}});
+/* After the landing the truck pauses, then accelerates off the right edge of the screen (700 ms, ease-in: it speeds up);
+   as it leaves, every stop turns green, and the thank-you fades in. */
 function drawEnd(now){const r=$('end').getBoundingClientRect();
  if(!endS.on&&r.top<innerHeight*.4){endS.on=true;endS.t0=now;endS.landed=false}
  else if(endS.on&&r.top>innerHeight*.85){endS.on=false;endS.landed=false;$('endRoute').classList.remove('land')}
- const k=endS.on?(reduce?1:cl((now-endS.t0)/1500)):0;if(k===endS.k&&k!==1)return;endS.k=k;
+ const T=endS.on?(reduce?1e9:now-endS.t0):0,k=cl(T/1500),xk=cl((T-1900)/700);
+ const key=k+'/'+xk;if(key===endS.k)return;endS.k=key;
  const route=$('endRoute'),W=route.clientWidth,tw=$('etruck').offsetWidth,x=ease(k)*.9;   // the nose, as a share of the route's width
- $('etruck').style.transform='translateX('+(x*W-tw).toFixed(1)+'px)';$('etruck').style.opacity=endS.on?1:0;
+ const out=innerWidth-route.getBoundingClientRect().left+tw+20;                     // far enough that the whole truck is off screen
+ const px=mix(x*W,out,Math.pow(xk,2.2));
+ $('etruck').style.transform='translateX('+(px-tw).toFixed(1)+'px)';$('etruck').style.opacity=endS.on&&xk<1?1:0;
  route.querySelector('.ln i').style.setProperty('--f',cl((x-.1)/.8).toFixed(4));
  [...$('endList').children].forEach((li,i)=>li.classList.toggle('on',x>=(i+.5)/5-.002));
+ $('endList').classList.toggle('go',xk>0);$('thanks').classList.toggle('on',xk>.6);
  if(k>=1&&!endS.landed){endS.landed=true;if(!reduce){route.classList.remove('land');void route.offsetWidth;route.classList.add('land')}}
  setBarEnd(endS.landed)}
 
@@ -972,13 +1114,25 @@ function drawEnd(now){const r=$('end').getBoundingClientRect();
 const stats=[...document.querySelectorAll('.stat b')];
 /* 02 numbers: count up in time, not with the scroll. They start when about 60% of the block is on screen, run 900 ms
    each with an ease-out-expo (fast, then settling; never past the target), 100 ms apart.
-   Replay rule: every time the block is entered again after leaving the screen completely, they count again. */
+   Replay rule: once. They run the first time the block is seen and then stay put, even when scrolled away and back.
+   A number keeps its own decimals (16.5 counts as 0.0 → 16.5). */
 const numS={t0:-1};
 function drawNums(now){const r=$('statBox').getBoundingClientRect(),H=Math.min(r.height,innerHeight)||1,
   seen=cl((Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/H);
- if(numS.t0<0&&seen>=.6)numS.t0=now;else if(numS.t0>=0&&seen<=0)numS.t0=-1;
+ if(numS.t0<0&&seen>=.6)numS.t0=now;
  stats.forEach((b,i)=>{const k=numS.t0<0?0:reduce?1:cl((now-numS.t0-i*100)/900),v=k>=1?1:1-Math.pow(2,-10*k);
-  const txt=Math.round(+b.dataset.n*v)+(b.dataset.s||'');if(b.textContent!==txt)b.textContent=txt})}
+  const n=+b.dataset.n,dp=(String(b.dataset.n).split('.')[1]||'').length;
+  const txt=(n*v).toFixed(dp)+(b.dataset.s||'');if(b.textContent!==txt)b.textContent=txt})}
+
+/* ---------- agent: the terminal types its lines once, when it is well on screen ---------- */
+const AGL=(C.agent&&C.agent.lines)||[],agS={t0:-1,n:-1};
+function drawAgent(now){const r=$('term').getBoundingClientRect(),H=Math.min(r.height,innerHeight)||1,
+  seen=cl((Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/H);
+ if(agS.t0<0&&seen>=.6)agS.t0=now;
+ // each line: the prompt, then 55 ms a character, then a 450 ms pause before the next
+ let left=agS.t0<0?0:reduce?1e9:now-agS.t0,out='',n=0;
+ for(const ln of AGL){if(left<=0)break;const c=Math.min(ln.length,Math.floor(left/55));out+='<span class="p">$ </span>'+ln.slice(0,c);n+=c+1;left-=ln.length*55+450;if(c<ln.length||left<=0){break}out+='\n'}
+ if(n!==agS.n){agS.n=n;$('termBody').innerHTML=out+'<span class="cur"></span>'}}
 
 /* ---------- navigation: clicker / arrow keys glide to the next beat ---------- */
 const navEl=$('nav');secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+s.dataset.nav;b.onclick=()=>jump(stopsOf(s)[0]);navEl.appendChild(b)});
@@ -1005,8 +1159,16 @@ let jw=null;
 function jump(y){y=cl(y,0,document.documentElement.scrollHeight-innerHeight);if(reduce){scrollTo(0,y);return}
  tw=null;const y0=scrollY,dur=cl(500+Math.abs(y-y0)*.45,700,1600),t0=performance.now(),me={};jw=me;
  const f=n=>{if(jw!==me)return;const k=cl((n-t0)/dur);scrollTo(0,y0+(y-y0)*ease(k));if(k<1)requestAnimationFrame(f);else jw=null};requestAnimationFrame(f)}
-function step(dir){const S=stops(),cur=tw?tw.y:scrollY;const nx=dir>0?S.find(y=>y>cur+4):[...S].reverse().find(y=>y<cur-4);if(nx!=null)glide(nx)}
-addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1)}});
+function step(dir){const S=stops(),cur=tw?tw.y:scrollY;
+ // standing on the judgement cards: → turns over the next card, ← turns the last one back; only then move on
+ const J=$('judge');if(J&&flips.length&&Math.abs(cur-J.offsetTop)<8){
+  if(dir>0){const b=flips.find(x=>!x.classList.contains('on'));if(b){setFlip(b,true);return}}
+  else{const b=[...flips].reverse().find(x=>x.classList.contains('on'));if(b){setFlip(b,false);return}}}
+ const nx=dir>0?S.find(y=>y>cur+4):[...S].reverse().find(y=>y<cur-4);if(nx!=null)glide(nx)}
+addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+ // a focused slider keeps the arrow keys; the clicker's PageUp/PageDown (and space) still move the page
+ if(e.target.type==='range'){if(e.key.startsWith('Arrow')||e.key==='Home'||e.key==='End')return;e.target.blur()}
+ if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1)}});
 addEventListener('wheel',()=>{tw=null},{passive:true});addEventListener('touchstart',()=>{tw=null},{passive:true});
 $('go').onclick=()=>step(1);
 // case tabs: go to that case's first step
@@ -1028,7 +1190,9 @@ function vis(el){const r=el.getBoundingClientRect();return r.bottom>-20&&r.top<i
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=reduce?1:1-Math.exp(-dt*7);
  for(const id of ['trip','buy']){sm[id]+=(prog($(id))-sm[id])*k}
  if(vis($('trip')))drawTrip(cl(sm.trip));
- drawNums(now);
+ drawNums(now);drawAgent(now);
+ // the judgement cards face front again once you have gone back above them
+ if(flips.length&&$('judge').getBoundingClientRect().top>innerHeight&&flips.some(b=>b.classList.contains('on')))flips.forEach(b=>setFlip(b,false));
  // procurement
  if(vis($('buy'))){const u=cl(sm.buy),bi=BEAT(u);drawSim(u,now);
   // the old beat leaves just before the boundary and the new one arrives just after it: the card switches exactly at the boundary.
@@ -1044,7 +1208,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=reduc
   const near=Math.min(Math.abs(u-.34),Math.abs(u-.66));$('chartWrap').style.opacity=(near<.012?.25+near/.012*.75:1).toFixed(2)}
  drawEnd(now);
  // titles of the plain sections: reveal once well on screen, reset once fully off it
- ['nums','end'].forEach(id=>{const s=$(id),r=s.getBoundingClientRect(),h=s.querySelector('h2');if(r.top<innerHeight*.7&&r.bottom>innerHeight*.3)reveal(h,true);else if(r.bottom<0||r.top>innerHeight)reveal(h,false)});
+ ['nums','end','judge','agent'].forEach(id=>{const s=$(id),r=s.getBoundingClientRect(),h=s.querySelector('h2');if(r.top<innerHeight*.7&&r.bottom>innerHeight*.3)reveal(h,true);else if(r.bottom<0||r.top>innerHeight)reveal(h,false)});
  magnet();
  // chrome: the side nav stays on screen the whole way (it blends with what is under it, so it reads on white, black and the 3D scene)
  const max=document.documentElement.scrollHeight-innerHeight;$('bar').style.width=(scrollY/max*100).toFixed(2)+'%';
