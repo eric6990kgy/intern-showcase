@@ -207,18 +207,21 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #rtTxt.one:has(.pick) #rtList li.cur{display:none}
 #rtTxt.one #rtList li.pick{display:grid}
 /* the screen at each stop (from v1): what it looked like before, then after. Shows once the truck stands still. */
-#scrBox{position:absolute;right:max(150px,11vw);bottom:clamp(16px,5vh,56px);z-index:3;width:min(440px,34vw);background:#fff;border:1px solid var(--ink);box-shadow:8px 8px 0 var(--ink);opacity:0;transform:translateY(14px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1);pointer-events:none;font-size:13px}
-#scrBox.on{opacity:1;transform:none;pointer-events:auto}
-#scrBox .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 14px;background:var(--ink);color:#fff}
-#scrBox .sh b{font-size:13px}
-#scrBox .sg{display:flex;gap:2px;background:#ffffff22;padding:2px}
-#scrBox .sg button{all:unset;cursor:pointer;font-weight:700;font-size:12px;padding:4px 10px;color:#fff}
-#scrBox .sg button.on{background:#fff;color:var(--ink)}#scrBox .sg button.a.on{background:var(--hl)}
-#scrBox .sb{position:relative;min-height:170px}
-#scrBox .pg{padding:12px 14px;transition:opacity .3s}
-#scrBox .pg.af{position:absolute;inset:0;background:#fff;clip-path:inset(0 100% 0 0);transition:clip-path .7s cubic-bezier(.6,0,.2,1)}
-#scrBox.after .pg.af{clip-path:inset(0 0 0 0)}
-#scrBox.after .pg.bf{opacity:.25}
+/* before on top (greyed once the after arrives), an arrow, then after below: the difference reads at a glance */
+#scrBox{position:absolute;right:max(140px,10vw);top:calc(62px + 130px);bottom:clamp(16px,4vh,40px);z-index:3;width:min(460px,32vw);display:flex;flex-direction:column;justify-content:center;gap:10px;opacity:0;transform:translateX(18px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1);pointer-events:none;font-size:13px}
+#scrBox.on{opacity:1;transform:none}
+#scrBox .sh{font:700 12px var(--mono);letter-spacing:.04em;color:#555}
+#scrBox .sh b{font:900 clamp(17px,1.4vw,22px) var(--sans,inherit);color:var(--ink);display:block;letter-spacing:0;margin-top:2px}
+#scrBox .pane{background:#fff;border:1px solid var(--ink);position:relative}
+#scrBox .pane>i{position:absolute;left:-1px;top:-1px;transform:translateY(-100%);font:700 12px var(--mono);font-style:normal;padding:3px 10px;background:var(--ink);color:#fff}
+#scrBox .pane.af>i{background:var(--hl);color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#scrBox .pane.bf{margin-top:22px;transition:filter .4s,opacity .4s}
+#scrBox .pane.af{margin-top:22px;box-shadow:8px 8px 0 var(--ink);opacity:0;transform:translateY(16px);transition:opacity .45s,transform .5s cubic-bezier(.2,.7,.2,1)}
+#scrBox .arr{align-self:center;font-weight:900;font-size:22px;line-height:1;opacity:0;transition:opacity .3s}
+#scrBox.after .pane.af{opacity:1;transform:none}
+#scrBox.after .arr{opacity:1}
+#scrBox.after .pane.bf{filter:grayscale(1);opacity:.55}
+#scrBox .pg{padding:12px 14px}
 #scrBox .chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px}
 #scrBox .chip{border:1px solid #11111140;padding:1px 9px;white-space:nowrap;background:#fff}
 #scrBox .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -1131,6 +1134,8 @@ try{
  T3.hud=u=>{const s=truckS(u),i=stopS.findIndex(v=>s<v);return{i,dist:i<0?0:stopS[i]-s,moving:u>.335,past:i<0?s-stopS[stopS.length-1]:0}};
  // the progress u at which the truck reaches each stop: the keyboard stops there, one stop per press
  T3.truckS=truckS;
+ // screen x of the road's right edge beside the truck, so panels on the right never cover the road
+ T3.roadRightX=()=>{const v=new THREE.Vector3(XA+RR+4.8,0,TRK.position.z).project(cam),r=GLC.getBoundingClientRect();return r.left+(v.x+1)/2*r.width};
  T3.stopU=stopS.map(s=>{let a=.7,b=1;for(let k=0;k<40;k++){const m=(a+b)/2;if(truckS(m)<s)a=m;else b=m}return b+.002});
  const forkX=u=>key(u,[[0,-27],[.1,-27],[.16,PALLET0-.85],[.18,PALLET0-.85],[.25,BX0-.25],[.27,BX0-.25],[.32,-24],[1,-24]]);
  const forkY=u=>key(u,[[0,0],[.16,0],[.19,.45],[.21,BY0+.38],[.25,BY0+.38],[.26,BY0+.29],[.27,BY0+.2],[1,BY0+.2]]);
@@ -1143,8 +1148,8 @@ try{
   doors.forEach(g=>g.rotation.y=g.userData.sd*.56*Math.PI*(1-sst(.29,.33,u))*sst(.06,.12,u));
   word.position.x=tr.x*.55+34;wordM.opacity=0;word.visible=wordM.opacity>.003;
   signs.forEach(o=>{const on=tr.z>o.z-4&&u>.7;if(on!==o.lit){o.lit=on;o.m.material.map=on?o.on:o.off;o.m.material.needsUpdate=true}
-   // one sign at a time: only the stop the truck is at (or just reaching) shows; the others fade out
-   o.vis=u<.72?1:1-sst(5,11,Math.abs(tr.z-(o.z-4)))});
+   // the stop's name is on the card at the left, so the signs on the road go once the route is seen from above
+   o.vis=1-sst(.66,.7,u)});
   // the road keeps running on the straight, until the last stop is delivered
   const now=performance.now(),dt=Math.min(.1,(now-runT)/1000);runT=now;
   const run=f>0?0:sst(.72,.76,u)*(1-sst(0,.02,u-T3.stopU[T3.stopU.length-1]));T3.run=run;
@@ -1256,16 +1261,23 @@ const SCR={
   a:'<div class="phone"><b>配送中</b><div class="plates"><span class="chip">ABC-1234</span><span class="chip">＋3</span></div><div class="fld"><span>取貨</span><span>09:30 倉庫 A</span></div><div class="fld"><span>送達</span><span>11:00 前</span></div><div class="fld"><span>變更收件時間</span><span>可選</span></div></div>'},
  '回單':{n:'已回單報表下載',b:'<div class="files"><div class="file"><i></i><span>已回單報表.xlsx</span></div></div><div class="cnt" style="margin-top:10px">一整個月擠在一個檔，欄位和舊系統對不上</div>',
   a:'<div class="files"><div class="file zip"><i></i><span>已回單_12月.zip</span></div><div class="file sub"><i></i><span>12-01.xlsx</span></div><div class="file sub"><i></i><span>12-02.xlsx</span></div><div class="file sub"><i></i><span>12-03.xlsx</span></div></div><div class="pin" style="margin-top:8px">欄位順序與舊系統一致</div>'}};
+// 採購 has no screen in v1; a small one from the same case (MOQ blocks the suggested order, then the rule lets it through)
+SCR['採購']={n:'請購單送出',b:'<table class="t"><tr><th>品項</th><th class="n">建議量</th><th class="n">MOQ</th><th class="n">請購量</th></tr><tr><td>冷門商品</td><td class="n">2</td><td class="n">10</td><td class="n">10</td></tr></table><ul class="chk" style="margin-top:10px"><li><i class="x">✕</i><span>超過建議量 2 倍</span><span class="badge bad">送主管審核</span></li><li><i class="x">✕</i><span>預計供貨天數超標</span><span class="badge bad">送主管審核</span></li></ul>',
+ a:'<table class="t"><tr><th>品項</th><th class="n">建議量</th><th class="n">MOQ</th><th class="n">請購量</th></tr><tr><td>冷門商品</td><td class="n">2</td><td class="n">10</td><td class="n">10</td></tr></table><ul class="chk" style="margin-top:10px"><li><i class="y">✓</i><span>MOQ 造成的超量，不算異常</span><span class="badge ok">可以送出</span></li></ul>'};
 const SB=$('scrBox');let scrK=null,scrT=0;
-const scrAfter=on=>{SB.classList.toggle('after',on);SB.querySelectorAll('.sg button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===on))};
-SB.addEventListener('click',e=>{const b=e.target.closest('.sg button');if(b){clearTimeout(scrT);scrAfter(b.dataset.v==='1')}});
+const scrAfter=on=>SB.classList.toggle('after',on);
 // shows once the truck stands at a stop that has a screen: before first, then after wipes over it
 function drawScr(u,show){const i=rtN-1,s=RTL[i]&&SCR[RTL[i][1]],k=show&&s?i:null;
  if(k===scrK)return;scrK=k;clearTimeout(scrT);
  if(k==null){SB.classList.remove('on');return}
- SB.innerHTML='<div class="sh"><b>'+s.n+'</b><div class="sg"><button type="button" data-v="0" class="on">'+(s.bl||'改版前')+'</button><button type="button" data-v="1" class="a">'+(s.al||'改版後')+'</button></div></div><div class="sb"><div class="pg bf">'+s.b+'</div><div class="pg af">'+s.a+'</div></div>';
- SB.classList.remove('after');void SB.offsetWidth;SB.classList.add('on');
- scrT=setTimeout(()=>scrAfter(true),reduce?0:1700)}
+ SB.innerHTML='<div class="sh">系統畫面<b>'+s.n+'</b></div><div class="pane bf"><i>'+(s.bl||'改版前')+'</i><div class="pg">'+s.b+'</div></div><div class="arr">↓</div><div class="pane af"><i>'+(s.al||'改版後')+'</i><div class="pg">'+s.a+'</div></div>';
+ SB.classList.remove('after');SB.style.zoom='';
+ {const rr=parseFloat(getComputedStyle(SB).right)||0,edge=T3.roadRightX?T3.roadRightX():0;SB.style.width=Math.max(300,Math.min(460,innerWidth*.32,innerWidth-rr-edge-24))+'px'}
+ void SB.offsetWidth;
+ // fit: if the two screens are taller than the room on the right, shrink the whole panel to fit
+ {const kids=[...SB.children],need=kids.reduce((s,c)=>s+c.offsetHeight+(parseFloat(getComputedStyle(c).marginTop)||0),0)+10*(kids.length-1),room=SB.clientHeight;if(need>room)SB.style.zoom=(room/need).toFixed(3)}
+ SB.classList.add('on');
+ scrT=setTimeout(()=>scrAfter(true),reduce?0:1100)}
 function drawRtList(u){const h=T3.ok&&T3.hud?T3.hud(u):{i:0},n=u<=.7?0:h.i<0?RTL.length:h.i;if(n===rtN)return;rtN=n;
  rtLis.forEach((li,i)=>{li.classList.toggle('on',i<n);li.classList.toggle('cur',i===n-1)});
  $('rtTxt').classList.toggle('one',n>0);rtPg.textContent=n>0?String(n).padStart(2,'0')+' / '+String(RTL.length).padStart(2,'0'):''}
