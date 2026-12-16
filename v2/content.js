@@ -41,7 +41,7 @@ window.CONTENT = {
       ["期間 PERIOD",   "2026.01 – 至今"],
       ["內容物 SKILLS", "Python · R · Tableau · 規格書 · UAT"],
       ["附件 EXTRA",    "SAS Hackathon 冠軍 · 政大黑客松亞軍"],
-      ["備註 NOTE",     "易碎：遇到模糊的需求會一直追問。"]
+      ["備註 NOTE",     "擴展舒適圈"]
     ]
   },
 
