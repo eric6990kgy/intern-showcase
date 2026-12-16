@@ -35,9 +35,9 @@ window.CONTENT = {
     projectsTitle: "其他專案 PROJECTS",
     projects: [
       ["Nestlé",  "Z 世代品牌影響力提升（KitKat）", ""],
-      ["Metaage", "學生求職助手 AI chatbot",       "prototype"],
-      ["Nestlé",  "電商供應鏈與計價模式優化",       "進行中"],
-      ["IKEA",    "北台灣拓店需求市場分析",         "進行中"]
+      ["Metaage", "學生求職助手 AI chatbot",       ""],
+      ["Nestlé",  "電商供應鏈與計價模式優化",       ""],
+      ["IKEA",    "北台灣拓店需求市場分析",         ""]
     ],
     // TODO 照片：把照片放在 v2 資料夾，這裡寫檔名，例如 "me.jpg"。留空時不顯示照片框
     photo: "",
@@ -47,7 +47,7 @@ window.CONTENT = {
       ["收件人 TO",     "ALP · IT Team"],
       ["品名 ROLE",     "PdM 實習生"],
       ["期間 PERIOD",   "2026.01 – 至今"],
-      ["內容物 SKILLS", "Python · R · Tableau · 規格書 · UAT"],
+      ["內容物 SKILLS", "Python · R · Tableau"],
       ["附件 EXTRA",    "SAS Hackathon 冠軍 · 政大黑客松亞軍"],
       ["備註 NOTE",     "擴展舒適圈"]
     ]
