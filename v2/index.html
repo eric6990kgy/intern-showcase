@@ -94,14 +94,33 @@ mark{background:none;color:inherit;padding:0}
 .wb .tl li{display:grid;grid-template-columns:13px 4.2em minmax(0,1fr);gap:10px;align-items:center;padding:2px 0;font-size:clamp(12px,.95vw,14px);color:#3a3a3a}
 .wb .tl .dot{width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #9a9a9a;justify-self:center;position:relative;z-index:1;box-sizing:border-box}
 .wb .tl em{font:700 11px var(--mono);font-style:normal;color:#777}
-.wb .tl li:first-child{color:var(--ink);font-weight:700}
-.wb .tl li:first-child .dot{width:11px;height:11px;background:var(--hl);border-color:var(--ink)}
-.wb .tl li:first-child em{color:var(--ink)}
+.wb .tl li:last-child{color:var(--ink);font-weight:700}
+.wb .tl li:last-child .dot{width:12px;height:12px;background:var(--hl);border-color:var(--ink)}
+.wb .tl li:last-child em{color:var(--ink)}
 /* the stamp lands once the barcode has been scanned */
 .wb .stamp{position:absolute;right:22px;bottom:46px;padding:6px 12px 5px;border:3px double var(--bad);color:var(--bad);text-align:center;transform:rotate(-8deg);opacity:0;pointer-events:none;mix-blend-mode:multiply;line-height:1.1}
 .wb .stamp b{display:block;font-weight:900;font-size:clamp(16px,1.35vw,21px);letter-spacing:.12em}
 .wb .stamp small{display:block;margin-top:3px;font:700 9px var(--mono);letter-spacing:.24em}
 .wb.stamped .stamp{animation:stamp .34s cubic-bezier(.2,1.5,.4,1) .85s forwards}
+/* self-intro, larger type throughout: readable from the back of the room */
+#me{padding-top:10vh;padding-bottom:8vh}
+#me .txt{font-size:clamp(17px,1.4vw,22px);line-height:1.7}
+#me h2 .sub{font-size:max(17px,.36em)}
+#me .wb .hd{font-size:15px;padding:15px 22px}
+#me .wb .rt{padding:14px 22px 12px}#me .wb .rt b{font-size:clamp(34px,3.2vw,52px)}#me .wb .rt small{font-size:14px}
+#me .wb dl{padding:4px 22px}#me .wb .r{padding:9px 0}
+#me .wb dt{font-size:13px}#me .wb dd{font-size:clamp(17px,1.4vw,22px)}
+#me .wb .tl{padding:10px 22px 12px}#me .wb .tl h5{font-size:12px}
+#me .wb .tl li{font-size:clamp(14px,1.12vw,17px);grid-template-columns:14px 4.4em minmax(0,1fr);padding:3px 0}#me .wb .tl em{font-size:12px}
+#me .wb .bc span{font-size:13px}
+#me .wb .stamp b{font-size:clamp(18px,1.55vw,24px)}#me .wb .stamp small{font-size:10px}
+@media (max-width:820px){
+ #me{padding-top:60px;padding-bottom:12px;gap:10px}#me .txt{font-size:14px;line-height:1.6;margin-top:8px}#me h2 .sub{font-size:15px}
+ #me .wb .hd{font-size:12px;padding:10px 14px}#me .wb .rt{padding:10px 14px 8px}#me .wb .rt b{font-size:28px}#me .wb .rt small{font-size:11px}
+ #me .wb dl{padding:2px 14px}#me .wb .r{padding:5px 0}#me .wb .bc{padding:8px 14px 10px}#me .wb .bc svg{height:34px}#me .wb dt{font-size:11px}#me .wb dd{font-size:15px}
+ #me .wb .tl{padding:8px 14px}#me .wb .tl h5{font-size:11px}#me .wb .tl li{font-size:13px;grid-template-columns:12px 3.9em minmax(0,1fr);gap:7px;padding:1px 0}#me .wb .tl em{font-size:11px}
+ #me .wb .stamp b{font-size:16px}
+}
 @keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.9)}to{opacity:.9;transform:rotate(-8deg) scale(1)}}
 
 /* 03 numbers */
@@ -609,7 +628,7 @@ try{
   const rtE=wb.querySelector('.rt');if(rtE){const b=rtE.getBoundingClientRect();rule({left:b.left,top:b.bottom-1,width:b.width})}
   const tlE=wb.querySelector('.tl');if(tlE){rule(tlE.getBoundingClientRect());
    const ol=tlE.querySelector('ol').getBoundingClientRect();fill({left:ol.left+6*(W.width/wb.offsetWidth),top:ol.top+10,width:1/sx,height:ol.height-20},'#BDBDBD');
-   tlE.querySelectorAll('.dot').forEach((d,i)=>{const r=d.getBoundingClientRect();g.beginPath();g.arc(X(r.left+r.width/2),Y(r.top+r.height/2),r.width/2*sx,0,Math.PI*2);g.fillStyle=i?'#fff':'#FAF054';g.fill();g.lineWidth=Math.max(1,2*sx);g.strokeStyle=i?'#9a9a9a':'#0b0b0b';g.stroke()})}
+   const dots=tlE.querySelectorAll('.dot');dots.forEach((d,i)=>{const cur=i===dots.length-1,r=d.getBoundingClientRect();g.beginPath();g.arc(X(r.left+r.width/2),Y(r.top+r.height/2),r.width/2*sx,0,Math.PI*2);g.fillStyle=cur?'#FAF054':'#fff';g.fill();g.lineWidth=Math.max(1,2*sx);g.strokeStyle=cur?'#0b0b0b':'#9a9a9a';g.stroke()})}
   const mz=parseFloat(document.getElementById('me').style.zoom)||1;      // #me may be zoomed to fit: rects are zoomed, font sizes are not
   // the stamp, as it looks once it has landed (the carton comes after the card in the story)
   const stE=wb.querySelector('.stamp');if(stE){const r=stE.getBoundingClientRect(),k=W.width/wb.offsetWidth,w=stE.offsetWidth*k*sx,h=stE.offsetHeight*k*sx,cs=getComputedStyle(stE);
