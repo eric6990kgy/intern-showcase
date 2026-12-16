@@ -64,13 +64,6 @@ mark{background:none;color:inherit;padding:0}
 #me{position:absolute;inset:0;z-index:5;background:none;pointer-events:none;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;padding:14vh max(130px,8vw) 12vh clamp(20px,6vw,96px)}
 #me h2{font-size:clamp(38px,4.4vw,72px)}#me h2 .sub{font-size:max(15px,.32em);font-weight:600;letter-spacing:.02em;margin-top:.7em}#me .two .g{color:#5c5c5c}#me .txt{color:#1f1f1f!important}#me #photo{background:#F2F2F2}
 #me .txt{font-size:clamp(16px,1.2vw,19px);color:#333;margin:24px 0 0;max-width:32em}
-/* other projects: a short list under the intro, same quiet style as the waybill rows */
-#proj{margin-top:clamp(18px,2.6vh,30px);max-width:34em}
-#proj h4{margin:0 0 6px;font:700 11px var(--mono);letter-spacing:.08em;color:#6b6b6b}
-#proj ul{list-style:none;margin:0;padding:0;border-top:1px solid #cfcfcf}
-#proj li{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #cfcfcf;font-size:clamp(13px,1vw,15px);color:#1f1f1f}
-#proj b{font:700 12px var(--mono);color:#111}
-#proj i{font:600 11px var(--mono);font-style:normal;color:#555;background:#fff;padding:2px 6px;white-space:nowrap}
 #photo{margin-top:30px;width:min(220px,40vw);aspect-ratio:4/5;background:var(--g1);display:grid;place-items:center;font:700 12px var(--mono);color:var(--mute);overflow:hidden}
 #photo img{width:100%;height:100%;object-fit:cover;display:block}
 .wb{background:var(--g1)}
@@ -85,6 +78,31 @@ mark{background:none;color:inherit;padding:0}
 .wb .bc{display:flex;align-items:flex-end;gap:16px;padding:12px 20px 18px;border-top:1px solid var(--g2)}
 .wb .bc svg{height:44px;width:auto;flex:none}
 .wb .bc span{font:700 12px var(--mono);letter-spacing:.12em;white-space:nowrap}
+.wb{position:relative}
+/* route code, like a luggage tag: NCCU → ALP */
+.wb .rt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:12px;padding:14px 20px 12px;border-bottom:1px solid var(--g2)}
+.wb .rt b{display:block;font:800 clamp(30px,2.9vw,46px)/1 var(--mono);letter-spacing:.02em;color:var(--ink)}
+.wb .rt small{display:block;margin-top:6px;font:600 12px var(--mono);color:#666}
+.wb .rt .to{text-align:right}
+.wb .rt .ar{font:700 clamp(22px,2vw,30px)/1 var(--mono);color:var(--ink);padding-bottom:22px}
+.wb .r{padding:10px 0}
+/* tracking log, newest on top; the current stop has the yellow dot */
+.wb .tl{padding:10px 20px 12px;border-top:1px solid var(--g2)}
+.wb .tl h5{margin:0 0 6px;font:700 11px var(--mono);letter-spacing:.08em;color:#666}
+.wb .tl ol{list-style:none;margin:0;padding:0;position:relative}
+.wb .tl ol::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:1px;background:#bdbdbd}
+.wb .tl li{display:grid;grid-template-columns:13px 4.2em minmax(0,1fr);gap:10px;align-items:center;padding:2px 0;font-size:clamp(12px,.95vw,14px);color:#3a3a3a}
+.wb .tl .dot{width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #9a9a9a;justify-self:center;position:relative;z-index:1;box-sizing:border-box}
+.wb .tl em{font:700 11px var(--mono);font-style:normal;color:#777}
+.wb .tl li:first-child{color:var(--ink);font-weight:700}
+.wb .tl li:first-child .dot{width:11px;height:11px;background:var(--hl);border-color:var(--ink)}
+.wb .tl li:first-child em{color:var(--ink)}
+/* the stamp lands once the barcode has been scanned */
+.wb .stamp{position:absolute;right:22px;bottom:46px;padding:6px 12px 5px;border:3px double var(--bad);color:var(--bad);text-align:center;transform:rotate(-8deg);opacity:0;pointer-events:none;mix-blend-mode:multiply;line-height:1.1}
+.wb .stamp b{display:block;font-weight:900;font-size:clamp(16px,1.35vw,21px);letter-spacing:.12em}
+.wb .stamp small{display:block;margin-top:3px;font:700 9px var(--mono);letter-spacing:.24em}
+.wb.stamped .stamp{animation:stamp .34s cubic-bezier(.2,1.5,.4,1) .85s forwards}
+@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.9)}to{opacity:.9;transform:rotate(-8deg) scale(1)}}
 
 /* 03 numbers */
 #nums{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:center;padding:14vh max(130px,8vw) 14vh clamp(20px,6vw,96px)}
@@ -262,7 +280,7 @@ mark{background:none;color:inherit;padding:0}
  #nav{display:none}
  #heroGrid{grid-template-columns:1fr;padding:90px 20px 60px;gap:20px}#heroArt{max-width:260px;justify-self:start;order:-1}
  #nums{grid-template-columns:1fr;padding:12vh 20px}
- #me{grid-template-columns:1fr;padding:64px 16px 16px;gap:14px;align-content:start}#me h2{font-size:30px}#me .txt{font-size:14px;margin-top:10px}#proj{display:none}/* phone: the waybill needs the room; projects show on wider screens */#photo{display:none}.wb .r{padding:8px 0;gap:8px;grid-template-columns:96px minmax(0,1fr)}.wb dd{font-size:14px}.wb dt{font-size:11px}
+ #me{grid-template-columns:1fr;padding:64px 16px 16px;gap:14px;align-content:start}#me h2{font-size:30px}#me .txt{font-size:14px;margin-top:10px}.wb .rt{padding:10px 14px 8px}.wb .rt b{font-size:26px}.wb .rt small{font-size:10px;margin-top:4px}.wb .rt .ar{font-size:18px;padding-bottom:16px}.wb .tl{padding:8px 14px 8px}.wb .tl li{font-size:11px;gap:7px;grid-template-columns:11px 3.8em minmax(0,1fr);padding:1px 0}.wb .tl em{font-size:10px}.wb .stamp{right:10px;bottom:12px}.wb .stamp b{font-size:14px}#photo{display:none}.wb .r{padding:8px 0;gap:8px;grid-template-columns:96px minmax(0,1fr)}.wb dd{font-size:14px}.wb dt{font-size:11px}
  #cards{padding:18px 16px 16px}#cards .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0}
  .ci{padding:0 12px 4px}.cd i{width:30px;height:30px;font-size:12px;margin-bottom:8px}.cd h3{font-size:22px;margin-bottom:4px}.cd p{font-size:13px;line-height:1.5}
  #buy .stick{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start;padding:58px 14px 14px;gap:10px}
@@ -281,7 +299,7 @@ mark{background:none;color:inherit;padding:0}
  #statBox .stat b{font-size:48px}
 }
 @media (max-width:820px){.wb .bc svg{flex:0 1 auto;min-width:0}#endRoute{padding-top:46px;margin-top:40px;margin-right:0}#endRoute .ln{top:56px}#etruck{width:96px;height:26px;top:8px}#end ol{font-size:11px}}
-@media (prefers-reduced-motion:reduce){.beat,.ci,.wb .r,.mi,#railInd{transition:none!important}.mi{transform:none!important}#endRoute.land,#endRoute.land #etruck svg{animation:none}.wb .bc.scan::after{animation:none}#termBody .cur{animation:none}.flip .in,#thanks,#fx span{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.beat,.ci,.wb .r,.mi,#railInd{transition:none!important}.mi{transform:none!important}#endRoute.land,#endRoute.land #etruck svg{animation:none}.wb .bc.scan::after{animation:none}.wb.stamped .stamp{animation:none;opacity:.9}#termBody .cur{animation:none}.flip .in,#thanks,#fx span{transition:none!important}}
 </style>
 </head>
 <body>
@@ -318,13 +336,15 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
       <p class="kick" data-c="me.kicker"></p>
       <h2 class="two"><span class="b" data-c="me.name"></span><span class="g sub" data-c="me.sub"></span></h2>
       <p class="txt" data-c="me.text"></p>
-      <div id="proj"></div>
       <div id="photo"></div>
      </div>
      <div class="wb">
       <div class="hd"><span>WAYBILL · 託運單</span><em data-c="me.tracking"></em></div>
+      <div class="rt" id="wbRoute"></div>
       <dl id="wbRows"></dl>
+      <div class="tl" id="wbTrack"></div>
       <div class="bc"><svg id="barcode" viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true"></svg><span data-c="me.tracking"></span></div>
+      <div class="stamp" id="wbStamp" aria-hidden="true"></div>
      </div>
   </div>
   <canvas id="gl3" aria-label="同一台卡車：堆高機把貨送上車，卡車開走，鏡頭繞到上方看它轉彎往下"></canvas>
@@ -410,8 +430,13 @@ if(C.me){
  $('wbRows').innerHTML=(C.me.fields||[]).map(f=>'<div class="r"><dt>'+f[0]+'</dt><dd>'+f[1]+'</dd></div>').join('');
  $('wbRows').querySelectorAll('.r').forEach((r,i)=>r.style.transitionDelay=(i*.08)+'s');
  // no photo yet: no empty frame either, the waybill's barcode and tracking number carry the card
- const pj=C.me.projects||[];
- if(pj.length)$('proj').innerHTML='<h4>'+(C.me.projectsTitle||'')+'</h4><ul>'+pj.map(p=>'<li><b>'+p[0]+'</b><span>'+p[1]+'</span>'+(p[2]?'<i>'+p[2]+'</i>':'')+'</li>').join('')+'</ul>';else $('proj').remove();
+ // luggage-tag route code, tracking log (newest first), and the stamp that lands after the scan
+ const rt=C.me.route;
+ if(rt)$('wbRoute').innerHTML='<div><b>'+rt.from+'</b><small>'+rt.fromName+'</small></div><span class="ar">→</span><div class="to"><b>'+rt.to+'</b><small>'+rt.toName+'</small></div>';else $('wbRoute').remove();
+ const tk=C.me.track||[];
+ if(tk.length)$('wbTrack').innerHTML='<h5>'+(C.me.trackTitle||'')+'</h5><ol>'+tk.map(t=>'<li><i class="dot"></i><em>'+t[0]+'</em><span>'+t[1]+'</span></li>').join('')+'</ol>';else $('wbTrack').remove();
+ const sp=C.me.stamp;
+ if(sp&&sp[0])$('wbStamp').innerHTML='<b>'+sp[0]+'</b>'+(sp[1]?'<small>'+sp[1]+'</small>':'');else $('wbStamp').remove();
  if(C.me.photo)$('photo').innerHTML='<img src="'+C.me.photo+'" alt="">';else $('photo').remove();
  // barcode from the tracking number, so it changes when the number does
  let x=0,bars='';const t=String(C.me.tracking||'');for(let i=0;i<t.length*3&&x<214;i++){const c=t.charCodeAt(i%t.length)*(i+7)%7,w=1+c%3;if(i%2===0)bars+='<rect x="'+x+'" y="0" width="'+w+'" height="44"/>';x+=w+1+(c%2)}
@@ -482,7 +507,7 @@ function drawHero(p){
  const a=sst(.29,.36,p)*(1-sst(.56,.62,p));txt.style.opacity=a.toFixed(3);me.style.pointerEvents=a>.5?'auto':'none';reveal(txt.querySelector('h2'),a>.3);
  // the barcode is scanned once when the waybill has filled the screen; leaving the card resets it for next time
  const bc=wb.querySelector('.bc'),sc0=bc.classList.contains('scan');
- if(p>=.33&&p<.6&&!sc0)bc.classList.add('scan');else if((p<.25||p>.64)&&sc0)bc.classList.remove('scan')}
+ if(p>=.33&&p<.6&&!sc0){bc.classList.add('scan');wb.classList.add('stamped')}else if((p<.25||p>.64)&&sc0){bc.classList.remove('scan');wb.classList.remove('stamped')}}
 
 /* ---------- 04 one Three.js scene for the whole trip ----------
    One renderer, one scene, one camera, one truck. They are built once, here, and never rebuilt.
@@ -581,9 +606,19 @@ try{
   rows.slice(0,-1).forEach(r=>{const b=r.getBoundingClientRect();rule({left:b.left,top:b.bottom-1,width:b.width})});
   const bc=wb.querySelector('.bc');if(bc)rule(bc.getBoundingClientRect());
   wb.querySelectorAll('#barcode rect').forEach(r=>fill(r.getBoundingClientRect(),'#0b0b0b'));
+  const rtE=wb.querySelector('.rt');if(rtE){const b=rtE.getBoundingClientRect();rule({left:b.left,top:b.bottom-1,width:b.width})}
+  const tlE=wb.querySelector('.tl');if(tlE){rule(tlE.getBoundingClientRect());
+   const ol=tlE.querySelector('ol').getBoundingClientRect();fill({left:ol.left+6*(W.width/wb.offsetWidth),top:ol.top+10,width:1/sx,height:ol.height-20},'#BDBDBD');
+   tlE.querySelectorAll('.dot').forEach((d,i)=>{const r=d.getBoundingClientRect();g.beginPath();g.arc(X(r.left+r.width/2),Y(r.top+r.height/2),r.width/2*sx,0,Math.PI*2);g.fillStyle=i?'#fff':'#FAF054';g.fill();g.lineWidth=Math.max(1,2*sx);g.strokeStyle=i?'#9a9a9a':'#0b0b0b';g.stroke()})}
   const mz=parseFloat(document.getElementById('me').style.zoom)||1;      // #me may be zoomed to fit: rects are zoomed, font sizes are not
+  // the stamp, as it looks once it has landed (the carton comes after the card in the story)
+  const stE=wb.querySelector('.stamp');if(stE){const r=stE.getBoundingClientRect(),k=W.width/wb.offsetWidth,w=stE.offsetWidth*k*sx,h=stE.offsetHeight*k*sx,cs=getComputedStyle(stE);
+   g.save();g.translate(X(r.left+r.width/2),Y(r.top+r.height/2));g.rotate(-8*Math.PI/180);g.globalAlpha=.9;g.strokeStyle=g.fillStyle=cs.color;g.lineWidth=Math.max(1,sx);
+   g.strokeRect(-w/2,-h/2,w,h);g.strokeRect(-w/2+2*sx*k,-h/2+2*sx*k,w-4*sx*k,h-4*sx*k);g.textAlign='center';g.textBaseline='middle';
+   const bE=stE.querySelector('b'),sE=stE.querySelector('small'),f=e=>{const c=getComputedStyle(e);return c.fontWeight+' '+(parseFloat(c.fontSize)*mz*sx).toFixed(2)+'px '+c.fontFamily};
+   if(bE){g.font=f(bE);g.fillText(bE.textContent,0,sE?-h*.14:0)}if(sE){g.font=f(sE);g.fillText(sE.textContent,0,h*.27)}g.restore()}
   const tw=document.createTreeWalker(wb,NodeFilter.SHOW_TEXT),rg=document.createRange();g.textAlign='center';g.textBaseline='middle';
-  for(let n=tw.nextNode();n;n=tw.nextNode()){const s=n.textContent,cs=getComputedStyle(n.parentElement);if(!s.trim())continue;
+  for(let n=tw.nextNode();n;n=tw.nextNode()){const s=n.textContent,cs=getComputedStyle(n.parentElement);if(!s.trim()||n.parentElement.closest('.stamp'))continue;
    g.font=cs.fontWeight+' '+(parseFloat(cs.fontSize)*mz*sx).toFixed(2)+'px '+cs.fontFamily;g.fillStyle=cs.color;
    for(let i=0;i<s.length;i++){if(!s[i].trim())continue;rg.setStart(n,i);rg.setEnd(n,i+1);const r=rg.getBoundingClientRect();if(!r.width)continue;
     g.fillText(s[i],X(r.left+r.width/2),Y(r.top+r.height/2))}}

@@ -31,26 +31,33 @@ window.CONTENT = {
     name: "柯冠宇 Eric",                       // 大標：名字
     sub: "政大統計四 · ALP IT Team 實習生",     // 名字下面的小字
     text: "我在政大統計系，輔修巨量資料分析。今年一月加入 ALP IT Team 當 PdM 實習生，負責運輸和採購兩套系統的需求、介面和驗收。統計教我先把定義講清楚；這份實習教我把現場的話，翻成系統做得到的事。",
-    // 其他專案：[公司, 專案, 狀態]。狀態留空 "" 就不顯示；不想放這區就改成 projects: []
-    projectsTitle: "其他專案 PROJECTS",
-    projects: [
-      ["Nestlé",  "Z 世代品牌影響力提升（KitKat）", ""],
-      ["Metaage", "學生求職助手 AI chatbot",       ""],
-      ["Nestlé",  "電商供應鏈與計價模式優化",       ""],
-      ["IKEA",    "北台灣拓店需求市場分析",         ""]
-    ],
     // TODO 照片：把照片放在 v2 資料夾，這裡寫檔名，例如 "me.jpg"。留空時不顯示照片框
     photo: "",
     tracking: "INTERN-2026-0001",
+
+    // 託運單最上面的大字路線，像行李吊牌：起點代碼 → 終點代碼，底下各一行小字
+    route: { from: "NCCU", fromName: "政大統計系", to: "ALP", toName: "IT Team" },
+
     fields: [
-      ["寄件人 FROM",   "國立政治大學 · 統計學系"],
-      ["收件人 TO",     "ALP · IT Team"],
       ["品名 ROLE",     "PdM 實習生"],
       ["期間 PERIOD",   "2026.01 – 至今"],
       ["內容物 SKILLS", "Python · R · Tableau"],
-      ["附件 EXTRA",    "SAS Hackathon 冠軍 · 政大黑客松亞軍"],
-      ["備註 NOTE",     "擴展舒適圈"]
-    ]
+      ["附件 EXTRA",    "SAS Hackathon 冠軍 · 政大黑客松亞軍"]
+    ],
+
+    // 追蹤紀錄：由新到舊，第一行是現在這一站（會亮黃點）。[狀態, 地點／專案]
+    trackTitle: "追蹤紀錄 TRACKING",
+    track: [
+      ["派送中", "ALP · IT Team　PdM 實習"],
+      ["已轉運", "IKEA · 北台灣拓店需求市場分析"],
+      ["已轉運", "Nestlé · 電商供應鏈與計價模式優化"],
+      ["已轉運", "Metaage · 學生求職助手 AI chatbot"],
+      ["已轉運", "Nestlé · Z 世代品牌影響力（KitKat）"],
+      ["已攬收", "政大統計系"]
+    ],
+
+    // 條碼掃完之後蓋上的章：大字一行、小字一行
+    stamp: ["擴展舒適圈", "INSPECTED"]
   },
 
   // 數字牆（採購和翻面卡之後）：捲到才開始跑，跑完停住，不重播
