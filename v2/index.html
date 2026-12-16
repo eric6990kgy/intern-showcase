@@ -190,6 +190,22 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #rtList li.cur .dt{display:block}
 #rtList .dt p{margin:4px 0 0;display:grid;grid-template-columns:4em minmax(0,1fr);gap:8px;font-size:clamp(13px,1.05vw,16px);line-height:1.55;font-weight:500;color:var(--ink)}
 #rtList .dt i{font:700 11px/1.9 var(--mono);font-style:normal;color:#555}
+/* one stop at a time: once the truck reaches the first stop, the heading and the other stops go; only this stop shows, large */
+#rtTxt .pgs{display:none;font:700 13px var(--mono);margin-left:8px;color:var(--ink)}
+#rtTxt.one{width:min(400px,calc(50vw - 300px));min-width:300px;max-width:calc(100vw - 32px)}
+#rtTxt.one .pgs{display:inline}
+#rtTxt.one h2{display:none}
+#rtTxt.one #rtList{border-top:0;margin-top:10px}
+#rtTxt.one #rtList li{display:none}
+#rtTxt.one #rtList li.cur{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:4px;align-items:center;background:none;padding:0;border:0;color:var(--ink);animation:jIn .4s cubic-bezier(.2,.7,.2,1) both}
+#rtTxt.one #rtList li.cur b{font:700 clamp(16px,1.3vw,20px) var(--mono);padding:6px 10px;background:var(--ink);color:var(--hl)}
+#rtTxt.one #rtList li.cur strong{font-size:clamp(34px,3.4vw,54px);line-height:1.1}
+#rtTxt.one #rtList li.cur>span{grid-column:1/-1;font-size:clamp(19px,1.6vw,26px);font-weight:800;background:var(--hl);justify-self:start;padding:2px 8px;margin-top:6px}
+#rtTxt.one #rtList .dt{margin-top:10px}
+#rtTxt.one #rtList .dt p{display:block;font-size:clamp(16px,1.35vw,21px);line-height:1.55;margin-top:12px}
+#rtTxt.one #rtList .dt i{display:block;font-size:12px;line-height:1.6;color:#555}
+#rtTxt.one:has(.pick) #rtList li.cur{display:none}
+#rtTxt.one #rtList li.pick{display:grid}
 /* the screen at each stop (from v1): what it looked like before, then after. Shows once the truck stands still. */
 #scrBox{position:absolute;right:max(150px,11vw);bottom:clamp(16px,5vh,56px);z-index:3;width:min(440px,34vw);background:#fff;border:1px solid var(--ink);box-shadow:8px 8px 0 var(--ink);opacity:0;transform:translateY(14px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1);pointer-events:none;font-size:13px}
 #scrBox.on{opacity:1;transform:none;pointer-events:auto}
@@ -766,9 +782,13 @@ try{
  const P=s=>{if(s<=XA)return{x:s,z:0,a:0};if(s<=XA+ARC){const t=(s-XA)/RR;return{x:XA+RR*Math.sin(t),z:RR*(1-Math.cos(t)),a:t}}return{x:XA+RR,z:RR+(s-XA-ARC),a:Math.PI/2}};
  const ribbon=(o1,o2,y,mat,s0,s1,dash)=>{const pos=[],idx=[];let n=0;const st=dash?dash[0]+dash[1]:.8;
   for(let s=s0;s<s1;s+=st){const e=Math.min(s+(dash?dash[0]:st),s1);[s,e].forEach(q=>{const p=P(q),nx=-Math.sin(p.a),nz=Math.cos(p.a);pos.push(p.x+nx*o1,y,p.z+nz*o1,p.x+nx*o2,y,p.z+nz*o2)});idx.push(n,n+2,n+1,n+1,n+2,n+3);n+=4}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));const m=new THREE.Mesh(g,mat);mat.side=THREE.DoubleSide;m.receiveShadow=true;S.add(m)};
- const asph=M('#1c1c1c',{roughness:.95}),paint=M('#f4f4f2',{roughness:.6});
- ribbon(-4.6,4.6,.02,asph,-70,504);ribbon(-.11,.11,.03,new THREE.MeshBasicMaterial({color:'#FAF054'}),-70,504,[2.4,2.6]);ribbon(4.1,4.25,.03,paint,-70,504);ribbon(-4.25,-4.1,.03,paint,-70,504);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));const m=new THREE.Mesh(g,mat);mat.side=THREE.DoubleSide;m.receiveShadow=true;S.add(m);return m};
+ const asph=M('#1c1c1c',{roughness:.95}),paint=M('#f4f4f2',{roughness:.6}),dashM=new THREE.MeshBasicMaterial({color:'#FAF054'});
+ ribbon(-4.6,4.6,.02,asph,-70,504);ribbon(4.1,4.25,.03,paint,-70,504);ribbon(-4.25,-4.1,.03,paint,-70,504);
+ // the yellow centre line: fixed up to the end of the turn; on the long straight it is its own piece, which slides up the
+ // screen (one dash period at a time, so it never shows a seam) to keep the road running
+ const DASH=[2.4,2.6],DP=DASH[0]+DASH[1];ribbon(-.11,.11,.03,dashM,-70,XA+ARC,DASH);
+ const runDash=ribbon(-.11,.11,.031,dashM,XA+ARC+DP,560,DASH);let runPos=0,runT=performance.now();
  // six stops, flat beside the road where it runs down the screen, like ALP cards
  const stopsC=(C.route&&C.route.stops)||[];
  const signT=(t,on)=>tex(1024,320,(g,w,h)=>{g.fillStyle=on?'#FAF054':'#F2F2F2';g.fillRect(0,0,w,h);g.fillStyle=on?'#0b0b0b':'#FAF054';g.beginPath();g.arc(150,160,82,0,7);g.fill();
@@ -1097,7 +1117,7 @@ try{
   fwM.opacity=sea;fwLbl.material.opacity=sst(.72,.86,f);
   trunkLine.show(Math.max(...fleet.map(t=>t.base+d)));fleet.forEach(t=>t.h.line.show(t.base+d<SC?0:hwAt(t,t.base+d)));spurLine.show(f0>0?heroRun(f0):0);
   seaM.opacity=sea;straitM.opacity=sst(.72,.86,f);seaMesh.visible=strait.visible=sea>.001;
-  zoneMs.forEach(m=>m.opacity=sst(.7,.85,f));signMats.forEach(m=>m.opacity=1-sst(.55,.7,f));
+  zoneMs.forEach(m=>m.opacity=sst(.7,.85,f));signs.forEach(o=>o.m.material.opacity=(f>0?1:(o.vis==null?1:o.vis))*(1-sst(.55,.7,f)));
   return d}
 
  /* ---------- scroll progress -> objects ---------- */
@@ -1122,7 +1142,13 @@ try{
   else if(PB.parent!==TRK){TRK.add(PB);PB.position.set(BX0+.6,BY0+.12,0);PB.rotation.set(0,0,0)}
   doors.forEach(g=>g.rotation.y=g.userData.sd*.56*Math.PI*(1-sst(.29,.33,u))*sst(.06,.12,u));
   word.position.x=tr.x*.55+34;wordM.opacity=0;word.visible=wordM.opacity>.003;
-  signs.forEach(o=>{const on=tr.z>o.z-4&&u>.7;if(on!==o.lit){o.lit=on;o.m.material.map=on?o.on:o.off;o.m.material.needsUpdate=true}});
+  signs.forEach(o=>{const on=tr.z>o.z-4&&u>.7;if(on!==o.lit){o.lit=on;o.m.material.map=on?o.on:o.off;o.m.material.needsUpdate=true}
+   // one sign at a time: only the stop the truck is at (or just reaching) shows; the others fade out
+   o.vis=u<.72?1:1-sst(5,11,Math.abs(tr.z-(o.z-4)))});
+  // the road keeps running on the straight, until the last stop is delivered
+  const now=performance.now(),dt=Math.min(.1,(now-runT)/1000);runT=now;
+  const run=f>0?0:sst(.72,.76,u)*(1-sst(0,.02,u-T3.stopU[T3.stopU.length-1]));T3.run=run;
+  runPos=(runPos+dt*9*run)%DP;runDash.position.z=f>0?0:-runPos;
   return tr}
 
  /* ---------- updateCameraByProgress: the only place the camera is set ----------
@@ -1208,10 +1234,11 @@ function drawHud(u){const h=T3.ok&&T3.hud?T3.hud(u):{i:0,dist:0,moving:u>.335},m
  // speed from how fast the truck is actually moving on screen: it reads 00 whenever the truck stands at a stop
  const now=performance.now(),s=T3.ok&&T3.truckS?T3.truckS(u):0,dtm=Math.max(1,now-hudV.t),raw=Math.min(60,Math.abs(s-hudV.s)*10/(dtm/1000)*3.6*.35);
  hudV.v+=(raw-hudV.v)*Math.min(1,dtm/180);hudV.s=s;hudV.t=now;
- hudSet('hSpd',String(Math.round(hudV.v<1?0:hudV.v)).padStart(2,'0')+' KM/H');
+ const shown=Math.max(hudV.v<1?0:hudV.v,42*(T3.run||0));   // while the road keeps running, the truck is cruising
+ hudSet('hSpd',String(Math.round(shown)).padStart(2,'0')+' KM/H');
  hudSet('hNext',h.i<0?'—':(STOPN[h.i]||'—'));
  hudSet('hDist',h.i<0?'0 M':m>=1000?(m/1000).toFixed(1)+' KM':(Math.round(m/10)*10)+' M');
- hudSet('hStat',u<.1?'PACKED':u<.27?'LOADING':!h.moving?'READY':(u>.72&&hudV.v<1)?(h.i<0?'DELIVERED':'AT STOP'):h.i<0?'DELIVERED':m<60?'ARRIVING':'IN TRANSIT')}
+ hudSet('hStat',u<.1?'PACKED':u<.27?'LOADING':!h.moving?'READY':(u>.72&&shown<1)?(h.i<0?'DELIVERED':'AT STOP'):h.i<0?'DELIVERED':m<60?'ARRIVING':'IN TRANSIT')}
 // the route card's checklist: stops already passed are ticked, the one just reached is highlighted
 const RTL=((C.route&&C.route.stops)||[]);
 // each stop may carry two more lines, [3] the problem and [4] what I did; they open under the stop the truck is standing at
@@ -1240,7 +1267,9 @@ function drawScr(u,show){const i=rtN-1,s=RTL[i]&&SCR[RTL[i][1]],k=show&&s?i:null
  SB.classList.remove('after');void SB.offsetWidth;SB.classList.add('on');
  scrT=setTimeout(()=>scrAfter(true),reduce?0:1700)}
 function drawRtList(u){const h=T3.ok&&T3.hud?T3.hud(u):{i:0},n=u<=.7?0:h.i<0?RTL.length:h.i;if(n===rtN)return;rtN=n;
- rtLis.forEach((li,i)=>{li.classList.toggle('on',i<n);li.classList.toggle('cur',i===n-1)})}
+ rtLis.forEach((li,i)=>{li.classList.toggle('on',i<n);li.classList.toggle('cur',i===n-1)});
+ $('rtTxt').classList.toggle('one',n>0);rtPg.textContent=n>0?String(n).padStart(2,'0')+' / '+String(RTL.length).padStart(2,'0'):''}
+const rtPg=document.createElement('span');rtPg.className='pgs';$('rtTxt').querySelector('.kick').appendChild(rtPg);
 // caption card over the packing / loading / pulling-out stretch; it swaps text with a short fade as the story moves on
 const CAPS=(C.trip&&C.trip.captions)||[];let capN=-1;
 function drawCap(u,hand,f){const n=!CAPS.length?-1:u<.2?0:u<.33?1:2,el=$('capTxt'),inn=el.firstElementChild;
