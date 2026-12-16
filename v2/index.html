@@ -342,6 +342,7 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 /* the waybill's barcode is scanned once when the card fills the screen */
 .wb .bc{position:relative;overflow:hidden}
 .wb .bc::after{content:"";position:absolute;left:12px;right:12px;top:8px;height:3px;background:var(--hl);box-shadow:0 0 0 1px var(--ink);opacity:0;pointer-events:none}
+.wb .bc{cursor:pointer}
 .wb .bc.scan::after{animation:scan .9s cubic-bezier(.45,0,.55,1) forwards}
 @keyframes scan{0%{opacity:1;transform:translateY(0)}85%{opacity:1;transform:translateY(48px)}100%{opacity:0;transform:translateY(48px)}}
 
@@ -396,6 +397,62 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #jdemo .od{position:absolute;left:6px;width:16px;height:16px;opacity:0;animation:jRun 1.5s calc(var(--i)*.42s) cubic-bezier(.4,0,.2,1) both}
 #jdemo .od.o{top:20px;background:#9a9a9a}#jdemo .od.n{top:96px;background:var(--hl);box-shadow:0 0 0 1px var(--ink)}
 @keyframes jRun{0%{opacity:0;transform:translateX(0)}15%{opacity:1}100%{opacity:1;transform:translateX(var(--tx,200px))}}
+/* demo pictures: files, windows, chat */
+#jdemo .fi{display:inline-flex;flex-direction:column;align-items:center;gap:4px;vertical-align:middle}
+#jdemo .fi .pg{position:relative;width:44px;height:54px;background:#fff;border:1.5px solid var(--ink);clip-path:polygon(0 0,72% 0,100% 20%,100% 100%,0 100%);display:block}
+#jdemo .fi .pg::after{content:"";position:absolute;right:-1px;top:-1px;width:13px;height:13px;background:var(--g2);border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+#jdemo .fi .pg i{position:absolute;left:6px;height:3px;background:#bdbdbd}
+#jdemo .fi .ln1{top:12px;width:22px}#jdemo .fi .ln2{top:19px;width:28px}#jdemo .fi .ln3{top:26px;width:20px}
+#jdemo .fi .pg b{position:absolute;left:0;right:0;bottom:0;font:700 9px/14px var(--mono);text-align:center;background:var(--ink);color:#fff}
+#jdemo .fi em{font:600 11px var(--mono);font-style:normal;color:#333;white-space:nowrap}
+#jdemo .fi.ed .pg b{background:var(--hl);color:var(--ink)}
+#jdemo .fi.ed .ln2{background:var(--hl);box-shadow:0 0 0 1px var(--ink)}
+#jdemo .fi.x .pg{border-color:var(--bad)}#jdemo .fi.x .pg b{background:var(--bad)}#jdemo .fi.x em{color:var(--bad);text-decoration:line-through}
+#jdemo .fi.sm .pg{width:30px;height:37px}#jdemo .fi.sm .pg b{font-size:7px;line-height:11px}#jdemo .fi.sm .pg i{display:none}
+#jdemo .fi.tiny .pg{width:20px;height:25px}#jdemo .fi.tiny .pg b{font-size:5px;line-height:8px}#jdemo .fi.tiny .pg i,#jdemo .fi.tiny em{display:none}#jdemo .fi.tiny .pg::after{width:7px;height:7px}
+#jdemo .win{background:#fff;border:1.5px solid var(--ink)}
+#jdemo .wt{display:flex;align-items:center;gap:4px;background:var(--ink);color:#fff;padding:4px 8px;font:700 11px var(--mono);white-space:nowrap}
+#jdemo .wt i{width:6px;height:6px;border-radius:50%;background:#666}#jdemo .wt i:first-child{background:var(--hl)}
+#jdemo .wt span{margin-left:6px;overflow:hidden;text-overflow:ellipsis}
+#jdemo .wb2{padding:8px 10px;display:flex;flex-direction:column;gap:6px;position:relative}
+#jdemo .win.sm{width:92px}#jdemo .win.sm .wt span{display:none}
+#jdemo .win .row{display:block;height:6px;background:#cfcfcf}#jdemo .win .row.bad{background:var(--bad);opacity:.55}
+#jdemo .win .ov{position:absolute;inset:auto 4px 6px;transform:rotate(-8deg);font:900 12px/1 inherit;color:var(--bad);border:2px solid var(--bad);background:#fff;text-align:center;padding:3px 0}
+#jdemo .win.tiny{width:26px}#jdemo .win.tiny .wt{padding:2px 3px}#jdemo .win.tiny .wt span{display:none}#jdemo .win.tiny .wt i{width:3px;height:3px}#jdemo .win.tiny .wb2{height:10px;padding:0}
+#jdemo .flow2{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#jdemo .edg{display:inline-flex;flex-direction:column;align-items:center;font-weight:900;line-height:1}
+#jdemo .edg small{font:700 10px var(--mono);color:#555;margin-bottom:2px;white-space:nowrap}
+#jdemo .warns{display:grid;gap:8px}
+#jdemo .warn{display:flex;align-items:center;gap:10px}
+#jdemo .warn .q{display:grid;place-items:center;width:30px;height:30px;border:1.5px solid var(--bad);border-radius:50%;font-weight:900}
+#jdemo .warn .fi em{display:none}#jdemo .warn .fi .pg{width:26px;height:32px}#jdemo .warn .fi .pg i{display:none}#jdemo .warn .fi .pg b{font-size:6px;line-height:10px}
+#jdemo .win.md .wb2{padding:10px 14px;gap:0}
+#jdemo .fld2{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--g2);font-size:clamp(13px,1vw,15px)}
+#jdemo .fld2 span{color:#777}#jdemo .fld2 s{color:#999;margin-right:8px}
+#jdemo .fld2 .nv{background:var(--hl);padding:0 6px;font-weight:900;animation:jIn .35s 1s both}
+#jdemo .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#jdemo .bt{font-weight:800;font-size:13px;padding:5px 12px;border:1.5px solid var(--ink);background:#fff}#jdemo .bt.y{background:var(--hl);animation:jIn .35s 1.3s both}
+#jdemo .endrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#jdemo .chat{display:flex;flex-direction:column;gap:10px}
+#jdemo .bub{margin:0;font-weight:700;font-size:clamp(13px,1vw,15px)}
+#jdemo .bub.me{align-self:flex-end;background:var(--ink);color:#fff;padding:8px 12px}
+#jdemo .bub.ai{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
+#jdemo .av{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--hl);border:1.5px solid var(--ink);font:900 11px var(--mono)}
+#jdemo .doc .fi{margin-bottom:2px;flex-direction:row}#jdemo .doc .fi em{font-weight:700}
+#jdemo .ln.ok .mk{color:var(--ok)}
+#jdemo .ln.bad b,#jdemo .ln.none b{color:var(--bad);text-decoration:line-through}
+#jdemo .ln.bad .bar,#jdemo .ln.none .bar{background:var(--bad);opacity:.35}
+#jdemo .ln.bad .mk,#jdemo .ln.none .mk{color:var(--bad)}
+#jdemo .ln{grid-template-columns:4.2em minmax(0,1fr)}
+#jdemo .ln .mk{grid-column:1/-1;font-size:12px;margin-top:-6px}
+#jdemo .srcs{display:flex;gap:14px;align-items:flex-end}
+#jdemo .tk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:3px 0;animation:jIn .3s calc(.2s + var(--i)*1s) both}
+#jdemo .tk i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;background:var(--ok);color:#fff;font-size:11px;border-radius:50%}
+#jdemo .win.md .prog{margin-top:8px;height:12px}
+#jdemo .lane{justify-content:flex-start;padding:0 0 0 10px;gap:8px}
+#jdemo .lane .ic{display:inline-flex;align-items:center;gap:4px}
+#jdemo .lane .ph{font-size:16px}
+#jdemo .od{left:180px}
 @media (max-width:820px){#jstage{grid-template-columns:1fr;min-height:0}}
 @media (prefers-reduced-motion:reduce){.jb,#jdemo .st,#jdemo .ln,#jdemo .mk,#jdemo .od,#jdemo .prog i,#jdemo .scan{animation-duration:.01s!important;animation-delay:0s!important}}
 #flips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px)}
@@ -654,27 +711,47 @@ const J={c:0,p:0};
 $('jtabs').innerHTML=JC.map((c,i)=>'<button type="button" role="tab" data-i="'+i+'"><b>0'+(i+1)+'</b>'+c[0]+'</button>').join('');
 const jTabs=[...$('jtabs').children];
 const st=(i,h)=>'<div class="st" style="--i:'+i+'">'+h+'</div>';
+// little pictures for the demos: a file (with its type on a band), a system window, an arrow with a verb on it
+const fileI=(ext,name,cls)=>'<span class="fi '+(cls||'')+'"><span class="pg"><i class="ln1"></i><i class="ln2"></i><i class="ln3"></i><b>'+ext+'</b></span><em>'+name+'</em></span>';
+const winI=(title,body,cls)=>'<div class="win '+(cls||'')+'"><div class="wt"><i></i><i></i><i></i><span>'+title+'</span></div><div class="wb2">'+body+'</div></div>';
+const edge=(verb,i)=>st(i,'<span class="edg"><small>'+verb+'</small><i>→</i></span>');
 const DEMO={
+ // 表面: system → download a sheet → edit it → upload it back over the orders.  真正: edit in place, with a change log.
  upload:p=>p===0
-  ? '<p class="dk">站務想要的流程</p><div class="flow">'+['下載 Excel','改內容','重新上傳','整批覆蓋'].map((t,i)=>st(i,'<span class="chip">'+t+'</span>')+(i<3?st(i+.5,'<i class="ar">→</i>'):'')).join('')+'</div>'
-   +st(4.6,'<p class="warn">✕ 傳錯檔，整批被蓋掉</p>')+st(5.2,'<p class="warn">✕ 誰改了什麼？沒有紀錄</p>')
-  : '<p class="dk">系統裡本來就有的</p><div class="flow">'+['打開訂單','編輯','儲存'].map((t,i)=>st(i,'<span class="chip y">'+t+'</span>')+(i<2?st(i+.5,'<i class="ar">→</i>'):'')).join('')+'</div>'
-   +st(3.4,'<p class="log"><b>更動紀錄</b>已修改 · 留下操作人與時間</p>')+st(4.6,'<p class="stampj">開單 → 取消</p>'),
- ai:p=>'<p class="dk">AI 整理的需求</p><div class="doc'+(p?' chk':'')+'">'+[0,1,2,3].map(i=>'<div class="ln'+(p&&i===2?' bad':'')+'" style="--i:'+(p?0:i)+'"><b>需求 '+(i+1)+'</b><span class="bar" style="width:'+[78,64,86,58][i]+'%"></span>'
-   +(p?'<em class="mk" style="--i:'+(.6+i*.55)+'">'+(i===2?'✕ 參照錯誤資料':'✓ 符合場景')+'</em>':'')+'</div>').join('')+(p?'<i class="scan"></i>':'')+'</div>'
-   +(p?st(3.2,'<p class="log"><b>判斷</b>先懂業務場景，再決定要不要做</p>'):st(4.2,'<p class="okj">看起來很完整 ✓</p>')),
+  ? '<p class="dk">站務想要的流程（示意）</p><div class="flow2">'
+     +st(0,winI('TMS · 訂單','<i class="row"></i><i class="row"></i><i class="row"></i>','sm'))+edge('下載',.6)
+     +st(1.1,fileI('XLSX','訂單.xlsx'))+edge('改內容',1.7)
+     +st(2.2,fileI('XLSX','訂單_改.xlsx','ed'))+edge('上傳',2.8)
+     +st(3.3,winI('TMS · 訂單','<i class="row bad"></i><i class="row bad"></i><i class="row bad"></i><b class="ov">整批覆蓋</b>','sm'))+'</div>'
+     +st(4.3,'<div class="warns"><p class="warn">'+fileI('XLSX','訂單_舊.xlsx','x')+'<span>✕ 傳錯檔，整批被蓋掉</span></p><p class="warn"><span class="q">?</span><span>✕ 誰改了什麼？沒有紀錄</span></p></div>')
+  : '<p class="dk">系統裡本來就有的（示意）</p>'
+     +st(0,winI('TMS · 訂單明細','<div class="fld2"><span>收件人</span><b>王小姐</b></div><div class="fld2"><span>數量</span><b><s>10</s><mark class="nv">12</mark></b></div><div class="fld2"><span>到貨日</span><b>週三</b></div><div class="btns"><span class="bt">編輯</span><span class="bt y">儲存 ✓</span></div>','md'))
+     +st(1.6,'<p class="log"><b>更動紀錄</b>數量 10 → 12 · 操作人 · 時間</p>')
+     +st(2.6,'<div class="endrow"><span class="okj">不用下載、不用重新上傳</span><p class="stampj">開單 → 取消</p></div>'),
+ // 表面: ask AI, get a neat requirements doc.  真正: check each item against its source: two hold, one cites the wrong data, one has no source at all.
+ ai:p=>{const SRC=[['銷售資料.xlsx','ok'],['規格書.docx','ok'],['舊版報表.xlsx','bad'],['（找不到來源）','none']];
+  const items=SRC.map((s,i)=>'<div class="ln '+(p?s[1]:'')+'" style="--i:'+(p?0:1.2+i*.35)+'"><b>需求 '+(i+1)+'</b><span class="bar" style="width:'+[82,66,88,60][i]+'%"></span>'
+   +(p?'<em class="mk" style="--i:'+(.5+i*.6)+'">'+(s[1]==='ok'?'✓ 對得上 '+s[0]:s[1]==='bad'?'✕ 參照錯誤：'+s[0]:'✕ 幻覺：找不到來源')+'</em>':'')+'</div>').join('');
+  return p===0
+  ? '<p class="dk">採購用 AI 整理需求（示意）</p><div class="chat">'+st(0,'<p class="bub me">幫我整理這次的需求</p>')
+     +st(.7,'<div class="bub ai"><span class="av">AI</span><div class="doc">'+fileI('DOCX','需求整理.docx','sm')+items+'</div></div>')+'</div>'
+     +st(3,'<p class="okj">看起來很完整 ✓</p>')
+  : '<p class="dk">逐條對回資料來源（示意）</p><div class="doc chk">'+items+'<i class="scan"></i></div>'
+     +st(3.2,'<p class="log"><b>判斷</b>先懂業務場景，再確認需求正確、必要</p>')},
+ // 表面: the features are all ticked.  真正: after launch, orders still go the old way (sheets, phone calls) before moving over.
  habit:p=>p===0
-  ? '<p class="dk">功能開發</p>'+st(0,'<div class="prog"><i></i></div>')+st(2.4,'<p class="okj">完成 ✓ 預計五月逐步上線</p>')
-  : '<p class="dk">上線之後，每一張訂單走哪條路（示意）</p><div class="lanes"><div class="lane"><span>舊習慣</span></div><div class="lane nw"><span>新系統</span></div>'
-   +'OONOONONNNNN'.split('').map((k,i)=>'<i class="od '+(k==='N'?'n':'o')+'" style="--i:'+i+'"></i>').join('')+'</div>'
-   +st(6.6,'<p class="log"><b>學到</b>更早把使用者拉進驗收</p>')
+  ? '<p class="dk">功能開發（示意）</p>'+st(0,winI('TMS 3.0 · 功能清單',['建單','排趟次','驗收','出車','回單'].map((t,i)=>'<div class="tk" style="--i:'+(i*.3)+'"><i>✓</i>'+t+'</div>').join('')+'<div class="prog"><i></i></div>','md'))
+     +st(2.4,'<p class="okj">完成 ✓ 預計五月逐步上線</p>')
+  : '<p class="dk">上線之後，每一張訂單走哪條路（示意）</p><div class="lanes"><div class="lane"><span class="ic">'+fileI('XLSX','','tiny')+'<b class="ph">☎</b></span><span>舊習慣：Excel、電話</span></div><div class="lane nw"><span class="ic">'+winI('TMS','','tiny')+'</span><span>新系統</span></div>'
+     +'OONOONONNNNN'.split('').map((k,i)=>'<i class="od '+(k==='N'?'n':'o')+'" style="--i:'+i+'"></i>').join('')+'</div>'
+     +st(6.6,'<p class="log"><b>學到</b>更早把使用者拉進驗收</p>')
 };
 function drawJudge(){const c=JC[J.c];if(!c)return;
  jTabs.forEach((b,i)=>{b.classList.toggle('on',i===J.c);b.setAttribute('aria-selected',i===J.c)});
  $('jtxt').innerHTML='<div class="jb"><i>'+c[1]+'</i><p>'+c[2]+'</p></div>'+(J.p?'<div class="jb tr"><i>'+c[3]+'</i><p>'+c[4]+'</p></div>':'');
  const d=$('jdemo');d.className='d-'+c[5]+' p'+J.p;d.innerHTML=(DEMO[c[5]]||(()=>''))(J.p);
  // each order queues up at the end of its own lane, one behind the other
- const ln=d.querySelector('.lanes');if(ln){const W=ln.clientWidth,k={o:0,n:0};d.querySelectorAll('.od').forEach(o=>{const t=o.classList.contains('n')?'n':'o';o.style.setProperty('--tx',(W-110-k[t]++*22)+'px')})}}
+ const ln=d.querySelector('.lanes');if(ln){const W=ln.clientWidth,k={o:0,n:0};d.querySelectorAll('.od').forEach(o=>{const t=o.classList.contains('n')?'n':'o';o.style.setProperty('--tx',(W-180-30-k[t]++*22)+'px')})}}
 function jMove(dir){const n=J.c*2+J.p+dir;if(n<0||n>JC.length*2-1)return false;J.c=n>>1;J.p=n&1;drawJudge();return true}
 jTabs.forEach(b=>b.addEventListener('click',()=>{J.c=+b.dataset.i;J.p=0;drawJudge()}));
 $('jstage').addEventListener('click',()=>{if(!jMove(1)){J.c=0;J.p=0;drawJudge()}});
@@ -728,9 +805,14 @@ function drawHero(p){
  $('hfloor').style.top=(lay.ph?47:60)+'%';
  const t=1-sst(.02,.16,p);document.querySelectorAll('#heroGrid>div,#heroGrid .bw').forEach(el=>el.style.opacity=t.toFixed(3));
  const a=sst(.29,.36,p)*(1-sst(.56,.62,p));txt.style.opacity=a.toFixed(3);me.style.pointerEvents=a>.5?'auto':'none';reveal(txt.querySelector('h2'),a>.3);
- // the barcode is scanned once when the waybill has filled the screen; leaving the card resets it for next time
- const bc=wb.querySelector('.bc'),sc0=bc.classList.contains('scan');
- if(p>=.33&&p<.6&&!sc0){bc.classList.add('scan');wb.classList.add('stamped')}else if((p<.25||p>.64)&&sc0){bc.classList.remove('scan');wb.classList.remove('stamped')}}
+ // the barcode is scanned by hand (→ or a click on it) once the waybill fills the screen; leaving the card resets it
+ const bc=wb.querySelector('.bc'),sc0=bc.classList.contains('scan');wbP=p;
+ if((p<.25||p>.64)&&sc0){bc.classList.remove('scan');wb.classList.remove('stamped')}}
+let wbP=0;
+// scan now, if the waybill is up and not scanned yet; true when it scanned
+function scanWaybill(){const wb=document.querySelector('#me .wb'),bc=wb&&wb.querySelector('.bc');
+ if(!bc||bc.classList.contains('scan')||wbP<.33||wbP>=.6)return false;bc.classList.add('scan');wb.classList.add('stamped');return true}
+document.querySelector('#me .wb .bc').addEventListener('click',scanWaybill);
 
 /* ---------- 04 one Three.js scene for the whole trip ----------
    One renderer, one scene, one camera, one truck. They are built once, here, and never rebuilt.
@@ -1510,6 +1592,8 @@ function jump(y){y=cl(y,0,document.documentElement.scrollHeight-innerHeight);if(
 function step(dir){const S=stops(),cur=tw?tw.y:scrollY;
  // standing on the judgement cards: → turns over the next card, ← turns the last one back; only then move on
  const JS=$('judge');if(JS&&JC.length&&Math.abs(cur-JS.offsetTop)<8&&jMove(dir))return;
+ // standing on the waybill: the first → scans the barcode (and stamps it); the next one moves on
+ if(dir>0&&!tw&&scanWaybill())return;
  const nx=dir>0?S.find(y=>y>cur+4):[...S].reverse().find(y=>y<cur-4);if(nx!=null)glide(nx)}
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
  // a focused slider keeps the arrow keys; the clicker's PageUp/PageDown (and space) still move the page
