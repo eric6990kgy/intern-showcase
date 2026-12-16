@@ -202,8 +202,16 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #rtTxt.one #rtList li.cur strong{font-size:clamp(34px,3.4vw,54px);line-height:1.1}
 #rtTxt.one #rtList li.cur>span{grid-column:1/-1;font-size:clamp(19px,1.6vw,26px);font-weight:800;background:var(--hl);justify-self:start;padding:2px 8px;margin-top:6px}
 #rtTxt.one #rtList .dt{margin-top:10px}
-#rtTxt.one #rtList .dt p{display:block;font-size:clamp(16px,1.35vw,21px);line-height:1.55;margin-top:12px}
-#rtTxt.one #rtList .dt i{display:block;font-size:12px;line-height:1.6;color:#555}
+#rtTxt.one #rtList .dt{margin-top:16px;border-top:1px solid var(--g2)}
+#rtTxt.one #rtList .dg{margin-top:14px}
+#rtTxt.one #rtList .dg i{display:inline-block;font:700 13px var(--mono);font-style:normal;letter-spacing:.06em;padding:3px 10px;background:var(--ink);color:#fff}
+#rtTxt.one #rtList .dg+.dg i{background:var(--hl);color:var(--ink)}
+#rtTxt.one #rtList .dg ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+#rtTxt.one #rtList .dg li{display:block;position:relative;padding:0 0 0 20px;font-size:clamp(18px,1.5vw,23px);line-height:1.45;font-weight:700;color:var(--ink);background:none;border:0;animation:jIn .35s both}
+#rtTxt.one #rtList .dg li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;background:var(--ink)}
+#rtTxt.one #rtList .dg+.dg li::before{background:var(--hl);box-shadow:0 0 0 1.5px var(--ink)}
+#rtTxt.one #rtList .dg:first-child li{color:#444;font-weight:600}
+#rtTxt.one #rtList .dg li:nth-child(2){animation-delay:.08s}#rtTxt.one #rtList .dg li:nth-child(3){animation-delay:.16s}
 #rtTxt.one:has(.pick) #rtList li.cur{display:none}
 #rtTxt.one #rtList li.pick{display:grid}
 /* the screen at each stop (from v1): what it looked like before, then after. Shows once the truck stands still. */
@@ -1247,7 +1255,9 @@ function drawHud(u){const h=T3.ok&&T3.hud?T3.hud(u):{i:0,dist:0,moving:u>.335},m
 // the route card's checklist: stops already passed are ticked, the one just reached is highlighted
 const RTL=((C.route&&C.route.stops)||[]);
 // each stop may carry two more lines, [3] the problem and [4] what I did; they open under the stop the truck is standing at
-$('rtList').innerHTML=RTL.map(s=>'<li><b>'+s[0]+'</b><strong>'+s[1]+'</strong><span>'+s[2]+'</span>'+(s[3]||s[4]?'<div class="dt">'+(s[3]?'<p><i>問題</i>'+s[3]+'</p>':'')+(s[4]?'<p><i>我做的</i>'+s[4]+'</p>':'')+'</div>':'')+'</li>').join('');
+// [3] and [4] are bullet lists (a plain string still works, as one bullet)
+const rtBul=(lab,x)=>{const a=[].concat(x||[]).filter(Boolean);return a.length?'<div class="dg"><i>'+lab+'</i><ul>'+a.map(t=>'<li>'+t+'</li>').join('')+'</ul></div>':''};
+$('rtList').innerHTML=RTL.map(s=>{const d=rtBul('問題',s[3])+rtBul('我做的',s[4]);return '<li><b>'+s[0]+'</b><strong>'+s[1]+'</strong><span>'+s[2]+'</span>'+(d?'<div class="dt">'+d+'</div>':'')+'</li>'}).join('');
 const rtLis=[...$('rtList').children];let rtN=-1;
 // v1's before / after screens, one per stop (by stop name). 採購 has none: the simulator comes right after.
 const SCR={
