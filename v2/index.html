@@ -275,13 +275,17 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 .seam .tk span{font-weight:900;font-size:1em;white-space:nowrap}
 .seam .tk em{position:absolute;right:.7em;bottom:.6em;font-style:normal;font-weight:900;font-size:.7em;color:var(--bad);border:3px double var(--bad);padding:.15em .5em;transform:rotate(-8deg)}
 /* the terminal becomes the road the finale starts on: edge lines and a running yellow centre line */
-#seam4{border:0}
+#seam4{border:0;overflow:visible}
+#seam4 .tx{position:absolute;inset:0}
+#seam4 .tx div{position:absolute;overflow:hidden;white-space:nowrap;font:700 clamp(14px,1.2vw,18px)/1.4 var(--mono);color:#e9e9e9;padding:0 .5em;box-sizing:border-box}
+#seam4 .tx div b{color:var(--hl);font-weight:700}
 #seam4 .rd{position:absolute;inset:0;opacity:0}
-#seam4 .rd .el,#seam4 .rd .er{position:absolute;top:0;bottom:0;width:4%;min-width:3px;background:#e9e9e9}
-#seam4 .rd .el{left:3%}#seam4 .rd .er{right:3%}
-#seam4 .rd .cl{position:absolute;top:0;bottom:0;left:50%;width:5%;min-width:4px;transform:translateX(-50%);
- background:repeating-linear-gradient(to bottom,var(--hl) 0 70px,transparent 70px 150px);animation:rdRun .9s linear infinite}
-@keyframes rdRun{from{background-position:0 0}to{background-position:0 150px}}
+/* the box is turned 90°, so the road runs along its own width: edges top and bottom, dashes along the middle */
+#seam4 .rd .el,#seam4 .rd .er{position:absolute;left:0;right:0;height:4%;min-height:3px;background:#e9e9e9}
+#seam4 .rd .el{top:3%}#seam4 .rd .er{bottom:3%}
+#seam4 .rd .cl{position:absolute;left:0;right:0;top:50%;height:5%;min-height:4px;transform:translateY(-50%);
+ background:repeating-linear-gradient(to right,var(--hl) 0 70px,transparent 70px 150px);animation:rdRun .9s linear infinite}
+@keyframes rdRun{from{background-position:0 0}to{background-position:150px 0}}
 .seam .tm{display:flex;align-items:center;gap:6px;padding:10px 14px;font:700 14px var(--mono);color:var(--hl)}
 .seam .tm i{width:9px;height:9px;border-radius:50%;background:#3a3a3a}.seam .tm span{margin-left:8px}
 /* the ticket wall in the numbers: one square per ticket */
@@ -635,7 +639,7 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
 <div class="seam" id="seam1" aria-hidden="true"><div class="tk"><b>工單</b><span>採購 · 補貨建議</span><em>已上線</em></div></div>
 <div class="seam" id="seam2" aria-hidden="true"><div class="tk"><b>工單</b><span>#150</span></div></div>
 <div class="seam ink" id="seam3" aria-hidden="true"><div class="tm"><i></i><i></i><i></i><span>$ _</span></div></div>
-<div class="seam ink" id="seam4" aria-hidden="true"><div class="tm"><i></i><i></i><i></i><span>$ _</span></div><div class="rd"><i class="el"></i><i class="er"></i><i class="cl"></i></div></div>
+<div class="seam ink" id="seam4" aria-hidden="true"><div class="tm"><i></i><i></i><i></i><span>$ _</span></div><div class="tx"></div><div class="rd"><i class="el"></i><i class="er"></i><i class="cl"></i></div></div>
 <section id="buy" data-nav="採購">
  <div class="stick">
   <div>
@@ -1614,16 +1618,17 @@ const HOLDS={buy:[.035,.19,.31,.39,.6,.69,.81,.96]};
 // the route seen from above with its six stops listed, the end of the route with all six ticked; then the finale
 const qOfU=u=>PH+unwarp(u)*(1-PH);
 HOLDS.trip=[0,.45*PH,qOfU(.1),qOfU(.255),qOfU(.44),qOfU(.715)].concat((T3.stopU||[.86,.88,.9,.92,.95,.98]).map(qOfU)).map(q=>q*KT);
-HOLDS.fin=[finV(.95)];   // the finale: one press, start to finish
+// the finale: a stop on the road the terminal turned into, then the slip flying home, then the fleet and the map
+HOLDS.fin=[0,finV(.45),finV(.95)];
 function stopsOf(s){const r=s.offsetHeight-innerHeight,h=HOLDS[s.id];return h?h.map(u=>s.offsetTop+u*r):[s.offsetTop]}
 function stops(){return secs.flatMap(stopsOf).map(Math.round)}
 let tw=null;
 // one keypress = travel at a steady, limited speed: ease in, cruise, ease out. A press while moving retargets without
 // restarting, so the speed carries on instead of dropping and surging again.
-function glide(y){y=cl(y,0,document.documentElement.scrollHeight-innerHeight);if(reduce){scrollTo(0,y);return}
- jw=null;if(tw){tw.y=y;return}
- tw={y,v:0,p:scrollY,t:performance.now()};
- const f=n=>{if(!tw)return;const dt=Math.min(.05,(n-tw.t)/1000);tw.t=n;const H=innerHeight,vmax=1.1*H,acc=2.2*H,dec=1.5*H;
+function glide(y,sp=1){y=cl(y,0,document.documentElement.scrollHeight-innerHeight);if(reduce){scrollTo(0,y);return}
+ jw=null;if(tw){tw.y=y;tw.sp=sp;return}
+ tw={y,v:0,p:scrollY,t:performance.now(),sp};
+ const f=n=>{if(!tw)return;const dt=Math.min(.05,(n-tw.t)/1000);tw.t=n;const H=innerHeight,vmax=1.1*H*tw.sp,acc=2.2*H*tw.sp,dec=1.5*H*tw.sp;
   const rem=tw.y-tw.p,dir=Math.sign(rem),want=dir*Math.min(vmax,Math.sqrt(2*dec*Math.abs(rem)));
   tw.v+=cl(want-tw.v,-acc*dt,acc*dt);
   if(Math.abs(rem)<.6){scrollTo(0,tw.y);tw=null;return}
@@ -1640,7 +1645,10 @@ function step(dir){const S=stops(),cur=tw?tw.y:scrollY;
  const JS=$('judge');if(JS&&JC.length&&Math.abs(cur-JS.offsetTop)<8&&jMove(dir))return;
  // standing on the waybill: the first → scans the barcode (and stamps it); the next one moves on
  if(dir>0&&!tw&&scanWaybill())return;
- const nx=dir>0?S.find(y=>y>cur+4):[...S].reverse().find(y=>y<cur-4);if(nx!=null)glide(nx)}
+ const nx=dir>0?S.find(y=>y>cur+4):[...S].reverse().find(y=>y<cur-4);if(nx==null)return;
+ // the terminal-to-road seam and the finale go slower, so the turn, the dashes and the fleet can be seen
+ const F=$('fin'),seam=Math.abs(nx-F.offsetTop)<3||Math.abs(cur-F.offsetTop)<3&&dir<0,inFin=nx>F.offsetTop+3&&nx<=F.offsetTop+F.offsetHeight;
+ glide(nx,seam?.3:inFin?.55:1)}
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
  // a focused slider keeps the arrow keys; the clicker's PageUp/PageDown (and space) still move the page
  if(e.target.type==='range'){if(e.key.startsWith('Arrow')||e.key==='Home'||e.key==='End')return;e.target.blur()}
@@ -1706,7 +1714,31 @@ function finRoad(){if(!finRd&&T3.ok&&T3.roadSpan){canvasTo($('fin').querySelecto
  if(finRd&&finRd.iw!==innerWidth)finRd=null;
  const r=finRd||{l:innerWidth/2-90,w:180};return {getBoundingClientRect:()=>({left:r.l,top:0,width:r.w,height:innerHeight}),style:{}}}
 SEAMS.forEach(s=>{s.on=false;s.fired=false});
-function drawSeams(){if(reduce||lay.ph)return;SEAMS.forEach(s=>{const e=cl(1-s.sec.getBoundingClientRect().top/innerHeight),act=e>0&&e<1;
+// seam 4, in three beats while the finale comes up: the terminal stays put and turns half a turn (180°),
+// its lines of text shrink into yellow lane dashes, then it stretches into the finale's road and hands over.
+const S4=$('seam4'),S4tx=S4.querySelector('.tx'),S4rd=S4.querySelector('.rd'),S4tm=S4.querySelector('.tm');let s4on=false;
+function drawSeam4(){const F=$('fin'),e=cl(1-F.getBoundingClientRect().top/innerHeight),T=$('term');
+ if(!(e>0&&e<1)){if(s4on){s4on=false;S4.style.display='none';T.style.opacity='';GLC.style.visibility=''}return}
+ if(!s4on){s4on=true;const ls=$('termBody').innerText.split('\n').map(x=>x.replace(/^\$\s*/,'').trim()).filter(Boolean);
+  S4tx.innerHTML=(ls.length?ls:['agent']).map(x=>'<div><b>$ </b>'+x.replace(/[<&]/g,'')+'</div>').join('')}
+ const y0=F.offsetTop-innerHeight,a=T.getBoundingClientRect(),dy=scrollY-y0,b=finRoad().getBoundingClientRect();
+ const r1=sst(.03,.3,e),r2=sst(.32,.52,e),r3=sst(.55,.88,e);
+ // turned 90°, the box's own width becomes the road's length: so it grows to (screen height × road width), about the road's centre
+ const cx=mix(a.left+a.width/2,b.left+b.width/2,r3),cy=mix(a.top+dy+a.height/2,b.top+b.height/2,r3),W=mix(a.width,b.height,r3),H=mix(a.height,b.width,r3);
+ Object.assign(S4.style,{display:'block',left:(cx-W/2)+'px',top:(cy-H/2)+'px',width:W+'px',height:H+'px',transform:'rotate('+(90*r1).toFixed(2)+'deg)',
+  opacity:(sst(0,.02,e)*(1-sst(.92,.995,e))).toFixed(3)});
+ S4tm.style.opacity=(1-r2).toFixed(3);
+ // each line of text becomes a dash: the letters fade, the lines slide into one row down the middle (the road's centre
+ // line once turned), shrink to dash size and fill with yellow
+ const ds=S4tx.querySelectorAll('div'),n=ds.length,dl=70,dw=Math.max(5,b.width*.05);
+ ds.forEach((d,i)=>{const x0=W*.07,y0=44+(H-58)*(i+.5)/n-14,w0=W*.86,h0=28,
+   x1=W*(i+.5)/n-dl/2,y1=H/2-dw/2;
+  Object.assign(d.style,{left:mix(x0,x1,r2)+'px',top:mix(y0,y1,r2)+'px',width:mix(w0,dl,r2)+'px',height:mix(h0,dw,r2)+'px',
+   color:'rgba(233,233,233,'+(1-sst(0,.6,r2)).toFixed(3)+')',background:'rgba(250,240,84,'+sst(.3,1,r2).toFixed(3)+')'});
+  d.querySelector('b').style.opacity=(1-sst(0,.6,r2)).toFixed(3)});
+ S4tx.style.opacity=(1-sst(.1,.5,r3)).toFixed(3);S4rd.style.opacity=sst(.1,.5,r3).toFixed(3);
+ T.style.opacity=e>.01?0:'';GLC.style.visibility=e<.9?'hidden':''}
+function drawSeams(){if(reduce||lay.ph)return;drawSeam4();SEAMS.forEach(s=>{if(s.el===S4)return;const e=cl(1-s.sec.getBoundingClientRect().top/innerHeight),act=e>0&&e<1;
  const A=s.a(),B=s.b();if(!A||!B)return;
  if(e>.85&&!s.fired){s.fired=true;s.enter&&s.enter()}else if(e<.3)s.fired=false;
  if(!act){if(s.on){s.on=false;s.el.style.display='none';A.style.opacity='';B.style.opacity=''}return}
@@ -1714,8 +1746,6 @@ function drawSeams(){if(reduce||lay.ph)return;SEAMS.forEach(s=>{const e=cl(1-s.s
  Object.assign(s.el.style,{display:'block',left:mix(a.left,b.left,t)+'px',top:mix(a.top,b.top,t)+'px',width:mix(a.width,b.width,t)+'px',height:mix(a.height,b.height,t)+'px',
   fontSize:mix(s.fs[0],s.fs[1],t)+'px',opacity:(sst(0,.06,e)*(1-sst(.88,.98,e))).toFixed(3)});
  const c=s.el.firstElementChild;if(c)c.style.opacity=(s.txt[0]>=s.txt[1]?1:1-sst(s.txt[0],s.txt[1],t)).toFixed(3);
- // seam 4: the terminal's lines fade and the road's markings come in as it stretches into the finale's road
- if(s.el.id==='seam4'){s.el.querySelector('.rd').style.opacity=sst(.35,.75,t).toFixed(3);s.el.style.opacity=(sst(0,.06,e)*(1-sst(.92,.995,e))).toFixed(3)}
  A.style.opacity=(1-sst(.02,.12,e)).toFixed(3);B.style.opacity=sst(.8,.96,e).toFixed(3)})}
 function vis(el){const r=el.getBoundingClientRect();return r.bottom>-20&&r.top<innerHeight+20}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=reduce?1:1-Math.exp(-dt*7);
