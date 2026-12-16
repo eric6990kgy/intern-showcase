@@ -104,8 +104,8 @@ window.CONTENT = {
   // 出倉 + 行駛：卡車開動時，下面黑色區塊的介紹
   trip: {
     loadWord: "",
-    truckLabel: "ALP",              // 貨車車身上的英文字；改成 "" 就不顯示（原本是 "ALLY TRANSPORT"）
-    truckLabel2: "",                // 英文字右邊的小中文（四個字會排成兩行；原本是 "艾立運能"）
+    truckLabel: "ALLY TRANSPORT",   // 貨車車身上的英文字；改成 "" 就不顯示
+    truckLabel2: "艾立運能",         // 英文字右邊的小中文（四個字會排成兩行）；改成 "" 就不顯示
     driveWord: "ABOUT ME",
     // 箱子打包、上車、出發這段，左上角的旁白卡：[小標, 標題, 內文]。TODO 月份和細節請確認
     captions: [

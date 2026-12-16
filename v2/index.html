@@ -175,6 +175,7 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 /* 05 route from above */
 #rtTxt{opacity:0}
 @media (min-aspect-ratio:1/1){#finTxt{top:auto!important;bottom:clamp(24px,7vh,72px)}}
+#fin .stick{position:sticky;top:0;height:100vh;overflow:hidden;background:#fff}
 #finTxt{position:absolute;right:clamp(16px,4vw,64px);top:62px;z-index:3;opacity:0;background:#fff;padding:18px 22px 20px;border-top:6px solid var(--hl);max-width:min(520px,calc(100vw - 32px))}#finTxt h2{font-size:clamp(28px,3.2vw,50px)}#finTxt .kick{margin-bottom:10px}
 #rtTxt{position:absolute;left:clamp(16px,4vw,64px);top:62px;background:#fff;padding:18px 22px 20px;border-top:6px solid var(--hl);max-width:min(460px,calc(100vw - 32px))}
 #rtTxt h2{font-size:clamp(28px,3.2vw,50px)}
@@ -184,7 +185,15 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #rtList li{display:grid;grid-template-columns:2.2em 4.2em minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--g2);font-size:clamp(13px,1.05vw,16px);color:#9a9a9a;transition:color .25s,background .25s}
 #rtList li b{font:700 12px var(--mono)}#rtList li strong{font-weight:800}
 #rtList li.on{color:var(--ink)}#rtList li.on b{background:var(--ink);color:var(--hl);text-align:center}
-#rtList li.cur{background:var(--hl)}
+#rtList li.cur{background:var(--hl);font-size:clamp(15px,1.25vw,19px);padding:9px 6px}
+#rtList .dt{grid-column:1/-1;display:none;margin-top:6px}
+#rtList li.cur .dt{display:block}
+#rtList .dt p{margin:4px 0 0;display:grid;grid-template-columns:4em minmax(0,1fr);gap:8px;font-size:clamp(13px,1.05vw,16px);line-height:1.55;font-weight:500;color:var(--ink)}
+#rtList .dt i{font:700 11px/1.9 var(--mono);font-style:normal;color:#555}
+/* hand-over to procurement: the checklist's 採購 row turns yellow and grows into the simulator card */
+#rtList li.pick{background:var(--hl);color:var(--ink)}
+#morph{position:fixed;left:0;top:0;width:0;height:0;z-index:40;background:var(--hl);display:none;pointer-events:none;overflow:hidden;align-items:flex-start;box-shadow:0 0 0 1px var(--ink)}
+#morph span{display:block;padding:.45em .6em;font-weight:900;color:var(--ink);white-space:nowrap}
 /* caption card while the box is packed, loaded and driven off: what that stretch of the internship was */
 #capTxt{position:absolute;left:clamp(16px,4vw,64px);top:62px;z-index:3;opacity:0;background:#fff;padding:16px 20px 18px;border-top:6px solid var(--hl);max-width:min(420px,calc(100vw - 32px));pointer-events:none}
 #capTxt .kick{margin-bottom:8px}
@@ -400,12 +409,12 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
   <div id="tw"></div>
   <div id="floor"><div id="cards"><p class="kick" data-c="trip.cardsKicker"></p><div class="row" id="cardRow"></div></div></div>
   <div id="spd" aria-hidden="true"><div><span>SPEED</span><b id="hSpd">00 KM/H</b></div><div><span>NEXT STOP</span><b id="hNext">—</b></div><div><span>DISTANCE</span><b id="hDist">—</b></div><div><span>STATUS</span><b id="hStat">—</b></div></div>
-  <div id="finTxt"><p class="kick" data-c="finale.kicker"></p><h2 class="two"><span class="g" data-c="finale.gray"></span><span class="b" data-c="finale.black"></span></h2></div>
   <div id="rtTxt"><p class="kick" data-c="route.kicker"></p><h2 class="two"><span class="g" data-c="route.gray"></span><span class="b" data-c="route.black"></span></h2><ol id="rtList"></ol></div>
   <div id="capTxt" aria-live="polite"><div class="in"><p class="kick"></p><h3></h3><p class="tx"></p></div></div>
  </div>
 </section>
 
+<div id="morph" aria-hidden="true"><span></span></div>
 <section id="buy" data-nav="採購">
  <div class="stick">
   <div>
@@ -450,6 +459,13 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
   <h2 class="two"><span class="g" data-c="agent.gray"></span><span class="b" data-c="agent.black"></span></h2>
  </div>
  <div id="term"><div class="th"><i></i><i></i><i></i><span data-c="agent.title"></span></div><div id="termBody" aria-live="polite"></div></div>
+</section>
+
+<!-- the big picture, kept for the end: the slip flies home, the fleet leaves for 桃竹苗. It borrows the trip's 3D canvas. -->
+<section id="fin" data-nav="全貌">
+ <div class="stick">
+  <div id="finTxt"><p class="kick" data-c="finale.kicker"></p><h2 class="two"><span class="g" data-c="finale.gray"></span><span class="b" data-c="finale.black"></span></h2></div>
+ </div>
 </section>
 
 <section id="end" data-nav="待續">
@@ -511,7 +527,7 @@ const setFlip=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed'
 flips.forEach(b=>b.addEventListener('click',()=>setFlip(b,!b.classList.contains('on'))));
 const secs=[...document.querySelectorAll('section')];
 const prog=el=>cl((scrollY-el.offsetTop)/Math.max(1,el.offsetHeight-innerHeight));
-const sm={buy:0,nums:0,trip:0};
+const sm={buy:0,nums:0,trip:0,fin:0};
 
 
 /* ---------- flat drawings, side view (all units: px of a 1600-wide stage, ground at y=0 local) ---------- */
@@ -966,6 +982,9 @@ try{
  // the HUD: which stop is next and how far along the road it is (a stop counts as reached where its sign lights)
  const stopS=signs.map(o=>sAtZ(o.z-4));
  T3.hud=u=>{const s=truckS(u),i=stopS.findIndex(v=>s<v);return{i,dist:i<0?0:stopS[i]-s,moving:u>.335,past:i<0?s-stopS[stopS.length-1]:0}};
+ // the progress u at which the truck reaches each stop: the keyboard stops there, one stop per press
+ T3.truckS=truckS;
+ T3.stopU=stopS.map(s=>{let a=.7,b=1;for(let k=0;k<40;k++){const m=(a+b)/2;if(truckS(m)<s)a=m;else b=m}return b+.002});
  const forkX=u=>key(u,[[0,-27],[.1,-27],[.16,PALLET0-.85],[.18,PALLET0-.85],[.25,BX0-.25],[.27,BX0-.25],[.32,-24],[1,-24]]);
  const forkY=u=>key(u,[[0,0],[.16,0],[.19,.45],[.21,BY0+.38],[.25,BY0+.38],[.26,BY0+.29],[.27,BY0+.2],[1,BY0+.2]]);
  function updateScene(u,f=0){
@@ -1037,17 +1056,18 @@ let tWord='';
    of u costs. Kept short for a 10-minute talk: packing and loading (with the caption card), the role cards, the turn,
    and the six stops, which the truck now drives through in one go while the route card ticks them off. */
 const HERO_VH=.19*2220;                                 // the opening and the waybill: unchanged
-const WU=[0,.1,.33,.38,.5,.54,.7,1],WF=[.35,.35,.4,.7,.6,.4,.6];
+const WU=[0,.1,.33,.38,.5,.54,.7,.84,1],WF=[.35,.35,.4,.7,.6,.4,.6,2.2];   // the last stretch (the six stops) is long enough that each drive is felt
 const WV=WU.map((_,i)=>WU.slice(0,i).reduce((s,_u,j)=>s+(WU[j+1]-WU[j])*WF[j],0)),WT=WV[WV.length-1];WV.forEach((v,i)=>WV[i]=v/WT);
 const STORY_VH=.81*2220*WT;
 const PH=HERO_VH/(HERO_VH+STORY_VH);
 // the finale (camera pulls back over the warehouse, the fleet leaves for 桃竹苗) follows the story: its own 950vh of scroll
 // one press plays it through: the slip flies home, the fleet leaves, the camera pulls out to 桃竹苗. The quiet middle
 // (slip already home, fleet still slow) costs less scroll than the rest, so the motion never seems to stall.
-const FIN_VH=560,KT=(HERO_VH+STORY_VH)/(HERO_VH+STORY_VH+FIN_VH);
+const FIN_VH=560,KT=1;                                   // the finale now has its own section near the end (#fin)
+$('fin').style.height=(100+FIN_VH)+'vh';
 const FR=[0,.45,.62,1],FCOST=[1,.45,1],FV=FR.map((_,i)=>FR.slice(0,i).reduce((s,_r,j)=>s+(FR[j+1]-FR[j])*FCOST[j],0));{const t=FV[FV.length-1];FV.forEach((v,i)=>FV[i]=v/t)}
 const finF=v=>pw(cl(v),FV,FR),finV=f=>pw(cl(f),FR,FV);
-$('trip').style.height=(100+HERO_VH+STORY_VH+FIN_VH).toFixed(1)+'vh';
+$('trip').style.height=(100+HERO_VH+STORY_VH).toFixed(1)+'vh';
 const pw=(x,A,B)=>{for(let i=1;i<A.length;i++)if(x<=A[i])return mix(B[i-1],B[i],(x-A[i-1])/(A[i]-A[i-1]));return B[B.length-1]};
 const warp=v=>pw(cl(v),WV,WU),unwarp=u=>pw(cl(u),WU,WV);
 // the keyboard stops were placed on the old, unwarped scroll: map each one to where the same moment is now
@@ -1055,15 +1075,20 @@ const tripQ=q=>q<.19?q/.19*PH:PH+unwarp((q-.19)/.81)*(1-PH);
 let heroDone=false;
 // HUD read-outs, all from the same scroll position as the truck (1 scene unit = 10 m)
 const STOPN=((C.route&&C.route.stops)||[]).map(s=>s[0]+' '+s[1]);
+const hudV={s:0,t:performance.now(),v:0};
 const hudSet=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 function drawHud(u){const h=T3.ok&&T3.hud?T3.hud(u):{i:0,dist:0,moving:u>.335},m=h.dist*10;
- hudSet('hSpd',String(Math.round(60*sst(.34,.4,u)*(1-sst(0,30,h.past||0)))).padStart(2,'0')+' KM/H');   // slows to a stop after the last stop
+ // speed from how fast the truck is actually moving on screen: it reads 00 whenever the truck stands at a stop
+ const now=performance.now(),s=T3.ok&&T3.truckS?T3.truckS(u):0,dtm=Math.max(1,now-hudV.t),raw=Math.min(60,Math.abs(s-hudV.s)*10/(dtm/1000)*3.6*.35);
+ hudV.v+=(raw-hudV.v)*Math.min(1,dtm/180);hudV.s=s;hudV.t=now;
+ hudSet('hSpd',String(Math.round(hudV.v<1?0:hudV.v)).padStart(2,'0')+' KM/H');
  hudSet('hNext',h.i<0?'—':(STOPN[h.i]||'—'));
  hudSet('hDist',h.i<0?'0 M':m>=1000?(m/1000).toFixed(1)+' KM':(Math.round(m/10)*10)+' M');
- hudSet('hStat',u<.1?'PACKED':u<.27?'LOADING':!h.moving?'READY':h.i<0?'DELIVERED':m<60?'ARRIVING':'IN TRANSIT')}
+ hudSet('hStat',u<.1?'PACKED':u<.27?'LOADING':!h.moving?'READY':(u>.72&&hudV.v<1)?(h.i<0?'DELIVERED':'AT STOP'):h.i<0?'DELIVERED':m<60?'ARRIVING':'IN TRANSIT')}
 // the route card's checklist: stops already passed are ticked, the one just reached is highlighted
 const RTL=((C.route&&C.route.stops)||[]);
-$('rtList').innerHTML=RTL.map(s=>'<li><b>'+s[0]+'</b><strong>'+s[1]+'</strong><span>'+s[2]+'</span></li>').join('');
+// each stop may carry two more lines, [3] the problem and [4] what I did; they open under the stop the truck is standing at
+$('rtList').innerHTML=RTL.map(s=>'<li><b>'+s[0]+'</b><strong>'+s[1]+'</strong><span>'+s[2]+'</span>'+(s[3]||s[4]?'<div class="dt">'+(s[3]?'<p><i>問題</i>'+s[3]+'</p>':'')+(s[4]?'<p><i>我做的</i>'+s[4]+'</p>':'')+'</div>':'')+'</li>').join('');
 const rtLis=[...$('rtList').children];let rtN=-1;
 function drawRtList(u){const h=T3.ok&&T3.hud?T3.hud(u):{i:0},n=u<=.7?0:h.i<0?RTL.length:h.i;if(n===rtN)return;rtN=n;
  rtLis.forEach((li,i)=>{li.classList.toggle('on',i<n);li.classList.toggle('cur',i===n-1)})}
@@ -1074,7 +1099,8 @@ function drawCap(u,hand,f){const n=!CAPS.length?-1:u<.2?0:u<.33?1:2,el=$('capTxt
  if(n===capN||n<0||!CAPS[n])return;const first=capN<0;capN=n;const s=CAPS[n],put=()=>{inn.querySelector('.kick').textContent=s[0];inn.querySelector('h3').textContent=s[1];inn.querySelector('.tx').textContent=s[2];inn.classList.remove('swap')};
  if(first||reduce)put();else{inn.classList.add('swap');setTimeout(put,200)}}
 function drawTrip(qq){
- const q=Math.min(1,qq/KT),f=finF((qq-KT)/(1-KT));               // q: the story up to the end of the route; f: the finale
+ const q=Math.min(1,qq),f=0;                                       // q: the story up to the end of the route (the finale is #fin)
+ canvasTo($('trip').querySelector('.stick'),$('tw'));
  const zoom=0,u=q<PH?0:warp((q-PH)/(1-PH)),hp=cl(q/PH),hand=T3.ok?sst(.9,.96,hp):0;
  // past the opening, put it in its end state once, even if the page was entered mid-trip (reload, jump) and never scrolled through it
  if(q<PH+.02){if(T3.ok)T3.render(0);drawHero(hp);heroDone=false}else if(!heroDone){heroDone=true;drawHero(1)}
@@ -1091,7 +1117,11 @@ function drawTrip(qq){
  const cdOn=u>.39&&u<.5;document.querySelectorAll('.cd').forEach(el=>{if(el.classList.contains('on')!==cdOn)el.classList.toggle('on',cdOn)});
  const ro=sst(.66,.71,u)*(lay.ph?1-c.down:1)*(1-sst(0,.08,f));$('rtTxt').style.opacity=ro.toFixed(3);reveal($('rtTxt').querySelector('h2'),ro>.3);
  drawRtList(u);drawCap(u,hand,f);
- $('finTxt').style.opacity=sst(.8,.9,T3.FM?T3.FM(f):f).toFixed(3)}
+}
+// the one 3D canvas goes wherever it is needed: the trip, or the finale near the end (they are never on screen together)
+function canvasTo(stick,before){if(GLC.parentNode!==stick){stick.insertBefore(GLC,before||stick.firstChild);if(T3.ok)T3.resize()}}
+function drawFin(v){if(!T3.ok)return;const f=finF(v);canvasTo($('fin').querySelector('.stick'),$('finTxt'));GLC.style.opacity=1;
+ T3.render(1,0,Math.max(f,.0001));$('finTxt').style.opacity=sst(.8,.9,T3.FM?T3.FM(f):f).toFixed(3)}
 addEventListener('pagehide',()=>{if(T3.ok)T3.dispose()});
 
 /* ---------- replenishment model (same rules as v1) ---------- */
@@ -1255,7 +1285,8 @@ const HOLDS={buy:[.035,.19,.31,.39,.6,.69,.81,.96]};
 // trip stops: the opening, the waybill, then one stop per caption (packed / loaded / driving off with the role cards),
 // the route seen from above with its six stops listed, the end of the route with all six ticked; then the finale
 const qOfU=u=>PH+unwarp(u)*(1-PH);
-HOLDS.trip=[0,.45*PH,qOfU(.1),qOfU(.255),qOfU(.44),qOfU(.715),qOfU(.99)].map(q=>q*KT).concat([KT+(1-KT)*finV(.95)]);   // the finale: one press, start to finish
+HOLDS.trip=[0,.45*PH,qOfU(.1),qOfU(.255),qOfU(.44),qOfU(.715)].concat((T3.stopU||[.86,.88,.9,.92,.95,.98]).map(qOfU)).map(q=>q*KT);
+HOLDS.fin=[finV(.95)];   // the finale: one press, start to finish
 function stopsOf(s){const r=s.offsetHeight-innerHeight,h=HOLDS[s.id];return h?h.map(u=>s.offsetTop+u*r):[s.offsetTop]}
 function stops(){return secs.flatMap(stopsOf).map(Math.round)}
 let tw=null;
@@ -1304,10 +1335,23 @@ function magnet(){const b=$('barR');let tx=0,ty=0;
 
 /* ---------- one loop drives everything ---------- */
 let last=performance.now();layout();if(document.fonts)document.fonts.ready.then(layout);addEventListener('resize',layout);if(T3.ok)T3.render(0);
+// from the route to procurement: while the procurement section scrolls in, the checklist's 採購 row (yellow) grows from
+// where it sits into the simulator card, which then takes over. Both ends are read live, so it follows the scroll exactly.
+const MO=$('morph'),moRow=rtLis.findIndex(li=>/採購/.test(li.textContent)),moCard=document.querySelector('#buy .card');
+if(moRow>=0)MO.firstElementChild.textContent=RTL[moRow][0]+' '+RTL[moRow][1]+' · '+RTL[moRow][2];
+function drawMorph(){if(moRow<0||!moCard)return;const top=$('buy').getBoundingClientRect().top,e=cl(1-top/innerHeight),row=rtLis[moRow];
+ const on=e>0&&e<1&&!reduce&&+$('rtTxt').style.opacity>.5;
+ row.classList.toggle('pick',e>0&&e<1);
+ if(!on){if(MO.style.display!=='none')MO.style.display='none';if(moCard.style.opacity)moCard.style.opacity='';return}
+ const a=row.getBoundingClientRect(),b=moCard.getBoundingClientRect(),t=sst(.05,.8,e),L=mix(a.left,b.left,t),T=mix(a.top,b.top,t),W=mix(a.width,b.width,t),H=mix(a.height,b.height,t);
+ MO.style.display='flex';MO.style.left=L+'px';MO.style.top=T+'px';MO.style.width=W+'px';MO.style.height=H+'px';
+ MO.firstElementChild.style.fontSize=mix(parseFloat(getComputedStyle(row).fontSize),26,t)+'px';
+ MO.style.opacity=(1-sst(.82,.97,e)).toFixed(3);moCard.style.opacity=sst(.72,.92,e).toFixed(3)}
 function vis(el){const r=el.getBoundingClientRect();return r.bottom>-20&&r.top<innerHeight+20}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=reduce?1:1-Math.exp(-dt*7);
- for(const id of ['trip','buy']){sm[id]+=(prog($(id))-sm[id])*k}
- if(vis($('trip')))drawTrip(cl(sm.trip));
+ for(const id of ['trip','buy','fin']){sm[id]+=(prog($(id))-sm[id])*k}
+ if(vis($('trip')))drawTrip(cl(sm.trip));else if(vis($('fin')))drawFin(cl(sm.fin));
+ drawMorph();
  drawNums(now);drawAgent(now);
  // the judgement cards face front again once you have gone back above them
  if(flips.length&&$('judge').getBoundingClientRect().top>innerHeight&&flips.some(b=>b.classList.contains('on')))flips.forEach(b=>setFlip(b,false));
