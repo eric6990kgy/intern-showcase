@@ -28,9 +28,17 @@ window.CONTENT = {
   // 第二頁：自我介紹（託運單）
   me: {
     kicker: "01 · 自我介紹",
-    gray: "嗨，我是 Eric。",
-    black: "統計系，跑來當系統的翻譯。",
+    name: "柯冠宇 Eric",                       // 大標：名字
+    sub: "政大統計四 · ALP IT Team 實習生",     // 名字下面的小字
     text: "我在政大統計系，輔修巨量資料分析。今年一月加入 ALP IT Team 當 PdM 實習生，負責運輸和採購兩套系統的需求、介面和驗收。統計教我先把定義講清楚；這份實習教我把現場的話，翻成系統做得到的事。",
+    // 其他專案：[公司, 專案, 狀態]。狀態留空 "" 就不顯示；不想放這區就改成 projects: []
+    projectsTitle: "其他專案 PROJECTS",
+    projects: [
+      ["Nestlé",  "Z 世代品牌影響力提升（KitKat）", ""],
+      ["Metaage", "學生求職助手 AI chatbot",       "prototype"],
+      ["Nestlé",  "電商供應鏈與計價模式優化",       "進行中"],
+      ["IKEA",    "北台灣拓店需求市場分析",         "進行中"]
+    ],
     // TODO 照片：把照片放在 v2 資料夾，這裡寫檔名，例如 "me.jpg"。留空時不顯示照片框
     photo: "",
     tracking: "INTERN-2026-0001",

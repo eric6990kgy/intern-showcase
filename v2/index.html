@@ -62,8 +62,15 @@ mark{background:none;color:inherit;padding:0}
 
 /* 02 self-introduction as a waybill */
 #me{position:absolute;inset:0;z-index:5;background:none;pointer-events:none;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;padding:14vh max(130px,8vw) 12vh clamp(20px,6vw,96px)}
-#me h2{font-size:clamp(38px,4.4vw,72px)}#me .two .g{color:#5c5c5c}#me .txt{color:#1f1f1f!important}#me #photo{background:#F2F2F2}
+#me h2{font-size:clamp(38px,4.4vw,72px)}#me h2 .sub{font-size:max(15px,.32em);font-weight:600;letter-spacing:.02em;margin-top:.7em}#me .two .g{color:#5c5c5c}#me .txt{color:#1f1f1f!important}#me #photo{background:#F2F2F2}
 #me .txt{font-size:clamp(16px,1.2vw,19px);color:#333;margin:24px 0 0;max-width:32em}
+/* other projects: a short list under the intro, same quiet style as the waybill rows */
+#proj{margin-top:clamp(18px,2.6vh,30px);max-width:34em}
+#proj h4{margin:0 0 6px;font:700 11px var(--mono);letter-spacing:.08em;color:#6b6b6b}
+#proj ul{list-style:none;margin:0;padding:0;border-top:1px solid #cfcfcf}
+#proj li{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #cfcfcf;font-size:clamp(13px,1vw,15px);color:#1f1f1f}
+#proj b{font:700 12px var(--mono);color:#111}
+#proj i{font:600 11px var(--mono);font-style:normal;color:#555;background:#fff;padding:2px 6px;white-space:nowrap}
 #photo{margin-top:30px;width:min(220px,40vw);aspect-ratio:4/5;background:var(--g1);display:grid;place-items:center;font:700 12px var(--mono);color:var(--mute);overflow:hidden}
 #photo img{width:100%;height:100%;object-fit:cover;display:block}
 .wb{background:var(--g1)}
@@ -255,7 +262,7 @@ mark{background:none;color:inherit;padding:0}
  #nav{display:none}
  #heroGrid{grid-template-columns:1fr;padding:90px 20px 60px;gap:20px}#heroArt{max-width:260px;justify-self:start;order:-1}
  #nums{grid-template-columns:1fr;padding:12vh 20px}
- #me{grid-template-columns:1fr;padding:64px 16px 16px;gap:14px;align-content:start}#me h2{font-size:30px}#me .txt{font-size:14px;margin-top:10px}#photo{display:none}.wb .r{padding:8px 0;gap:8px;grid-template-columns:96px minmax(0,1fr)}.wb dd{font-size:14px}.wb dt{font-size:11px}
+ #me{grid-template-columns:1fr;padding:64px 16px 16px;gap:14px;align-content:start}#me h2{font-size:30px}#me .txt{font-size:14px;margin-top:10px}#proj{display:none}/* phone: the waybill needs the room; projects show on wider screens */#photo{display:none}.wb .r{padding:8px 0;gap:8px;grid-template-columns:96px minmax(0,1fr)}.wb dd{font-size:14px}.wb dt{font-size:11px}
  #cards{padding:18px 16px 16px}#cards .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0}
  .ci{padding:0 12px 4px}.cd i{width:30px;height:30px;font-size:12px;margin-bottom:8px}.cd h3{font-size:22px;margin-bottom:4px}.cd p{font-size:13px;line-height:1.5}
  #buy .stick{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start;padding:58px 14px 14px;gap:10px}
@@ -309,8 +316,9 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
   <div id="me" aria-live="polite">
      <div>
       <p class="kick" data-c="me.kicker"></p>
-      <h2 class="two"><span class="g" data-c="me.gray"></span><span class="b" data-c="me.black"></span></h2>
+      <h2 class="two"><span class="b" data-c="me.name"></span><span class="g sub" data-c="me.sub"></span></h2>
       <p class="txt" data-c="me.text"></p>
+      <div id="proj"></div>
       <div id="photo"></div>
      </div>
      <div class="wb">
@@ -402,6 +410,8 @@ if(C.me){
  $('wbRows').innerHTML=(C.me.fields||[]).map(f=>'<div class="r"><dt>'+f[0]+'</dt><dd>'+f[1]+'</dd></div>').join('');
  $('wbRows').querySelectorAll('.r').forEach((r,i)=>r.style.transitionDelay=(i*.08)+'s');
  // no photo yet: no empty frame either, the waybill's barcode and tracking number carry the card
+ const pj=C.me.projects||[];
+ if(pj.length)$('proj').innerHTML='<h4>'+(C.me.projectsTitle||'')+'</h4><ul>'+pj.map(p=>'<li><b>'+p[0]+'</b><span>'+p[1]+'</span>'+(p[2]?'<i>'+p[2]+'</i>':'')+'</li>').join('')+'</ul>';else $('proj').remove();
  if(C.me.photo)$('photo').innerHTML='<img src="'+C.me.photo+'" alt="">';else $('photo').remove();
  // barcode from the tracking number, so it changes when the number does
  let x=0,bars='';const t=String(C.me.tracking||'');for(let i=0;i<t.length*3&&x<214;i++){const c=t.charCodeAt(i%t.length)*(i+7)%7,w=1+c%3;if(i%2===0)bars+='<rect x="'+x+'" y="0" width="'+w+'" height="44"/>';x+=w+1+(c%2)}
