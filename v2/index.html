@@ -38,6 +38,7 @@ mark{background:none;color:inherit;padding:0}
 #nav button:hover{opacity:.85}#nav button:hover::after{width:26px}#nav button:active{transform:scale(.96)}
 #nav button:focus-visible{opacity:1;outline:2px solid currentColor;outline-offset:4px}
 #nav button.on{opacity:1}#nav button.on::after{width:34px}
+#nav .tk{display:flex;gap:3px;margin-right:2px}#nav .tk i{width:5px;height:5px;border:1px solid currentColor;box-sizing:border-box;transition:background .2s}#nav .tk i.on{background:currentColor}
 #top #barR{display:inline-block}
 #top #barR.act{text-decoration:underline transparent;text-underline-offset:4px;transition:text-decoration-color .2s,scale .25s cubic-bezier(.34,1.56,.64,1)}
 #top #barR.act:hover{text-decoration-color:currentColor}#top #barR.act:active{scale:.96}
@@ -47,7 +48,7 @@ mark{background:none;color:inherit;padding:0}
 /* 01 opening */
 #hfloor{position:absolute;left:0;right:0;bottom:0;background:#0b0b0b;opacity:0;z-index:1}
 #heroGrid{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:4vw;padding:90px max(130px,8vw) 80px clamp(20px,6vw,96px)}
-#heroGrid .bw{position:absolute;left:-1vw;bottom:-4vw;font:900 min(27vw,44vh)/.8 var(--sans);letter-spacing:-.04em;color:var(--g1);white-space:nowrap;pointer-events:none;user-select:none}
+#heroGrid .bw{position:absolute;left:clamp(20px,6vw,96px);bottom:0;font:900 min(22vw,30vh)/1 var(--sans);letter-spacing:-.04em;color:var(--g1);white-space:nowrap;pointer-events:none;user-select:none}
 #heroGrid>div{position:relative}
 #heroGrid h1{font:900 clamp(60px,9.6vw,164px)/1.02 var(--sans);letter-spacing:-.03em;margin:0;white-space:nowrap}
 #heroGrid .sub{font-size:clamp(17px,1.4vw,22px);margin:26px 0 0;max-width:30em;color:#333}
@@ -216,7 +217,7 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #rtTxt.one #rtList li.pick{display:grid}
 /* the screen at each stop (from v1): what it looked like before, then after. Shows once the truck stands still. */
 /* before on top (greyed once the after arrives), an arrow, then after below: the difference reads at a glance */
-#scrBox{position:absolute;right:max(140px,10vw);top:calc(62px + 130px);bottom:clamp(16px,4vh,40px);z-index:3;width:min(460px,32vw);display:flex;flex-direction:column;justify-content:center;gap:10px;opacity:0;transform:translateX(18px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1);pointer-events:none;font-size:13px}
+#scrBox{position:absolute;right:max(140px,10vw,calc(var(--navw,0px) + 40px));top:calc(62px + 130px);bottom:clamp(16px,4vh,40px);z-index:3;width:min(460px,32vw);display:flex;flex-direction:column;justify-content:center;gap:10px;opacity:0;transform:translateX(18px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1);pointer-events:none;font-size:13px}
 #scrBox.on{opacity:1;transform:none}
 #scrBox .sh{font:700 12px var(--mono);letter-spacing:.04em;color:#555}
 #scrBox .sh b{font:900 clamp(17px,1.4vw,22px) var(--sans,inherit);color:var(--ink);display:block;letter-spacing:0;margin-top:2px}
@@ -325,14 +326,29 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #rail button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 #railInd{position:absolute;left:0;bottom:-2px;height:3px;width:0;background:var(--ink);transition:transform .3s cubic-bezier(.2,.7,.2,1),width .3s cubic-bezier(.2,.7,.2,1)}
 .beats{position:relative;min-height:min(58vh,520px)}
+@media (min-width:821px){#buy .stick>div:first-child{align-self:stretch;display:flex;flex-direction:column;min-height:0;padding-top:clamp(8px,2vh,24px)}#buy .beats{flex:1;min-height:0}}
 /* opacity and position are set every frame from the same scroll progress as the simulator card, so the two never drift apart */
 .beat{position:absolute;inset:0 0 auto 0;opacity:0;transform:translateY(24px);pointer-events:none}
 .beat.on{pointer-events:auto}
-.beat h2{font-size:clamp(38px,4.3vw,70px);margin-bottom:24px}
+.beat h2{font-size:clamp(38px,4.3vw,70px);margin-bottom:clamp(16px,2.6vh,28px)}
 .beat dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px;margin:0;font-size:clamp(16px,1.25vw,20px);line-height:1.55}
 .beat dt{font:700 12px/1.9 var(--mono);letter-spacing:.06em;background:var(--ink);color:#fff;padding:0 8px;height:fit-content;margin-top:3px;white-space:nowrap}
 .beat dt.y{background:var(--hl);color:var(--ink)}
 .beat dd{margin:0}
+.fxv{margin:0 0 22px;max-width:600px}
+.fxv .ft{display:grid;grid-template-columns:1.2em auto minmax(0,1fr);align-items:center;gap:0 14px;padding:9px 0;border-top:1px solid var(--g2)}
+.fxv .ft em{font-style:normal;font-weight:900;font-size:clamp(22px,1.8vw,30px);text-align:center;line-height:1}
+.fxv .ft b{font:900 clamp(28px,2.4vw,40px)/1 var(--mono);text-align:right;white-space:nowrap;width:3.2ch}
+.fxv .ft strong{display:block;font-weight:900;font-size:clamp(19px,1.55vw,26px);line-height:1.25}
+.fxv .ft small{display:block;font-size:clamp(14px,1.1vw,18px);color:#555;margin-top:2px;line-height:1.4}
+.fxv .ft.zero{opacity:.35}
+.fxv .ft.sum{border-top:3px solid var(--ink);padding-top:12px}
+.fxv .ft.sum b{background:var(--hl);padding:4px 6px;margin:0 -6px;box-sizing:content-box}
+.fxv .an{margin:14px 0 0;font-size:clamp(15px,1.15vw,19px);line-height:1.55;color:#333;border-left:4px solid var(--ink);padding:2px 0 2px 12px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 24px;max-width:660px}
+.terms div{background:#F2F2F2;padding:14px 16px}
+.terms b{display:block;font-weight:900;font-size:clamp(18px,1.45vw,24px)}
+.terms span{display:block;font-size:clamp(14px,1.1vw,18px);color:#444;margin-top:4px;line-height:1.5}
 .card{border:1px solid var(--ink);background:#fff}
 .card .hd{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#fff;padding:10px 16px;font:700 12px var(--mono);letter-spacing:.06em}
 .card .hd em{font-style:normal;color:var(--hl)}
@@ -390,6 +406,17 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 /* judgement: three cards, each turns over on a click (or →): what was asked on the front, what it really was on the back */
 #judge{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,5vh,56px);padding:12vh max(130px,8vw) 10vh clamp(20px,6vw,96px);border-top:1px solid var(--g2)}
 #judge h2{font-size:clamp(38px,4.6vw,76px)}
+@media (min-width:821px){
+ #judge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto auto;column-gap:clamp(28px,4vw,72px);row-gap:0;align-content:center;padding-top:max(80px,9vh);padding-bottom:max(40px,7vh)}
+ #judge .jh{grid-column:1;grid-row:1;margin-bottom:clamp(22px,4vh,44px)}
+ #judge #jcase,#judge #jstage{display:contents}
+ #judge #jtabs{grid-column:1;grid-row:2}
+ #judge #jtxt{grid-column:1;grid-row:3;gap:clamp(18px,3vh,30px)}
+ #judge #jdemo{grid-column:2;grid-row:1/4;align-self:center;min-height:min(46vh,460px);justify-content:center;gap:clamp(14px,2.2vh,22px);padding:clamp(20px,2.4vw,36px)}
+ #judge #jdemo .dk{font-size:13px}
+ #judge{padding-right:max(130px,8vw,calc(var(--navw,0px) + 40px))}
+ #judge .jb p{font-size:clamp(24px,2.1vw,40px)}#judge .jb.tr p{font-size:clamp(19px,1.6vw,28px)}#judge #jtxt .jb:first-child:has(+ .jb.tr) p{font-size:clamp(18px,1.5vw,26px)}
+}
 #judge .hint{font:700 12px var(--mono);color:var(--mute);margin:14px 0 0}
 /* one case at a time: tabs, then the text building up on the left and the demo acting it out on the right */
 #jtabs{display:flex;gap:4px;border-bottom:1px solid var(--g2);margin-bottom:clamp(14px,2.4vh,24px)}
@@ -404,8 +431,11 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 .jb p{margin:10px 0 0;font-weight:800;font-size:clamp(20px,1.9vw,30px);line-height:1.45}
 .jb.tr{border-top:6px solid var(--hl);padding-top:14px}.jb.tr i{background:var(--hl);color:var(--ink)}
 .jb.tr p{font-weight:600;font-size:clamp(17px,1.45vw,23px);line-height:1.6}
-#jtxt .jb:first-child:not(:last-child) p{color:#8d8d8d;font-size:clamp(17px,1.4vw,22px)}
+.jb.ph{animation:none;border-top:6px solid var(--g2);padding-top:14px}.jb.ph i{background:var(--g2);color:#7a7a7a}
+.jb.ph .bl{display:block;height:14px;background:var(--g1);margin-top:14px}.jb.ph .bl:nth-child(3){width:86%}.jb.ph .bl:nth-child(4){width:62%}
+#jtxt .jb:first-child:has(+ .jb.tr) p{color:#8d8d8d;font-size:clamp(17px,1.4vw,22px)}
 #jdemo{border:1px solid var(--ink);background:var(--g1);padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;gap:14px;overflow:hidden;position:relative}
+#jdemo .jin{display:flex;flex-direction:column;gap:inherit}
 #jdemo .dk{margin:0;font:700 12px var(--mono);color:#555;letter-spacing:.04em}
 #jdemo .st{animation:jIn .4s calc(var(--i)*.32s) cubic-bezier(.2,.7,.2,1) both}
 @keyframes jIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -562,7 +592,7 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
  #buy .stick{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start;padding:58px 14px 14px;gap:10px}
  #buy .stick>div:first-child{order:2}
  #rail{margin:0 0 10px;gap:10px;font-size:11px}
- .beats{min-height:0}.beat{position:absolute}.beat dl{display:none}.beat h2{font-size:30px;margin:0}
+ .beats{min-height:0}.beat{position:absolute}.beat dl,.fxv,.terms{display:none}.beat h2{font-size:30px;margin:0}
  .card .bd{padding:10px 12px}#cap{font-size:15px;min-height:4.4em}
  #lights{grid-template-columns:repeat(2,minmax(0,1fr))}
  .lt{font-size:12px}.lt b{font-size:14px}
@@ -601,7 +631,6 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
     <p class="kick" data-c="hero.kicker"></p>
     <h1 data-c="hero.title"></h1>
     <p class="sub" data-c="hero.sub"></p>
-    <button id="go"><span data-c="hero.start"></span><i>→</i></button>
     <p class="hint" data-c="hero.hint"></p>
    </div>
    <svg id="heroArt" viewBox="-20 -150 190 160" aria-hidden="true"></svg>
@@ -750,7 +779,9 @@ $('cardRow').addEventListener('pointermove',e=>{const c=e.target.closest('.ci');
 document.querySelectorAll('#me h2,#nums h2,#rtTxt h2,#end h2,#judge h2,#agent h2').forEach(h=>{h.classList.add('rvl');h.querySelectorAll('.g,.b').forEach(l=>l.innerHTML='<span class="mi">'+l.innerHTML+'</span>')});
 const reveal=(el,on)=>{if(el.classList.contains('rv')!==on)el.classList.toggle('rv',on)};
 if(C.buy){$('rail').innerHTML=C.buy.rail.map(r=>'<button type="button">'+r+'</button>').join('')+'<span id="railInd" aria-hidden="true"></span>';
- $('beats').innerHTML=C.buy.beats.map(b=>'<div class="beat"><h2 class="two"><span class="g">'+b.gray+'</span><span class="b">'+b.black+'</span></h2><dl>'+b.rows.map(r=>'<dt'+(r[2]?' class="y"':'')+'>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl></div>').join('')}
+ $('beats').innerHTML=C.buy.beats.map(b=>'<div class="beat"><h2 class="two"><span class="g">'+b.gray+'</span><span class="b">'+b.black+'</span></h2>'
+  +(b.fx&&C.buy.fx?fxvHTML(C.buy.fx):'')
+  +(b.terms&&b.terms.length?'<div class="terms">'+b.terms.map(t=>'<div><b>'+t[0]+'</b><span>'+t[1]+'</span></div>').join('')+'</div>':'')+'<dl>'+b.rows.map(r=>'<dt'+(r[2]?' class="y"':'')+'>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl></div>').join('')}
 if(C.end)$('endList').innerHTML=(C.end.list||[]).map(x=>'<li>'+x+'</li>').join('');
 // judgement: one case at a time. Each case has two beats, what was asked (表面) and what was really going on (真正);
 // the text builds up on the left while a small demo on the right acts it out. → / a click on the stage moves one beat.
@@ -794,10 +825,14 @@ const DEMO={
      +'OONOONONNNNN'.split('').map((k,i)=>'<i class="od '+(k==='N'?'n':'o')+'" style="--i:'+i+'"></i>').join('')+'</div>'
      +st(6.6,'<p class="log"><b>學到</b>更早把使用者拉進驗收</p>')
 };
+// on wide screens the demo panel runs the full height of the section, so its drawing is scaled up to fill it
+function fitJdemo(){const d=$('jdemo'),j=d&&d.querySelector('.jin');if(!j)return;j.style.zoom=1;if(innerWidth<821)return;
+ const cs=getComputedStyle(d),aw=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=innerHeight*.8-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+ let lo=1,hi=j.querySelector(".lanes")?Math.max(1,aw/460):1.9;for(let k=0;k<9;k++){const m=(lo+hi)/2;j.style.zoom=m;const r=j.getBoundingClientRect();if(r.height<=ah&&j.scrollWidth<=j.clientWidth+1&&r.width<=aw+1)lo=m;else hi=m}j.style.zoom=lo.toFixed(3)}
 function drawJudge(){const c=JC[J.c];if(!c)return;
  jTabs.forEach((b,i)=>{b.classList.toggle('on',i===J.c);b.setAttribute('aria-selected',i===J.c)});
- $('jtxt').innerHTML='<div class="jb"><i>'+c[1]+'</i><p>'+c[2]+'</p></div>'+(J.p?'<div class="jb tr"><i>'+c[3]+'</i><p>'+c[4]+'</p></div>':'');
- const d=$('jdemo');d.className='d-'+c[5]+' p'+J.p;d.innerHTML=(DEMO[c[5]]||(()=>''))(J.p);
+ $('jtxt').innerHTML='<div class="jb"><i>'+c[1]+'</i><p>'+c[2]+'</p></div>'+(J.p?'<div class="jb tr"><i>'+c[3]+'</i><p>'+c[4]+'</p></div>':'<div class="jb ph" aria-hidden="true"><i>'+c[3]+'</i><span class="bl"></span><span class="bl"></span><span class="bl"></span></div>');
+ const d=$('jdemo');d.className='d-'+c[5]+' p'+J.p;d.innerHTML='<div class="jin">'+(DEMO[c[5]]||(()=>''))(J.p)+'</div>';fitJdemo();
  // each order queues up at the end of its own lane, one behind the other
  const ln=d.querySelector('.lanes');if(ln){const W=ln.clientWidth,k={o:0,n:0};d.querySelectorAll('.od').forEach(o=>{const t=o.classList.contains('n')?'n':'o';o.style.setProperty('--tx',(W-180-30-k[t]++*22)+'px')})}}
 function jMove(dir){const n=J.c*2+J.p+dir;if(n<0||n>JC.length*2-1)return false;J.c=n>>1;J.p=n&1;drawJudge();return true}
@@ -873,13 +908,25 @@ const lay={ph:false,GY:.6};
 function fitMe(){const me=$('me');if(!me)return;const st=me.style;st.zoom=1;st.width=st.height='';st.right=st.bottom='';
  const need=me.scrollHeight,have=innerHeight,z=need>have+2?Math.max(.55,have/need):1;
  if(z<1){st.zoom=z.toFixed(3);st.right=st.bottom='auto';st.width=(100/z).toFixed(2)+'vw';st.height=(100/z).toFixed(2)+'vh'}}
+// the procurement words on the left (title, plain formula, terms, rows) shrink together if a step would run off the screen
+function fitBeats(){const bs=$('beats'),st=document.querySelector('#buy .stick');if(!bs||!st)return;bs.style.zoom=1;const lc=st.firstElementChild;lc.style.paddingTop='';
+ // the simulator card never runs off a short screen: it shrinks to the height left inside the pinned frame
+ {const cd=st.querySelector('.card');cd.style.zoom=1;const cs=getComputedStyle(st),room=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(innerWidth<821?215:0),h=cd.offsetHeight;if(h>room)cd.style.zoom=(room/h).toFixed(3)}
+ if(innerWidth<821)return;
+ {const cd=st.querySelector('.card'),pt=cd.getBoundingClientRect().top-lc.getBoundingClientRect().top;if(pt>0)lc.style.paddingTop=Math.round(pt)+'px'}
+ const top=bs.getBoundingClientRect().top-st.getBoundingClientRect().top,avail=innerHeight-top-24;
+ const h=Math.max(...[...bs.querySelectorAll('.beat')].map(b=>b.offsetHeight));if(h>avail)bs.style.zoom=(avail/h).toFixed(3)}
+function fitBw(){const bw=document.querySelector('#heroGrid .bw'),sub=document.querySelector('#heroGrid .sub');if(!bw||!sub)return;bw.style.fontSize='';bw.style.visibility='';
+ const room=innerHeight-sub.getBoundingClientRect().bottom-18;let fs=parseFloat(getComputedStyle(bw).fontSize);
+ const maxW=innerWidth-bw.getBoundingClientRect().left-16;if(bw.scrollWidth>maxW)fs*=maxW/bw.scrollWidth;
+ if(fs*.8>room)fs=room/.8;if(fs<56){bw.style.visibility='hidden';return}bw.style.fontSize=fs.toFixed(1)+'px'}
 function fitTitle(){const h=document.querySelector('#heroGrid h1');if(!h)return;h.style.fontSize='';const w=h.clientWidth,sw=h.scrollWidth;if(sw>w)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*w/sw*.98).toFixed(1)+'px'}
 function fitTwo(){document.querySelectorAll('.two').forEach(h=>{h.style.fontSize='';if(!h.offsetParent&&getComputedStyle(h).position!=='fixed'&&!h.getClientRects().length)return;const w=h.clientWidth;if(!w)return;let sw=0;h.querySelectorAll('.g,.b').forEach(l=>{sw=Math.max(sw,l.scrollWidth)});if(sw>w)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*w/sw*.98).toFixed(1)+'px'})}
 function fitCards(){document.querySelectorAll('.cd p').forEach(p=>{if(!p.dataset.ph){p.innerHTML=p.innerHTML.split(/(?<=[，。、；：！？])/).map(t=>'<span class="ph">'+t+'</span>').join('');p.dataset.ph=1}p.style.fontSize='';const w=p.clientWidth;if(!w)return;let sw=0;p.querySelectorAll('.ph').forEach(x=>{sw=Math.max(sw,x.getBoundingClientRect().width)});if(sw>w)p.style.fontSize=(parseFloat(getComputedStyle(p).fontSize)*w/sw*.98).toFixed(1)+'px'})}
 // the role cards sit in the black panel under the road; on a short screen they shrink so all of them fit inside it
 function fitFloor(){const fl=$('floor'),cd=$('cards');const room=fl.clientHeight,need=cd.offsetHeight;
  if(room&&need>room)cd.style.zoom=Math.max(.6,room/need).toFixed(3)}
-function layout(){$('cards').style.zoom=1;fitTitle();fitTwo();fitCards();fitMe();const me=$('me'),wb=me&&me.querySelector('.wb');if(wb){const a=me.getBoundingClientRect(),b=wb.getBoundingClientRect();lay.wb={x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2,w:b.width}}
+function layout(){$('cards').style.zoom=1;fitTitle();fitBw();{const n=$('nav').getBoundingClientRect();document.documentElement.style.setProperty('--navw',n.width?Math.round(innerWidth-n.left)+'px':'0px')}fitJdemo();fitTwo();fitCards();fitMe();fitBeats();const me=$('me'),wb=me&&me.querySelector('.wb');if(wb){const a=me.getBoundingClientRect(),b=wb.getBoundingClientRect();lay.wb={x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2,w:b.width}}
  lay.ph=innerWidth<820;lay.GY=lay.ph?.47:.6;$('floor').style.top=(lay.GY*100)+'%';$('tw').style.bottom=((1-lay.GY)*100)+'%';fitFloor();if(T3.relabel)T3.relabel();
  // each counting number keeps its final width the whole time, so the words beside it never move
  stats.forEach(b=>{const t=b.textContent;b.style.minWidth='';b.textContent=b.dataset.n+(b.dataset.s||'');b.style.minWidth=b.offsetWidth+'px';b.textContent=t});
@@ -1456,6 +1503,16 @@ function drawFin(v){if(!T3.ok)return;const f=finF(v);canvasTo($('fin').querySele
  T3.render(1,0,Math.max(f,.0001));$('finTxt').style.opacity=sst(.8,.9,T3.FM?T3.FM(f):f).toFixed(3)}
 addEventListener('pagehide',()=>{if(T3.ok)T3.dispose()});
 
+/* ---------- the plain-language formula beside the first step: same numbers as the simulator ---------- */
+function fxvHTML(X){const op=['','＋','＋','－'],k=['F','SS','PS','W'];
+ return '<div class="fxv" id="fxv">'
+  +X.parts.map((p,i)=>'<div class="ft" data-k="'+k[i]+'"><em>'+op[i]+'</em><b data-v="'+k[i]+'">0</b><div><strong>'+p[0]+'</strong><small data-n="'+i+'">'+p[1]+'</small></div></div>').join('')
+  +'<div class="ft sum"><em>＝</em><b data-v="S">0</b><div><strong>'+X.title+'</strong></div></div>'
+  +(X.analogy?'<p class="an">'+X.analogy+'</p>':'')+'</div>'}
+function fxvSet(r){const el=$('fxv');if(!el||!S0)return;const X=C.buy.fx,v={F:r.F,SS:S0.SS,PS:r.PS,W:r.W,S:r.S};
+ el.querySelectorAll('[data-v]').forEach(b=>{const t=nfmt(v[b.dataset.v]);if(b.textContent!==t)b.textContent=t});
+ el.querySelectorAll('small[data-n]').forEach(sm=>{const t=X.parts[+sm.dataset.n][1].replace('{d}',nfmt(S0.d)).replace('{C}',S0.C);if(sm.textContent!==t)sm.textContent=t});
+ el.querySelector('.ft[data-k="PS"]').classList.toggle('zero',!r.PS)}
 /* ---------- replenishment model (same rules as v1) ---------- */
 let S0=null;
 const fc=t=>S0.d*(S0.promo&&t>=4&&t<=12?2:1),hol=t=>S0.hol&&t>=3&&t<=5;
@@ -1500,7 +1557,7 @@ function showStep(s,k){simAnim=null;S0=Object.assign({},ITEM[s.item],{Q:s.Q,L:s.
  $('cap').innerHTML='<b>'+String(s.cap+1).padStart(2,'0')+'</b><span>'+CAP[s.cap]+'</span>';$('cap').classList.remove('man');
  $('vals').innerHTML=valsHTML(S0.Q,S0.L,r.S);
  $('lights').innerHTML=lightsHTML(r);fxSet(r);ctlSet();
- drawChart(r)}
+ drawChart(r);if(!fitBeats.done){fitBeats.done=1;fitBeats()}}
 // the four verdict lights for what S0 holds now
 function lightsHTML(r){const n=nfmt;
  const L=[];
@@ -1520,7 +1577,7 @@ $('fx').innerHTML=FXT.map((t,i)=>['','<em>+</em>','<em>+</em>','<em>−</em>','<
 const CTL=[['d','日銷量','件'],['I0','現有庫存','件'],['Q','請購量','件'],['L','交期','天']];
 $('ctl').innerHTML=CTL.map(c=>'<label>'+c[1]+' <b id="cv_'+c[0]+'"></b><input type="range" id="c_'+c[0]+'" aria-label="'+c[1]+'"></label>').join('')+'<button type="button" id="cSug">照建議量</button>';
 let man=null,fxLitT=0;
-function fxSet(r){const v={F:r.F,SS:S0.SS,PS:r.PS,W:r.W,S:r.S};$('fx').querySelectorAll('span').forEach(s=>{const b=s.querySelector('b'),t=nfmt(v[s.dataset.t]);if(b.textContent!==t)b.textContent=t})}
+function fxSet(r){fxvSet(r);const v={F:r.F,SS:S0.SS,PS:r.PS,W:r.W,S:r.S};$('fx').querySelectorAll('span').forEach(s=>{const b=s.querySelector('b'),t=nfmt(v[s.dataset.t]);if(b.textContent!==t)b.textContent=t})}
 function fxLight(){if(reduce)return;const now=performance.now();if(now-fxLitT<800)return;fxLitT=now;
  [...$('fx').querySelectorAll('span')].forEach((s,i)=>{setTimeout(()=>s.classList.add('lit'),i*130);setTimeout(()=>s.classList.remove('lit'),i*130+700)})}
 function ctlSet(){const big=S0.d>5,R={d:[1,big?40:10,1],I0:[0,big?200:60,1],Q:[0,big?800:40,big?5:1],L:[1,8,1]};
@@ -1612,7 +1669,12 @@ function drawAgent(now){const r=$('term').getBoundingClientRect(),H=Math.min(r.h
  if(n!==agS.n){agS.n=n;$('termBody').innerHTML=out+'<span class="cur"></span>'}}
 
 /* ---------- navigation: clicker / arrow keys glide to the next beat ---------- */
-const navEl=$('nav');secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+s.dataset.nav;b.onclick=()=>jump(stopsOf(s)[0]);navEl.appendChild(b)});
+const navEl=$('nav');
+// the side nav follows the story, not the sections: the long opening is split into who-I-am and the route,
+// and the slip flying home is its own step (07), so the nav never moves backwards
+const NAVL=((window.CONTENT||{}).nav)||['自我介紹','路線','採購','判斷','數字','收穫','回單','下一站'];
+const NAVT=[()=>stopsOf($('trip'))[0],()=>stopsOf($('trip'))[2],()=>stopsOf($('buy'))[0],()=>$('judge').offsetTop,()=>$('nums').offsetTop,()=>$('agent').offsetTop,()=>stopsOf($('fin'))[0],()=>$('end').offsetTop];
+NAVL.slice(0,NAVT.length).forEach((t,i)=>{const b=document.createElement('button');b.innerHTML='<span>'+String(i+1).padStart(2,'0')+' '+t+'</span>';b.onclick=()=>jump(NAVT[i]());navEl.appendChild(b)});
 const HOLDS={buy:[.035,.19,.31,.39,.6,.69,.81,.96]};
 // trip stops: the opening, the waybill, then one stop per caption (packed / loaded / driving off with the role cards),
 // the route seen from above with its six stops listed, the end of the route with all six ticked; then the finale
@@ -1655,7 +1717,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.k
  if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1)}});
 addEventListener('wheel',()=>{tw=null},{passive:true});addEventListener('touchstart',()=>{tw=null},{passive:true});
 // 開始: the button flashes yellow and its arrow shoots off, then the page glides to the waybill
-$('go').onclick=()=>{const b=$('go');if(reduce){step(1);return}b.classList.add('fire');setTimeout(()=>step(1),220);setTimeout(()=>b.classList.remove('fire'),1400)};
+if($('go'))$('go').onclick=()=>{const b=$('go');if(reduce){step(1);return}b.classList.add('fire');setTimeout(()=>step(1),220);setTimeout(()=>b.classList.remove('fire'),1400)};
 // case tabs: go to that case's first step
 $('rail').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const s=$('buy');jump(s.offsetTop+[.035,.39,.69][i]*(s.offsetHeight-innerHeight))});
 // "back to the start" at the end is the one magnetic button: within 60 px it leans toward the pointer, at most 10 px.
@@ -1774,7 +1836,8 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=reduc
  magnet();
  // chrome: the side nav stays on screen the whole way (it blends with what is under it, so it reads on white, black and the 3D scene)
  const max=document.documentElement.scrollHeight-innerHeight;$('bar').style.width=(scrollY/max*100).toFixed(2)+'%';
- const mid=scrollY+innerHeight*.5;[...navEl.children].forEach((b,i)=>{const s=secs[i];b.classList.toggle('on',mid>=s.offsetTop&&mid<s.offsetTop+s.offsetHeight)});
+ {const y=scrollY+2,th=NAVT.map((f,i)=>i===1?(stopsOf($('trip'))[1]+f())/2:i<=1?f():f()-innerHeight*.5);let cur=0;th.forEach((v,i)=>{if(y>=v)cur=i});
+  [...navEl.children].forEach((b,i)=>b.classList.toggle('on',i===cur));}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 </script>
