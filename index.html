@@ -15,7 +15,7 @@
 :root{--ink:#0b0b0b;--mute:#8d8d8d;--hl:#FAF054;--g1:#F2F2F2;--g2:#D5D5D5;--line:#0b0b0b1f;--bad:#c8322b;--ok:#1d8a5a;--warn:#b86a0c;
  --mono:"JetBrains Mono",Consolas,"Noto Sans TC",monospace;--sans:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+html{overflow-anchor:none}body{overflow-anchor:none;margin:0;background:#fff;color:var(--ink);font:500 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 :root{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
 .two{font-weight:900;line-height:1.08;letter-spacing:-.02em;margin:0}
 .two .g{color:#5e5e5e;display:block}.two .b{display:block}.two .g,.two .b{white-space:nowrap}
@@ -882,8 +882,8 @@ const DEMO={
  habit:p=>p===0
   ? '<p class="dk">功能開發</p>'+st(0,winI('TMS 3.0 · 功能清單',['建單','排趟次','驗收','出車','回單'].map((t,i)=>'<div class="tk" style="--i:'+(i*.3)+'"><i>✓</i>'+t+'</div>').join('')+'<div class="prog"><i></i></div>','md'))
      +st(2.4,'<p class="okj">完成 ✓ 預計五月逐步上線</p>')
-  : '<p class="dk">上線之後，每一張訂單走哪條路</p><div class="lanes"><div class="lane"><span class="ic">'+fileI('XLSX','','tiny')+'<b class="ph">☎</b></span><span>舊習慣：Excel、電話</span></div><div class="lane nw"><span class="ic">'+winI('TMS','','tiny')+'</span><span>新系統</span></div>'
-     +'OONOONONNNNN'.split('').map((k,i)=>'<i class="od '+(k==='N'?'n':'o')+'" style="--i:'+i+'"></i>').join('')+'</div>'
+  : '<p class="dk">功能做完了，訂單還是走老路</p><div class="lanes"><div class="lane"><span class="ic">'+fileI('XLSX','','tiny')+'<b class="ph">☎</b></span><span>舊習慣：Excel、電話</span></div><div class="lane nw"><span class="ic">'+winI('TMS','','tiny')+'</span><span>新系統</span></div>'
+     +'OOOOOOOO'.split('').map((k,i)=>'<i class="od '+(k==='N'?'n':'o')+'" style="--i:'+i+'"></i>').join('')+'</div>'
      +st(6.6,'<p class="log"><b>學到</b>更早把使用者拉進驗收</p>')
 };
 // on wide screens the demo panel runs the full height of the section, so its drawing is scaled up to fill it
@@ -1970,7 +1970,7 @@ SEAMS.forEach(s=>{s.on=false;s.fired=false});
 // its lines of text shrink into yellow lane dashes, then it stretches into the finale's road and hands over.
 const S4=$('seam4'),S4tx=S4.querySelector('.tx'),S4rd=S4.querySelector('.rd'),S4tm=S4.querySelector('.tm');let s4on=false;
 function drawSeam4(){const F=$('fin'),e=cl(1-F.getBoundingClientRect().top/innerHeight),T=$('term');
- if(!(e>0&&e<1)){if(s4on){s4on=false;S4.style.display='none';T.style.opacity='';GLC.style.visibility=''}return}
+ if(!(e>.004&&e<1)){if(s4on){s4on=false;S4.style.display='none';T.style.opacity='';GLC.style.visibility=''}return}
  if(!s4on){s4on=true;S4tx.style.cssText='display:flex;flex-direction:column;justify-content:center;gap:4px;padding:44px 7% 14px';const ls=$('termBody').innerText.split('\n').map(x=>x.replace(/^\$\s*/,'').trim()).filter(Boolean);
   S4tx.innerHTML=(ls.length?ls:['agent']).map(x=>'<div><b>$ </b>'+x.replace(/[<&]/g,'')+'</div>').join('')}
  const y0=F.offsetTop-innerHeight,a=T.getBoundingClientRect(),dy=scrollY-y0,b=finRoad().getBoundingClientRect();
@@ -1983,7 +1983,7 @@ function drawSeam4(){const F=$('fin'),e=cl(1-F.getBoundingClientRect().top/inner
  S4tm.style.opacity=(1-sst(0,.4,r3)).toFixed(3);
  S4tx.style.opacity=(1-sst(0,.45,r3)).toFixed(3);S4rd.style.opacity=0;
  T.style.opacity=e>.01?0:'';GLC.style.visibility=e<.9?'hidden':''}
-function drawSeams(){if(reduce||lay.ph)return;drawSeam4();SEAMS.forEach(s=>{if(s.el===S4)return;const e=cl(1-s.sec.getBoundingClientRect().top/innerHeight),act=e>0&&e<1;
+function drawSeams(){if(reduce||lay.ph)return;drawSeam4();SEAMS.forEach(s=>{if(s.el===S4)return;const e=cl(1-s.sec.getBoundingClientRect().top/innerHeight),act=e>.004&&e<1;
  const A=s.a(),B=s.b();if(!A||!B)return;
  if(e>.85&&!s.fired){s.fired=true;s.enter&&s.enter()}else if(e<.3)s.fired=false;
  if(!act){if(s.on){s.on=false;s.el.style.display='none';A.style.opacity='';B.style.opacity=''}return}
