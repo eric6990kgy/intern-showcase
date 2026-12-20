@@ -37,7 +37,6 @@
 | `index.html` | 主網頁（目前的版本） |
 | `content.js` | 網頁上所有的文字 |
 | `three.min.js` | 3D 繪圖函式庫（Three.js） |
-| `v1/` | 第一版：3D 城市＋可拖拉的補貨模擬器，線上版 <https://eric6990kgy.github.io/intern-showcase/v1/> |
 | `v2/` | 舊網址轉址用，會自動導回主網頁 |
 
 畫面中的系統介面是線框重繪的示意圖，動畫裡的檔名和部分數值也是示意，不是真實資料。
