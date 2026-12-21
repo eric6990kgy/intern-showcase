@@ -16,7 +16,7 @@ window.CONTENT = {
   bar: { left: "實習成果發表", right: "", end: "回到開場 ↑" },
 
   // 頂端進度條：照故事順序，一共 8 項，名稱可以自己改（數量不要變）
-  nav: ["About Me", "Warm-up", "On the Road", "採購試算", "Key Takeaways", "工單成果", "Beyond the Role", "Ending"],
+  nav: ["About Me", "Warm-up", "On the Road", "Smart Replenishment", "Key Takeaways", "Deliverables", "Beyond the Role", "Ending"],
 
   // 第一頁：開場
   hero: {
@@ -67,7 +67,7 @@ window.CONTENT = {
   // 每一格：[數字, 數字後面的單位, 說明]；數字可以有小數，例如 16.5
   nums: {
     lead: "",   // TODO 承接語（選填，標題上方一行小字），例如「一年下來——」；留 "" 就不顯示
-    kicker: "06 · 工單成果",
+    kicker: "06 · Deliverables",
     // 其他寫法：「一張工單，／是現場的一句話。」、「我開的每一張單，／都從現場的一句話開始。」
     gray: "從現場聽到的",
     black: "都寫成了工單",
