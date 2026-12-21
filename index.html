@@ -519,7 +519,7 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #jdemo .mini table{border-collapse:collapse;width:100%;font-size:13px}
 #jdemo .mini th{text-align:left;font:700 11px var(--mono);color:#555;border-bottom:1px solid var(--ink);padding:4px 6px}
 #jdemo .mini td{padding:5px 6px;border-bottom:1px solid var(--g2);transition:opacity .25s}
-#jdemo .mini tr.off{display:none}
+#jdemo .mini tr.off{visibility:hidden}
 #jdemo .mini .mn{margin:0;font:700 11px var(--mono);color:#8d8d8d}
 #jdemo .pp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 #jdemo .tkt{background:#fff;border:1px solid var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
@@ -942,7 +942,7 @@ const DEMO={
      +st(0,'<div class="tstrip"><b>工單 · 檔期管理</b><span class="atc"><em>附件</em>流程圖</span><span class="atc y"><em>附件</em>可操作 Demo</span></div>')
      +st(.7,winI('Demo · 檔期管理','<div class="mini"><div class="mf"><span>負責人</span>'+['全部','小王','小李','未指派'].map((o,k)=>'<button type="button" data-ow="'+o+'"'+(k?'':' class="on"')+'>'+o+'</button>').join('')+'</div>'
        +'<table><thead><tr><th>商品</th><th>負責人</th><th>備貨起日</th><th>額外備貨</th></tr></thead><tbody>'
-       +[['商品 A','小王','12/18','220'],['商品 B','小李','12/20','80'],['商品 C','小王','—','—'],['商品 D','未指派','—','—'],['商品 E','小李','12/22','150']].map(r=>'<tr data-o="'+r[1]+'"><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')
+       +[['商品 A','小王','12/18','220'],['商品 B','小李','12/20','80'],['商品 C','小王','—','—'],['商品 D','未指派','—','—'],['商品 E','小李','12/22','150']].map((r,i)=>'<tr data-i="'+i+'" data-o="'+r[1]+'"><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')
        +'</tbody></table><p class="mn">點上面的負責人試試看</p></div>','md demo'))
      +st(2,'<p class="log"><b>結果</b>工程師一看就懂目標，來回確認和後續調整都大幅減少</p>')},
  // 表面: the features are all ticked.  真正: after launch, orders still go the old way (sheets, phone calls) before moving over.
@@ -955,8 +955,10 @@ const DEMO={
 };
 // on wide screens the demo panel runs the full height of the section, so its drawing is scaled up to fill it
 function fitJdemo(){const d=$('jdemo'),j=d&&d.querySelector('.jin');if(!j)return;j.style.zoom=1;if(innerWidth<821)return;
- const cs=getComputedStyle(d),aw=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=Math.min(innerHeight*.8,innerHeight-Math.max(0,d.getBoundingClientRect().top-($('judge').getBoundingClientRect().top))-(innerHeight-$('judge').clientHeight)-24)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
- let lo=1,hi=j.querySelector(".lanes")?Math.max(1,aw/460):1.9;for(let k=0;k<9;k++){const m=(lo+hi)/2;j.style.zoom=m;const r=j.getBoundingClientRect();if(r.height<=ah&&j.scrollWidth<=j.clientWidth+1&&r.width<=aw+1)lo=m;else hi=m}j.style.zoom=lo.toFixed(3)}
+ let cs=getComputedStyle(d),aw=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=Math.min(innerHeight*.8,innerHeight-Math.max(0,d.getBoundingClientRect().top-($('judge').getBoundingClientRect().top))-(innerHeight-$('judge').clientHeight)-24)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+ // the bordered panel's own height is the limit too: on a tall screen the formula above can allow more than the panel has
+ {const R=d.getBoundingClientRect(),ph=R.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-2;if(ph>0&&ph<ah)ah=ph}
+ let lo=.6,hi=j.querySelector(".lanes")?Math.max(1,aw/460):1.9;for(let k=0;k<9;k++){const m=(lo+hi)/2;j.style.zoom=m;const r=j.getBoundingClientRect();if(r.height<=ah&&j.scrollWidth<=j.clientWidth+4&&r.width<=aw+1)lo=m;else hi=m}j.style.zoom=lo.toFixed(3)}
 function drawJudge(){const c=JC[J.c];if(!c)return;
  jTabs.forEach((b,i)=>{b.classList.toggle('on',i===J.c);b.setAttribute('aria-selected',i===J.c)});
  $('jtxt').innerHTML=(c[6]?'<div class="jl"><b>0'+(J.c+1)+'</b><h3>'+c[6]+'</h3></div>':'')+'<div class="jb"><i>'+c[1]+'</i><p>'+c[2]+'</p></div>'+(J.p?'<div class="jb tr"><i>'+c[3]+'</i><p>'+c[4]+'</p></div>':'');
@@ -967,10 +969,9 @@ function jMove(dir){
  if(dir>0){if(!J.p){J.p=1}else{if(J.c>=JC.length-1)return false;J.c++;J.p=0}}
  else{if(J.p){J.p=0}else{if(J.c<=0)return false;J.c--;J.p=1}}
  drawJudge();return true}
-let miniT=null;const miniPick=o=>{const d=$('jdemo');
- // the demo keeps the height of the full table, so filtering never moves the 結果 line below it
- {const m=d.querySelector('.mini');if(m&&!d.querySelector('tr[data-o].off')&&m.offsetHeight)m.style.minHeight=m.offsetHeight+'px'}d.querySelectorAll('[data-ow]').forEach(b=>b.classList.toggle('on',b.dataset.ow===o));
- d.querySelectorAll('tr[data-o]').forEach(r=>r.classList.toggle('off',o!=='全部'&&r.dataset.o!==o))};
+let miniT=null;const miniPick=o=>{const d=$('jdemo');d.querySelectorAll('[data-ow]').forEach(b=>b.classList.toggle('on',b.dataset.ow===o));
+ // filtered-out rows stay in the table, hidden and moved to the end, so the table (and the 結果 line under it) never changes height
+ {const tb=d.querySelector('.mini tbody');if(tb){const rs=[...tb.querySelectorAll('tr[data-o]')].sort((a,b)=>a.dataset.i-b.dataset.i);rs.forEach(r=>r.classList.toggle('off',o!=='全部'&&r.dataset.o!==o));rs.filter(r=>!r.classList.contains('off')).concat(rs.filter(r=>r.classList.contains('off'))).forEach(r=>tb.appendChild(r))}}};
 const miniRun=()=>{clearInterval(miniT);miniT=null;if(!$('jdemo').querySelector('.mini'))return;const seq=['全部','小王','小李','未指派'];let k=0;
  miniT=setInterval(()=>{if(!$('jdemo').querySelector('.mini')){clearInterval(miniT);return}k=(k+1)%seq.length;miniPick(seq[k])},1800)};
 $('jdemo').addEventListener('click',e=>{const b=e.target.closest('[data-ow]');if(!b)return;e.stopPropagation();clearInterval(miniT);miniPick(b.dataset.ow)});
