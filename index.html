@@ -38,6 +38,8 @@ mark{background:none;color:inherit;padding:0}
 #nav button b{font:700 12px var(--mono);margin-right:6px;letter-spacing:.04em}
 #nav button.dn{color:#5a5a5a}#nav button.on{color:var(--ink)}#nav button:hover{color:var(--ink)}
 #nav button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+/* nine names on a narrower screen: a size smaller so none of them touch */
+@media (min-width:821px) and (max-width:1200px){#nav button{font-size:12.5px;letter-spacing:0}#nav button b{font-size:10.5px;margin-right:3px}}
 #nav .ln{position:absolute;left:0;right:0;top:48px;height:3px;background:#e6e6e6}
 #nav .ln i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--hl)}
 #nav .dot{position:absolute;top:46px;width:7px;height:7px;margin-left:-3.5px;background:#cfcfcf;transition:background .25s}#nav .dot.dn{background:var(--ink)}
@@ -61,7 +63,7 @@ mark{background:none;color:inherit;padding:0}
 /* every button: press shrinks to 96% and springs back (250 ms) */
 #go{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}#go:active{transform:scale(.96)}
 #heroGrid .hint{font:700 12px var(--mono);letter-spacing:.04em;color:var(--mute);margin:14px 0 0}
-#heroArt{overflow:visible;width:100%;max-width:440px;justify-self:center;transform-origin:0 0;will-change:transform;position:relative;z-index:2}#heroGrid>div,#heroGrid .bw{transition:none}
+#heroArt{overflow:visible;width:100%;max-width:440px;justify-self:center;transform-origin:0 0;position:relative;z-index:2}#heroGrid>div,#heroGrid .bw{transition:none}
 #heroGrid .hint:empty{display:none}
 /* opening entrance, once on load: the big word slides in, the title rises line by line, the box drops onto its pallet */
 @keyframes hIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
@@ -83,7 +85,7 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 /* 02 self-introduction as a waybill */
 #me{position:absolute;inset:0;z-index:5;background:none;pointer-events:none;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;padding:14vh max(130px,8vw) 12vh clamp(20px,6vw,96px)}
 #me h2{font-size:clamp(38px,4.4vw,72px)}#me h2 .sub{font-size:max(15px,.32em);font-weight:600;letter-spacing:.02em;margin-top:.7em}#me .two .g{color:#5c5c5c}#me .txt{color:#1f1f1f!important}#me #photo{background:#F2F2F2}
-#me .txt{font-size:clamp(16px,1.2vw,19px);color:#333;margin:24px 0 0;max-width:32em}
+#me .txt{font-size:clamp(16px,1.2vw,19px);color:#333;margin:24px 0 0;max-width:32em}#me .txt:empty{display:none}
 #photo{margin-top:30px;width:min(220px,40vw);aspect-ratio:4/5;background:var(--g1);display:grid;place-items:center;font:700 12px var(--mono);color:var(--mute);overflow:hidden}
 #photo img{width:100%;height:100%;object-fit:cover;display:block}
 .wb{background:var(--g1)}
@@ -111,7 +113,7 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 .wb .tl h5{margin:0 0 6px;font:700 11px var(--mono);letter-spacing:.08em;color:#666}
 .wb .tl ol{list-style:none;margin:0;padding:0;position:relative}
 .wb .tl ol::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:1px;background:#bdbdbd}
-.wb .tl li{display:grid;grid-template-columns:13px 4.2em minmax(0,1fr);gap:10px;align-items:center;padding:2px 0;font-size:clamp(12px,.95vw,14px);color:#3a3a3a}
+.wb .tl li{display:grid;grid-template-columns:13px 4.2em minmax(0,1fr);gap:10px;align-items:center;padding:3px 0;font-size:clamp(14px,1.15vw,18px);color:#3a3a3a}
 .wb .tl .dot{width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #9a9a9a;justify-self:center;position:relative;z-index:1;box-sizing:border-box}
 .wb .tl em{font:700 11px var(--mono);font-style:normal;color:#777}
 .wb .tl li:last-child{color:var(--ink);font-weight:700}
@@ -146,6 +148,8 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 /* 03 numbers */
 #nums{height:200vh}
 #nums .nstick{position:sticky;top:0;height:100vh;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:center;padding:14vh clamp(20px,6vw,96px)}
+/* one fixed row: the chart on the left hangs from the top and the number on the right sits in the middle, so neither moves when the chart changes height between screens */
+@media (min-width:821px){#nums .nstick{grid-template-rows:minmax(0,1fr)}#nums .nstick>div:first-child{align-self:start}#statBox{align-self:center}}
 #nums h2{font-size:clamp(40px,5.2vw,84px)}
 .stat{border-top:1px solid var(--ink);padding:14px 0 26px;display:grid;grid-template-columns:auto 1fr;align-items:end;gap:6px 18px}
 .stat b{font:900 clamp(64px,7.4vw,124px)/.95 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -178,22 +182,22 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 
 /* 05 route from above */
 #rtTxt{opacity:0}
-@media (min-aspect-ratio:1/1){#finTxt{top:auto!important;bottom:clamp(24px,7vh,72px)}}
+
 #fin .stick{position:sticky;top:0;height:100vh;overflow:hidden;background:#fff}
-#finTxt{position:absolute;right:clamp(16px,4vw,64px);top:62px;z-index:3;opacity:0;background:#fff;padding:18px 22px 20px;border-top:6px solid var(--hl);max-width:min(520px,calc(100vw - 32px))}#finTxt h2{font-size:clamp(28px,3.2vw,50px)}#finTxt .kick{margin-bottom:10px}
+#finTxt{position:absolute;right:clamp(16px,4vw,64px);top:62px;z-index:3;opacity:0;background:#fff;padding:18px 22px 20px;border-top:6px solid var(--hl);max-width:min(520px,calc(100vw - 32px))}#finTxt h2{font-size:clamp(22px,2.4vw,40px)}#finTxt .kick{margin-bottom:10px}#finTxt .ft{margin:12px 0 0;font-size:clamp(15px,1.2vw,19px);line-height:1.6;color:#333}#finTxt .ft:empty{display:none}
 #rtTxt{position:absolute;left:clamp(16px,4vw,64px);top:62px;background:#fff;padding:18px 22px 20px;border-top:6px solid var(--hl);max-width:min(460px,calc(100vw - 32px))}
 #rtTxt h2{font-size:clamp(28px,3.2vw,50px)}
 #rtTxt .kick{margin-bottom:10px}
 /* the six stops as a checklist on the route card: each lights as the truck passes its sign */
 #rtList{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--g2)}
-#rtList li{display:grid;grid-template-columns:2.2em 4.2em minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--g2);font-size:clamp(13px,1.05vw,16px);color:#9a9a9a;transition:color .25s,background .25s}
+#rtList li{display:grid;grid-template-columns:2.2em 4.2em minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--g2);font-size:clamp(13px,1.05vw,16px);color:var(--ink);transition:color .25s,background .25s}
 #rtList li b{font:700 12px var(--mono)}#rtList li strong{font-weight:800}
 #rtList li.on{color:var(--ink)}#rtList li.on b{background:var(--ink);color:var(--hl);text-align:center}
 #rtList li.cur{background:var(--hl);font-size:clamp(15px,1.25vw,19px);padding:9px 6px}
 #rtList .dt{grid-column:1/-1;display:none;margin-top:6px}
 #rtList li.cur .dt{display:block}
 #rtList .dt p{margin:4px 0 0;display:grid;grid-template-columns:4em minmax(0,1fr);gap:8px;font-size:clamp(13px,1.05vw,16px);line-height:1.55;font-weight:500;color:var(--ink)}
-#rtList .dt i{font:700 11px/1.9 var(--mono);font-style:normal;color:#555}
+#rtList .dt i{font:700 11px/1.9 var(--mono);font-style:normal;color:var(--ink)}
 /* one stop at a time: once the truck reaches the first stop, the heading and the other stops go; only this stop shows, large */
 #rtTxt .pgs{display:none;font:700 13px var(--mono);margin-left:8px;color:var(--ink)}
 #rtTxt.one{width:min(400px,calc(50vw - 300px));min-width:300px;max-width:calc(100vw - 32px)}
@@ -214,7 +218,7 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #rtTxt.one #rtList .dg li{display:block;position:relative;padding:0 0 0 20px;font-size:clamp(18px,1.5vw,23px);line-height:1.45;font-weight:700;color:var(--ink);background:none;border:0;animation:jIn .35s both}
 #rtTxt.one #rtList .dg li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;background:var(--ink)}
 #rtTxt.one #rtList .dg+.dg li::before{background:var(--hl);box-shadow:0 0 0 1.5px var(--ink)}
-#rtTxt.one #rtList .dg:first-child li{color:#444;font-weight:600}
+#rtTxt.one #rtList .dg:first-child li{color:var(--ink);font-weight:600}
 #rtTxt.one #rtList .dg li:nth-child(2){animation-delay:.08s}#rtTxt.one #rtList .dg li:nth-child(3){animation-delay:.16s}
 #rtTxt.one:has(.pick) #rtList li.cur{display:none}
 #rtTxt.one #rtList li.pick{display:grid}
@@ -236,6 +240,19 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #scrBox.after .arr{opacity:1}
 #scrBox.after .pane.bf{}
 #scrBox .pg{padding:12px 14px}
+#scrBox .ltip{background:#fff;color:var(--ink);padding:10px 12px;font-size:13px;line-height:1.55;font-weight:600}
+#scrBox .ltip p{margin:0 0 4px;display:flex;gap:7px;align-items:baseline}#scrBox .ltip p:last-child{margin:0}
+#scrBox .ld{flex:none;width:10px;height:10px;border-radius:50%;transform:translateY(1px)}
+#scrBox .lscale{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink)}#scrBox .lscale>b{font-size:14px}
+#scrBox .lchips,#scrBox .lbar{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#scrBox .lchips span{text-align:center;font-weight:800;padding:3px 0;font-size:13px}
+/* the states keep the system's colours, in darker shades so they still read clearly */
+#scrBox .lchips .r{background:#fbe3e1;color:#a5261f;box-shadow:inset 0 0 0 1px #e0534a}#scrBox .lchips .o{background:#fdf0d8;color:#7d5200;box-shadow:inset 0 0 0 1px #f0a92a}#scrBox .lchips .g{background:#e1f3e8;color:#16683f;box-shadow:inset 0 0 0 1px #4cb070}
+
+#scrBox .lbar i{height:6px}#scrBox .lbar .r{background:#e0534a}#scrBox .lbar .o{background:#f0a92a}#scrBox .lbar .g{background:#4cb070}
+#scrBox .lmark{display:grid;grid-template-columns:repeat(3,1fr);color:var(--ink);font-weight:700;font-size:12px}#scrBox .lmark span{text-align:right;transform:translateX(50%)}
+#scrBox .lscale p{margin:0;display:flex;gap:8px;align-items:center;font-weight:600}
+#scrBox .lscale .tag{flex:none;font-weight:800;padding:2px 7px;background:#efefef;color:var(--ink)}#scrBox .lscale .tag.o{background:#fdf0d8;color:#7d5200;box-shadow:inset 0 0 0 1px #f0a92a}
 #scrBox .chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px}
 #scrBox .chip{border:1px solid #11111140;padding:1px 9px;white-space:nowrap;background:#fff}
 #scrBox .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -281,17 +298,17 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 .seam .tk span{font-weight:900;font-size:1em;white-space:nowrap}
 .seam .tk em{position:absolute;right:.7em;bottom:.6em;font-style:normal;font-weight:900;font-size:.7em;color:var(--bad);border:3px double var(--bad);padding:.15em .5em;transform:rotate(-8deg)}
 /* the terminal becomes the road the finale starts on: edge lines and a running yellow centre line */
-#seam4{border:0;overflow:visible}
+#seam4{border:0;overflow:visible;z-index:19}
 #seam4 .tx{position:absolute;inset:0}
 #seam4 .tx div{position:relative;overflow:hidden;white-space:nowrap;font:700 clamp(14px,1.2vw,18px)/1.4 var(--mono);color:#e9e9e9;padding:0 .5em;box-sizing:border-box}
 #seam4 .tx div b{color:var(--hl);font-weight:700}
 #seam4 .rd{position:absolute;inset:0;opacity:0}
 /* the box is turned 90°, so the road runs along its own width: edges top and bottom, dashes along the middle */
-#seam4 .rd .el,#seam4 .rd .er{position:absolute;left:0;right:0;height:4%;min-height:3px;background:#e9e9e9}
-#seam4 .rd .el{top:3%}#seam4 .rd .er{bottom:3%}
-#seam4 .rd .cl{position:absolute;left:0;right:0;top:50%;height:5%;min-height:4px;transform:translateY(-50%);
- background:repeating-linear-gradient(to right,var(--hl) 0 70px,transparent 70px 150px);animation:rdRun .9s linear infinite}
-@keyframes rdRun{from{background-position:0 0}to{background-position:150px 0}}
+#seam4 .rd .el,#seam4 .rd .er{position:absolute;left:0;right:0;height:1.65%;min-height:3px;background:#dcdcda}
+#seam4 .rd .el{top:3.8%}#seam4 .rd .er{bottom:3.8%}
+#seam4 .rd .cl{position:absolute;left:0;right:0;top:50%;height:2.4%;min-height:4px;transform:translateY(-50%);
+ background:repeating-linear-gradient(to right,var(--hl) 0 76px,transparent 76px 158px)}
+@keyframes rdRun{from{background-position:0 0}to{background-position:158px 0}}
 .seam .tm{display:flex;align-items:center;gap:6px;padding:10px 14px;font:700 14px var(--mono);color:var(--hl)}
 .seam .tm i{width:9px;height:9px;border-radius:50%;background:#3a3a3a}.seam .tm span{margin-left:8px}
 /* the ticket wall in the numbers: one square per ticket */
@@ -431,17 +448,18 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 
 /* judgement: three cards, each turns over on a click (or →): what was asked on the front, what it really was on the back */
 #judge{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,5vh,56px);padding:12vh max(130px,8vw) 10vh clamp(20px,6vw,96px);border-top:1px solid var(--g2)}
-#judge h2{font-size:clamp(38px,4.6vw,76px)}
+#judge h2{font-size:clamp(26px,2.5vw,44px)}
 @media (min-width:821px){
- #judge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto auto;column-gap:clamp(28px,4vw,72px);row-gap:0;align-content:center;padding-top:max(80px,9vh);padding-bottom:max(40px,7vh)}
- #judge .jh{grid-column:1;grid-row:1;margin-bottom:clamp(22px,4vh,44px)}
+ #judge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto 1fr;column-gap:clamp(28px,4vw,72px);row-gap:0;align-content:start;height:100vh;box-sizing:border-box;padding-top:max(80px,9vh);padding-bottom:max(40px,7vh)}
+ #judge .jh{grid-column:1/3;grid-row:1;margin-bottom:clamp(18px,3.4vh,36px)}
+ #judge .jh .two{display:flex;flex-wrap:wrap;gap:0 .2em}
  #judge #jcase,#judge #jstage{display:contents}
  #judge #jtabs{grid-column:1;grid-row:2}
  #judge #jtxt{grid-column:1;grid-row:3;gap:clamp(18px,3vh,30px)}
- #judge #jdemo{grid-column:2;grid-row:1/4;align-self:center;min-height:min(46vh,460px);justify-content:center;gap:clamp(14px,2.2vh,22px);padding:clamp(20px,2.4vw,36px)}
+ #judge #jdemo{grid-column:2;grid-row:2/4;align-self:stretch;min-height:0;justify-content:flex-start;gap:clamp(14px,2.2vh,22px);padding:clamp(20px,2.4vw,36px)}
  #judge #jdemo .dk{font-size:13px}
  #judge{padding-right:clamp(20px,6vw,96px)}
- #judge .jb p{font-size:clamp(24px,2.1vw,40px)}#judge .jb.tr p{font-size:clamp(19px,1.6vw,28px)}#judge #jtxt .jb:first-child:has(+ .jb.tr) p{font-size:clamp(18px,1.5vw,26px)}
+ #judge .jb p{font-size:clamp(19px,1.6vw,28px)}#judge .jb.tr p{font-size:clamp(17px,1.35vw,24px)}#judge #jtxt .jb:nth-child(2):has(+ .jb.tr) p{font-size:clamp(16px,1.25vw,21px)}
 }
 #judge .hint{font:700 12px var(--mono);color:var(--mute);margin:14px 0 0}
 /* one case at a time: tabs, then the text building up on the left and the demo acting it out on the right */
@@ -458,8 +476,13 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 .jb.tr{border-top:6px solid var(--hl);padding-top:14px}.jb.tr i{background:var(--hl);color:var(--ink)}
 .jb.tr p{font-weight:600;font-size:clamp(17px,1.45vw,23px);line-height:1.6}
 .jb.ph{animation:none;border-top:6px solid var(--g2);padding-top:14px}.jb.ph i{background:var(--g2);color:#7a7a7a}
-.jb.ph .bl{display:block;height:14px;background:var(--g1);margin-top:14px}.jb.ph .bl:nth-child(3){width:86%}.jb.ph .bl:nth-child(4){width:62%}
-#jtxt .jb:first-child:has(+ .jb.tr) p{color:#8d8d8d;font-size:clamp(17px,1.4vw,22px)}
+.jb.ph .hint{display:block;margin-top:12px;font:700 clamp(14px,1.1vw,17px) var(--mono);color:#8d8d8d;animation:jIn .4s 1.2s both}.jb.ph .bl{display:block;height:14px;background:var(--g1);margin-top:14px}.jb.ph .bl:nth-child(3){width:86%}.jb.ph .bl:nth-child(4){width:62%}
+#jtxt .jb:nth-child(2):has(+ .jb.tr) p{color:#8d8d8d;font-size:clamp(16px,1.25vw,21px)}
+/* the answer always starts at the same height, however many lines the question took */
+#jtxt .jb:nth-child(2):has(+ .jb.tr){min-height:calc(34px + 3 * 1.45 * clamp(16px,1.25vw,21px))}
+.jl{display:flex;align-items:baseline;gap:clamp(10px,1vw,18px);animation:jIn .45s cubic-bezier(.2,.7,.2,1) both}
+.jl b{flex-shrink:0;white-space:nowrap;font:800 clamp(30px,2.8vw,50px) var(--mono);line-height:1;background:var(--ink);color:var(--hl);padding:4px 10px}
+.jl h3{margin:0;font-weight:900;font-size:clamp(26px,2.4vw,44px);line-height:1.25;letter-spacing:-.01em}
 #jdemo{border:1px solid var(--ink);background:var(--g1);padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;gap:14px;overflow:hidden;position:relative}
 #jdemo .jin{display:flex;flex-direction:column;gap:inherit}
 #jdemo .dk{margin:0;font:700 12px var(--mono);color:#555;letter-spacing:.04em}
@@ -487,6 +510,30 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #jdemo .prog{height:22px;border:1px solid var(--ink);background:#fff}
 #jdemo .prog i{display:block;height:100%;background:var(--ink);animation:jFill 2s .1s cubic-bezier(.4,0,.2,1) both}
 @keyframes jFill{from{width:0}to{width:100%}}
+#jdemo .tstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:1px solid var(--ink);padding:8px 12px}
+#jdemo .tstrip b{font:700 12px var(--mono);margin-right:6px}
+#jdemo .mini{display:flex;flex-direction:column;gap:8px;padding:4px 2px}
+#jdemo .mf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:800;font-size:13px}#jdemo .mf span{margin-right:4px}
+#jdemo .mf button{all:unset;cursor:pointer;padding:4px 10px;border:1px solid var(--ink);background:#fff;font-weight:700;font-size:13px}
+#jdemo .mf button.on{background:var(--ink);color:#fff}#jdemo .mf button:focus-visible{outline:3px solid var(--hl)}
+#jdemo .mini table{border-collapse:collapse;width:100%;font-size:13px}
+#jdemo .mini th{text-align:left;font:700 11px var(--mono);color:#555;border-bottom:1px solid var(--ink);padding:4px 6px}
+#jdemo .mini td{padding:5px 6px;border-bottom:1px solid var(--g2);transition:opacity .25s}
+#jdemo .mini tr.off{display:none}
+#jdemo .mini .mn{margin:0;font:700 11px var(--mono);color:#8d8d8d}
+#jdemo .pp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+#jdemo .tkt{background:#fff;border:1px solid var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+#jdemo .tkt .th{margin:0;font:700 12px var(--mono);border-bottom:1px solid var(--ink);padding-bottom:6px}
+#jdemo .tkt .sec b{display:block;font-size:13px;margin-bottom:5px}#jdemo .tkt .sec i{display:block;height:6px;background:#cfcfcf;margin-top:5px}
+#jdemo .tkt .att{display:flex;flex-wrap:wrap;gap:6px}
+#jdemo .atc{display:inline-flex;gap:6px;align-items:center;padding:5px 8px;border:1px solid var(--ink);font-weight:800;font-size:13px;background:#fff}
+#jdemo .atc em{font:700 10px var(--mono);font-style:normal;background:var(--ink);color:#fff;padding:1px 4px}#jdemo .atc.y{background:var(--hl)}
+#jdemo .qa{display:flex;flex-direction:column;gap:8px}
+#jdemo .bub.eng{align-self:flex-start;background:#fff;border:1px solid var(--ink);padding:8px 12px}
+#jdemo .win.demo{position:relative}#jdemo .dm{display:flex;flex-direction:column;gap:6px;padding:4px 0}
+#jdemo .dm i{display:block;height:12px;background:#e4e4e4}#jdemo .dm i.dh{background:var(--ink);height:14px}#jdemo .dm i.sel{background:var(--hl);outline:1px solid var(--ink)}
+#jdemo .cur{position:absolute;right:22%;bottom:14%;font-size:18px;transform:rotate(-30deg);animation:jCur 1.6s 2.2s ease-in-out infinite alternate}
+@keyframes jCur{to{transform:translate(-18px,-12px) rotate(-30deg)}}
 #jdemo .lanes{position:relative;height:150px}
 #jdemo .lane{position:absolute;left:0;right:0;height:56px;border:1px dashed #9a9a9a;display:flex;align-items:center;justify-content:flex-end;padding-right:12px}
 #jdemo .lane:first-child{top:0}#jdemo .lane.nw{top:76px;border:1px solid var(--ink);background:#fff}
@@ -599,8 +646,11 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 /* the last page now lives over the 3D scene: the truck in it is the 3D lead truck, not a drawing */
 #fin #end{position:absolute;inset:0;z-index:4;min-height:0;background:transparent;border:0;pointer-events:none;justify-content:flex-start;padding:13vh clamp(20px,6vw,96px) 0;opacity:0}
 #fin #endRoute{position:absolute;left:clamp(20px,6vw,96px);right:clamp(20px,6vw,96px);top:calc(62vh - 68px);margin:0}
-#fin #etruck{display:none}
-#fin #thanks{position:absolute;left:clamp(20px,6vw,96px);top:calc(62vh + 70px);margin:0}
+#fin #etruck{display:none}#fin #endRoute,#fin #end a,#fin #end h2,#fin #thanks{display:none}
+/* the last words come out behind the big truck: each character shows once the truck's tail has passed it */
+#endWord{position:absolute;left:0;top:0;margin:0;font:900 clamp(64px,8.4vw,150px)/1 var(--sans,"Noto Sans TC",sans-serif);white-space:nowrap;color:var(--ink);letter-spacing:.02em}
+#endWord span{display:inline-block;opacity:0}
+#fin #thanks{position:absolute;left:clamp(20px,6vw,96px);top:calc(13vh + clamp(150px,19vw,250px));margin:0}
 #fin #end a{position:absolute;left:clamp(20px,6vw,96px);top:calc(62vh + 130px);margin:0;pointer-events:auto}
 /* the arrival: the truck, seen from above like on the route, drives along the five next stops; each lights as it gets there */
 #endRoute{position:relative;margin:56px 0 0;padding-top:58px;margin-right:max(0px,calc(max(130px,8vw) - clamp(20px,6vw,96px)))}
@@ -771,9 +821,10 @@ addEventListener('error',e=>{if(/content\.js/.test(e.filename||'')){const b=docu
  <h2 class="two"><span class="g" data-c="end.gray"></span><span class="b" data-c="end.black"></span></h2>
  <div id="endRoute"><div class="ln"><i></i></div><div id="etruck" aria-hidden="true"></div><ol id="endList"></ol></div>
  <p id="thanks" data-c="end.thanks"></p>
+ <p id="endWord" aria-hidden="true"></p>
  <a href="#top" id="endTop" data-c="end.link"></a>
 </div>
-  <div id="finTxt"><p class="kick" data-c="finale.kicker"></p><h2 class="two"><span class="g" data-c="finale.gray"></span><span class="b" data-c="finale.black"></span></h2></div>
+  <div id="finTxt"><p class="kick" data-c="finale.kicker"></p><h2 class="two"><span class="g" data-c="finale.gray"></span><span class="b" data-c="finale.black"></span></h2><p class="ft" data-c="finale.text"></p></div>
  </div>
 </section>
 
@@ -847,7 +898,7 @@ if(C.end)$('endList').innerHTML=(C.end.list||[]).map(x=>'<li>'+x+'</li>').join('
 // judgement: one case at a time. Each case has two beats, what was asked (表面) and what was really going on (真正);
 // the text builds up on the left while a small demo on the right acts it out. → / a click on the stage moves one beat.
 const JC=(C.judge&&C.judge.cards)||[];
-const J={c:0,p:1};   // each case opens already showing both halves (what was asked, and what was really going on)
+const J={c:0,p:0};   // each case opens on what was asked (with its flow); one press flips it to what I actually did
 $('jtabs').innerHTML=JC.map((c,i)=>'<button type="button" role="tab" data-i="'+i+'"><b>0'+(i+1)+'</b>'+c[0]+'</button>').join('');
 const jTabs=[...$('jtabs').children];
 const st=(i,h)=>'<div class="st" style="--i:'+i+'">'+h+'</div>';
@@ -878,6 +929,22 @@ const DEMO={
      +st(3,'<p class="okj">看起來很完整 ✓</p>')
   : '<p class="dk">逐條對回資料來源</p><div class="doc chk">'+items+'<i class="scan"></i></div>'
      +st(3.2,'<p class="log"><b>判斷</b>先懂業務場景，再確認需求正確、必要</p>')},
+ // 表面: a ticket that is only text, and the questions that bounce back and forth.
+ // 真正: the same ticket with a flow and a demo you can click; the engineer sees the goal, the bouncing mostly stops
+ proto:p=>{const tk=(on)=>'<div class="tkt'+(on?' on':'')+'"><p class="th">工單 · 檔期管理</p>'
+   +['業務場景','系統需求','預期結果'].map((h,i)=>'<div class="sec"><b>'+h+'</b><i style="width:'+[92,80,70][i]+'%"></i><i style="width:'+[64,88,52][i]+'%"></i></div>').join('')
+   +(on?'<div class="att">'+st(1,'<span class="atc"><em>附件</em>流程圖</span>')+st(1.4,'<span class="atc y"><em>附件</em>可操作 Demo</span>')+'</div>':'')+'</div>';
+  return p===0
+  ? '<p class="dk">原本：只有文字的工單</p><div class="pp">'+st(0,tk(0))
+     +'<div class="qa">'+st(1,'<p class="bub eng">這個欄位要放哪裡？</p>')+st(1.8,'<p class="bub me">我畫給你看…</p>')+st(2.6,'<p class="bub eng">上線後採購說不是這樣</p>')+'</div></div>'
+     +st(3.6,'<p class="warn"><span class="q">↻</span><span>來回確認、上線後再改</span></p>')
+  : '<p class="dk">現在：工單附上可操作的 Demo</p>'
+     +st(0,'<div class="tstrip"><b>工單 · 檔期管理</b><span class="atc"><em>附件</em>流程圖</span><span class="atc y"><em>附件</em>可操作 Demo</span></div>')
+     +st(.7,winI('Demo · 檔期管理','<div class="mini"><div class="mf"><span>負責人</span>'+['全部','小王','小李','未指派'].map((o,k)=>'<button type="button" data-ow="'+o+'"'+(k?'':' class="on"')+'>'+o+'</button>').join('')+'</div>'
+       +'<table><thead><tr><th>商品</th><th>負責人</th><th>備貨起日</th><th>額外備貨</th></tr></thead><tbody>'
+       +[['商品 A','小王','12/18','220'],['商品 B','小李','12/20','80'],['商品 C','小王','—','—'],['商品 D','未指派','—','—'],['商品 E','小李','12/22','150']].map(r=>'<tr data-o="'+r[1]+'"><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')
+       +'</tbody></table><p class="mn">點上面的負責人試試看</p></div>','md demo'))
+     +st(2,'<p class="log"><b>結果</b>工程師一看就懂目標，來回確認和後續調整都大幅減少</p>')},
  // 表面: the features are all ticked.  真正: after launch, orders still go the old way (sheets, phone calls) before moving over.
  habit:p=>p===0
   ? '<p class="dk">功能開發</p>'+st(0,winI('TMS 3.0 · 功能清單',['建單','排趟次','驗收','出車','回單'].map((t,i)=>'<div class="tk" style="--i:'+(i*.3)+'"><i>✓</i>'+t+'</div>').join('')+'<div class="prog"><i></i></div>','md'))
@@ -888,16 +955,28 @@ const DEMO={
 };
 // on wide screens the demo panel runs the full height of the section, so its drawing is scaled up to fill it
 function fitJdemo(){const d=$('jdemo'),j=d&&d.querySelector('.jin');if(!j)return;j.style.zoom=1;if(innerWidth<821)return;
- const cs=getComputedStyle(d),aw=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=innerHeight*.8-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+ const cs=getComputedStyle(d),aw=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=Math.min(innerHeight*.8,innerHeight-Math.max(0,d.getBoundingClientRect().top-($('judge').getBoundingClientRect().top))-(innerHeight-$('judge').clientHeight)-24)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
  let lo=1,hi=j.querySelector(".lanes")?Math.max(1,aw/460):1.9;for(let k=0;k<9;k++){const m=(lo+hi)/2;j.style.zoom=m;const r=j.getBoundingClientRect();if(r.height<=ah&&j.scrollWidth<=j.clientWidth+1&&r.width<=aw+1)lo=m;else hi=m}j.style.zoom=lo.toFixed(3)}
 function drawJudge(){const c=JC[J.c];if(!c)return;
  jTabs.forEach((b,i)=>{b.classList.toggle('on',i===J.c);b.setAttribute('aria-selected',i===J.c)});
- $('jtxt').innerHTML='<div class="jb"><i>'+c[1]+'</i><p>'+c[2]+'</p></div>'+(J.p?'<div class="jb tr"><i>'+c[3]+'</i><p>'+c[4]+'</p></div>':'<div class="jb ph" aria-hidden="true"><i>'+c[3]+'</i><span class="bl"></span><span class="bl"></span><span class="bl"></span></div>');
- const d=$('jdemo');d.className='d-'+c[5]+' p'+J.p;d.innerHTML='<div class="jin">'+(DEMO[c[5]]||(()=>''))(J.p)+'</div>';fitJdemo();
+ $('jtxt').innerHTML=(c[6]?'<div class="jl"><b>0'+(J.c+1)+'</b><h3>'+c[6]+'</h3></div>':'')+'<div class="jb"><i>'+c[1]+'</i><p>'+c[2]+'</p></div>'+(J.p?'<div class="jb tr"><i>'+c[3]+'</i><p>'+c[4]+'</p></div>':'');
+ const d=$('jdemo');d.className='d-'+c[5]+' p'+J.p;d.innerHTML='<div class="jin">'+(DEMO[c[5]]||(()=>''))(J.p)+'</div>';fitJdemo();miniRun();
  // each order queues up at the end of its own lane, one behind the other
  const ln=d.querySelector('.lanes');if(ln){const W=ln.clientWidth,k={o:0,n:0};d.querySelectorAll('.od').forEach(o=>{const t=o.classList.contains('n')?'n':'o';o.style.setProperty('--tx',(W-180-30-k[t]++*22)+'px')})}}
-function jMove(dir){const n=J.c+dir;if(n<0||n>JC.length-1)return false;J.c=n;J.p=1;drawJudge();return true}
-jTabs.forEach(b=>b.addEventListener('click',()=>{J.c=+b.dataset.i;J.p=1;drawJudge()}));
+function jMove(dir){
+ if(dir>0){if(!J.p){J.p=1}else{if(J.c>=JC.length-1)return false;J.c++;J.p=0}}
+ else{if(J.p){J.p=0}else{if(J.c<=0)return false;J.c--;J.p=1}}
+ drawJudge();return true}
+let miniT=null;const miniPick=o=>{const d=$('jdemo');
+ // the demo keeps the height of the full table, so filtering never moves the 結果 line below it
+ {const m=d.querySelector('.mini');if(m&&!d.querySelector('tr[data-o].off')&&m.offsetHeight)m.style.minHeight=m.offsetHeight+'px'}d.querySelectorAll('[data-ow]').forEach(b=>b.classList.toggle('on',b.dataset.ow===o));
+ d.querySelectorAll('tr[data-o]').forEach(r=>r.classList.toggle('off',o!=='全部'&&r.dataset.o!==o))};
+const miniRun=()=>{clearInterval(miniT);miniT=null;if(!$('jdemo').querySelector('.mini'))return;const seq=['全部','小王','小李','未指派'];let k=0;
+ miniT=setInterval(()=>{if(!$('jdemo').querySelector('.mini')){clearInterval(miniT);return}k=(k+1)%seq.length;miniPick(seq[k])},1800)};
+$('jdemo').addEventListener('click',e=>{const b=e.target.closest('[data-ow]');if(!b)return;e.stopPropagation();clearInterval(miniT);miniPick(b.dataset.ow)});
+// a click on the stage flips the case too (and only within the case: it never leaves the section)
+$('jstage').addEventListener('click',e=>{if(e.target.closest('#jtabs'))return;if(!J.p){J.p=1;drawJudge()}});
+jTabs.forEach(b=>b.addEventListener('click',()=>{J.c=+b.dataset.i;J.p=0;drawJudge()}));
 drawJudge();
 const secs=[...document.querySelectorAll('section')];
 const prog=el=>cl((scrollY-el.offsetTop)/Math.max(1,el.offsetHeight-innerHeight));
@@ -911,8 +990,20 @@ const wheelS=(x,y,r)=>'<g transform="translate('+x+','+y+')"><circle r="'+r+'" f
 // cardboard box, front face: 130 x 110, drawn from its top-left corner
 // the carton's colours, in one place (kraft was #C9A27A / #B48C63 / #DDBD95 / #3b2a1a)
 const BOXC={body:'#D5D5D5',top:'#C2C2C2',tape:'#E6E6E4',ink:'#0b0b0b'};
+// handling marks on the box's lower left: 物品怕濕, 此面朝上, 防日曬. Drawn as vectors (no images), so they stay sharp
+// however far the box zooms in. They sit where the intro has room under the name, so the zoom simply grows them.
+const MK=(()=>{const T=[4,21,38],Y=64,el=[],tx=[];
+ T.forEach((x,i)=>{el.push({d:'M'+(x+1.6)+' '+Y+'h10.8a1.6 1.6 0 0 1 1.6 1.6v10.8a1.6 1.6 0 0 1-1.6 1.6h-10.8a1.6 1.6 0 0 1-1.6-1.6v-10.8a1.6 1.6 0 0 1 1.6-1.6z',s:.8});
+  if(i===0){el.push({d:'M'+(x+2)+' 72a5 4.6 0 0 1 10 0z',f:1},{d:'M'+(x+7)+' 72v3.6a1.1 1.1 0 0 1-2.2 0',s:.8});
+   [3,5,7,9,11].forEach((dx,k)=>el.push({d:'M'+(x+dx)+' '+(k%2?65.4:66.2)+'v1.2',s:.6}))}
+  if(i===1){[4.6,9.4].forEach(c=>el.push({d:'M'+(x+c)+' 65.6l2.2 3h-1.4v5.6h-1.6v-5.6h-1.4z',f:1}));el.push({d:'M'+(x+2.4)+' 75.6h9.2v1.2h-9.2z',f:1})}
+  if(i===2){el.push({d:'M'+(x+9.2)+' 71a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0z',f:1});
+   for(let k=0;k<8;k++){const a=k*Math.PI/4,c=Math.cos(a),sn=Math.sin(a);el.push({d:'M'+(x+7+c*3.2).toFixed(2)+' '+(71+sn*3.2).toFixed(2)+'L'+(x+7+c*4.6).toFixed(2)+' '+(71+sn*4.6).toFixed(2),s:.6})}}
+  tx.push({t:['物品怕濕','此面朝上','防日曬'][i],x:x+7,y:82.6})});
+ return {el,tx,svg:el.map(e=>'<path d="'+e.d+'"'+(e.f?' fill="'+BOXC.ink+'" stroke="none"':' fill="none" stroke="'+BOXC.ink+'" stroke-width="'+e.s+'"')+'/>').join('')
+  +tx.map(t=>'<text x="'+t.x+'" y="'+t.y+'" text-anchor="middle" font-size="3.1" font-weight="800" fill="'+BOXC.ink+'" font-family="Noto Sans TC,sans-serif">'+t.t+'</text>').join('')}})();
 const boxFront=()=>R_(0,0,130,110,BOXC.body)+R_(0,0,130,7,BOXC.top)+R_(0,22,130,9,BOXC.tape)+
- '<path d="M16 64v-20m-6 7 6-7 6 7M32 64v-20m-6 7 6-7 6 7" stroke="'+BOXC.ink+'" stroke-width="3" fill="none"/>'+
+ '<g id="harr">'+MK.svg+'</g>'+
  R_(62,62,56,34,'#fff')+R_(62,62,56,6,'#FAF054')+R_(68,74,34,3,'#111')+R_(68,81,42,3,'#111')+R_(68,88,26,3,'#111');
 // side face: 110 x 110
 const boxSide=()=>R_(0,0,110,110,'#B89068')+R_(0,0,110,7,'#A47C55')+R_(0,22,110,9,'#CDAE87')+R_(38,44,34,12,'#7a5a3a','rx="6"')+
@@ -921,7 +1012,7 @@ const boxSide=()=>R_(0,0,110,110,'#B89068')+R_(0,0,110,7,'#A47C55')+R_(0,22,110,
 const palletS=()=>R_(0,0,150,6,'#B98552')+R_(0,6,18,11,'#9C6B3F')+R_(66,6,18,11,'#9C6B3F')+R_(132,6,18,11,'#9C6B3F')+R_(0,17,150,5,'#B98552');
 // opening illustration: the box on its pallet
 const heroLabel='<rect id="hlab" x="58" y="30" width="56" height="72" fill="none"/>';
-$('heroArt').innerHTML='<g id="hext" opacity="0" transform="translate(0,-132)">'+R_(-420,-420,970,530,BOXC.body)+R_(-420,0,970,7,BOXC.top)+R_(-420,22,970,9,BOXC.tape)+'</g><g transform="translate(0,-132)">'+boxFront().replace(/<rect x="62"[^>]*\/>.*$/,'').replace('<path d="M16','<path id="harr" d="M16')+heroLabel+'</g><g transform="translate(-10,-22)">'+palletS()+'</g>'+R_(-20,0,190,3,'#0b0b0b');
+$('heroArt').innerHTML='<g id="hext" opacity="0" transform="translate(0,-132)">'+R_(-420,-420,970,530,BOXC.body)+R_(-420,0,970,7,BOXC.top)+R_(-420,22,970,9,BOXC.tape)+'</g><g transform="translate(0,-132)">'+boxFront().replace(/<rect x="62"[^>]*\/>.*$/,'')+heroLabel+'</g><g transform="translate(-10,-22)">'+palletS()+'</g>'+R_(-20,0,190,3,'#0b0b0b');
 
 /* ---------- 01 the hero box: zoom into its waybill, the intro is that waybill ----------
    The box stays as the background; the 3D label at the start of the trip is the same waybill. */
@@ -942,11 +1033,18 @@ function drawHero(p){
  art.style.transform='translate('+(px-A.left-sc*lx).toFixed(2)+'px,'+(py-A.top-sc*ly).toFixed(2)+'px) scale('+sc.toFixed(4)+')';
  // the waybill is the label: the same element the whole way, pinned to the label's corner and scaled with the box
  const mz=parseFloat(me.style.zoom)||1;wb.style.transform='translate('+((px-B.left)/mz).toFixed(2)+'px,'+((py-B.top)/mz).toFixed(2)+'px) scale('+(L.width*sc/B.width).toFixed(4)+')';
- $('harr').style.opacity=(1-sst(.2,.32,p)*(1-sst(.72,.84,p))).toFixed(3);
+ $('harr').style.opacity=innerWidth<821?(1-sst(.2,.32,p)*(1-sst(.72,.84,p))).toFixed(3):'1';
  // the box's own surface carries on past its edges while you are close; it lets go as the camera pulls back
  $('hext').setAttribute('opacity',(sst(.18,.3,p)*(1-sst(.62,.76,p))).toFixed(3));
  $('hfloor').style.top=(lay.ph?47:60)+'%';
  const t=1-sst(.02,.16,p);document.querySelectorAll('#heroGrid>div,#heroGrid .bw').forEach(el=>el.style.opacity=t.toFixed(3));
+ // the name sits above the box's handling marks once they have grown in: where the waybill is tall the marks land
+ // higher, so the name block lifts just enough to clear them (the phone layout lets the marks go instead)
+ if(innerWidth>=821){txt.style.transform='none';const mt=B.top+(64-30)*B.width/56,tb=txt.getBoundingClientRect().bottom,
+  dy=Math.min(0,mt-Math.max(24,H*.035)-tb),
+  // and it starts where the marks start, so the name and the marks share one left edge
+  dx=B.left+(4-58)*B.width/56-txt.getBoundingClientRect().left;
+  txt.style.transform='translate('+(dx/mz).toFixed(1)+'px,'+(dy/mz).toFixed(1)+'px)'}else txt.style.transform='none';
  const a=sst(.29,.36,p)*(1-sst(.56,.62,p));txt.style.opacity=a.toFixed(3);me.style.pointerEvents=a>.5?'auto':'none';reveal(txt.querySelector('h2'),a>.3);
  // the barcode is scanned by hand (→ or a click on it) once the waybill fills the screen; leaving the card resets it
  const bc=wb.querySelector('.bc'),sc0=bc.classList.contains('scan');wbP=p;
@@ -1090,7 +1188,7 @@ try{
   wb.style.transform=keep[0];rows.forEach((r,i)=>r.style.transform=keep[i+1])};
  // every face of the 3D carton is the 2D box's front, at 8px per unit, waybill label included
  const paintCarton=(g,w,h)=>{const k=8;g.fillStyle=BOXC.body;g.fillRect(0,0,w,h);g.fillStyle=BOXC.top;g.fillRect(0,0,w,7*k);g.fillStyle=BOXC.tape;g.fillRect(0,22*k,w,9*k);
-  g.strokeStyle=BOXC.ink;g.lineWidth=3*k;g.lineCap='butt';[16,32].forEach(x=>{g.beginPath();g.moveTo(x*k,64*k);g.lineTo(x*k,44*k);g.moveTo((x-6)*k,51*k);g.lineTo(x*k,44*k);g.lineTo((x+6)*k,51*k);g.stroke()});
+  g.save();g.scale(k,k);g.fillStyle=g.strokeStyle=BOXC.ink;MK.el.forEach(e=>{const P=new Path2D(e.d);if(e.f)g.fill(P);else{g.lineWidth=e.s;g.stroke(P)}});g.textAlign='center';g.font='800 3.1px "Noto Sans TC",sans-serif';MK.tx.forEach(t=>g.fillText(t.t,t.x,t.y));g.restore();
   const wbE=document.querySelector('#me .wb'),wr=wbE&&wbE.offsetWidth?wbE.offsetHeight/wbE.offsetWidth:1.1;
   paintLabel(g,58*k,30*k,56*k,Math.min(76,56*wr)*k)};
  const cartonSide=tex(1040,880,paintCarton);
@@ -1354,7 +1452,7 @@ try{
    g.visible=true;place3(g,q=>h.p.at(q),sv);g.scale.setScalar(sc*.8*on*edge)}};
  const convoy=f=>DMAX*lin(f,[[.16,0],[.3,.05],[.5,.24],[.65,.5],[.8,.83],[.95,1]]);   // pulls away smoothly, no stall once the slip is home
  // the hero truck turns off into Yangmei while the camera pulls back to the warehouse
- const heroLen=spur.len-60,heroRun=f=>{const s0=truckS(1)-SPUR0;return mix(s0,heroLen,sst(0,.12,f))};
+ const heroLen=spur.len-60,heroRun=f=>{const s0=truckS(1)-SPUR0,P=.07*(heroLen-s0);return f<=.0002?s0+P*(T3.pre||0):mix(s0+P,heroLen,sst(0,.12,f))};
  // seen from afar, every truck grows a little so it still reads as a truck on the map
  const mapScale=f=>mix(1,6.5,sst(.81,.94,f));
  // finale time: the first .45 belongs to the return slip; the fleet and the map run on FM(f), which waits till then
@@ -1374,11 +1472,13 @@ try{
   const q=[{x:parked.x,y:3.5,z:parked.z},{x:parked.x,y:12,z:parked.z}],D={x:-22,z:-8};
   for(let i=1;i<=10;i++){const t=i/10;q.push({x:mix(parked.x,D.x,t),y:12,z:mix(parked.z,D.z,t)})}
   q.push({x:-28,y:4,z:-10});return mkPath(q)})();
- const slipE=f=>sst(.08,.26,f),slipAt=f=>slipPath.at(slipPath.len*slipE(f));
+ const slipE=f=>{const t=cl((f-.06)/.15);return t<.5?16*t**5:1-(-2*t+2)**5/2},slipAt=f=>slipPath.at(slipPath.len*slipE(f));
  const signMats=signs.map(o=>{o.m.material.transparent=true;return o.m.material});
  asph.transparent=true;paint.transparent=true;
- const lead=fleet.reduce((a,t)=>t.base>a.base?t:a,fleet[0]);
- {const hp=lead.h.p,e=Math.min(hp.len,LEAD+520),PFh=v=>hp.at(v);
+ // the camera locks onto the last truck out: by the time it is picked it is already on the street running right,
+ // so it simply drives on into the last page (the front truck has turned down and would have to turn back)
+ const front=fleet.reduce((a,t)=>t.base>a.base?t:a,fleet[0]),lead=fleet.reduce((a,t)=>t.base<a.base?t:a,fleet[0]);
+ {const hp=front.h.p,e=Math.min(hp.len,LEAD+520),PFh=v=>hp.at(v);
   ribbonOn(PFh,0,e,-4.6,4.6,.022,asph);
   // and the stretch from each ramp's foot to the street: wherever a truck is back on the ground before the street, pave it
   [fleet.find(t=>t.ramp===rampR),fleet.find(t=>t.ramp===rampL)].filter(Boolean).forEach(t=>{const PF=posFn(t),v1=SC-LEAD;let v0=t.sm-t.ramp.len;
@@ -1386,35 +1486,44 @@ try{
    if(v1-v0>2){const Pa=v=>{const q=PF(v),w=PF(v+1);return{x:q.x,z:q.z,a:Math.atan2(w.z-q.z,w.x-q.x)}};
     ribbonOn(Pa,v0,v1,-4.6,4.6,.021,asph);ribbonOn(Pa,v0,v1,4.1,4.25,.031,paint);ribbonOn(Pa,v0,v1,-4.25,-4.1,.031,paint)}});ribbonOn(PFh,0,e,4.1,4.25,.032,paint);ribbonOn(PFh,0,e,-4.25,-4.1,.032,paint);ribbonOn(PFh,0,e,-.11,.11,.033,dashM,[2.4,2.6])}
  T3.leadRoof=()=>{const v=new THREE.Vector3(.6,BY0+BH,0);lead.g.localToWorld(v);return{p:v,ha:-lead.g.rotation.y}};
- // finale beats (f0): slip home .04-.28, fleet out .28-.5, camera comes down over the lead truck .5-.64, last page .64-1
- const FD=[[0,0],[.28,.16],[.5,.42],[.64,.52]],EN=.64,DUM=new THREE.Object3D();let endPose=null;
+ // finale beats (f0): slip home .06-.21 (boost), fleet out .17-.47, camera comes down over the lead truck .5-.64, last page .64-1
+ const FD=[[0,0],[.17,.16],[.3,.5],[.47,.58],[.64,.62]],EN=.64,DUM=new THREE.Object3D();let endPose=null;
  // at EN the lead truck leaves its road on its own: a quarter turn until it runs straight across the screen (left to right),
  // then straight on along the last page's route line. S0 = where the turn ends = the page's left slot
- const getEnd=()=>{if(!endPose){const s0=lead.base+convoy(lin(EN,FD)),PF=posFn(lead),c=T3.endCam(),q=[];place3(DUM,PF,s0);
+ const RUN=30,FS=.17,FST=EN+.48*(1-EN);let DRV=null;
+ const drive=f0=>{if(!DRV){const D=convoy(lin(EN,FD)),T=D+RUN,V1=finV(FS),Vs=finV(FST),uE=(finV(EN)-V1)/(Vs-V1),a=.15,k=(1-uE)**2;
+   const b=Math.max(1-uE,((2-a)-Math.sqrt(Math.max(0,(2-a)**2-4*T*k/RUN)))/2),vm=T/(1-a/2-b/2);DRV={V1,Vs,a,b,vm,D}}
+  const {V1,Vs,a,b,vm}=DRV,u=cl((finV(Math.min(f0,FST))-V1)/(Vs-V1)),c=1-b;
+  return u<a?vm*u*u/(2*a):u<c?vm*(a/2+u-a):vm*(a/2+c-a+(u-c)-(u-c)**2/(2*b))};
+ const getEnd=()=>{if(!endPose){drive(0);const s0=lead.base+DRV.D,PF=posFn(lead),c=T3.endCam(),q=[];place3(DUM,PF,s0);
    // keep to its own road until the road runs across the screen (east or west) for a good stretch, then go straight on
-   const hd=v=>{const a=PF(v-2),b=PF(v+2);return Math.atan2(b.z-a.z,b.x-a.x)};let sH=s0+10,run=0;
-   for(let v=s0+4;v<s0+600;v+=1){if(Math.abs(Math.sin(hd(v)))<.03){if(++run>=14){sH=v-6;break}}else run=0}
+   const hd=v=>{const a=PF(v-2),b=PF(v+2);return Math.atan2(b.z-a.z,b.x-a.x)};const sH=s0+RUN;
    for(let v=s0-8;v<=sH;v+=1.5){const a=PF(v);q.push({x:a.x,y:0,z:a.z})}
    const S0=PF(sH),sg=Math.cos(hd(sH))<0?-1:1,haF=sg>0?0:Math.PI;
    for(let i=1;i<=30;i++)q.push({x:S0.x+sg*i*c.W*.05,y:0,z:S0.z});
    const path=mkPath(q),sTurn=path.len-1.5*c.W;endPose={p:DUM.position.clone(),ha:-DUM.rotation.y,haF,S0,sg,path,sTurn,c}}return endPose};
  T3.endPose=getEnd;
  // screen size of the world at the end camera (radius rEnd), for placing the truck in the page's left slot
- T3.endCam=()=>{const ph=innerWidth<821,r=fitR(ph?16:34,ph?30:18),t=Math.tan(cam.fov*Math.PI/360);return{r,W:2*r*t*cam.aspect,H:2*r*t}};
+ T3.endCam=()=>{const ph=innerWidth<821,r=fitR(ph?10:18,ph?18:10),t=Math.tan(cam.fov*Math.PI/360);return{r,W:2*r*t*cam.aspect,H:2*r*t}};
  const endPh=f0=>cl((f0-EN)/(1-EN));
+ // the big truck's tail and its middle height on screen, for the last words that follow it
+ T3.tailAt=()=>{const r=GLC.getBoundingClientRect(),a=new THREE.Vector3(-4.6,0,0),m=new THREE.Vector3(0,(BY0+BH)*.5,0);lead.g.localToWorld(a);lead.g.localToWorld(m);a.project(cam);m.project(cam);
+  return{x:r.left+(a.x+1)/2*r.width,y:r.top+(1-m.y)/2*r.height}};
  T3.noseX=()=>{const v=new THREE.Vector3(4.4,0,0);lead.g.localToWorld(v);v.project(cam);const r=GLC.getBoundingClientRect();return r.left+(v.x+1)/2*r.width};
  function updateFinale(f0){
   const f=FM(f0);
-  {const sv=sst(.04,.08,f0)*(1-sst(.25,.29,f0));slip.visible=sv>.002&&f0>0;if(slip.visible){const p=slipAt(f0);slip.position.set(p.x,p.y,p.z);slip.scale.setScalar(sv*(1+2.2*sst(.06,.26,f0)))}}
-  const d=convoy(lin(Math.min(f0,EN),FD)),sc=mapScale(f),E=endPh(f0);
+  {const sv=sst(.04,.08,f0)*(1-sst(.185,.212,f0));   // shrinks into the warehouse as it lands, then is gone
+ slip.visible=sv>.002&&f0>0;if(slip.visible){const p=slipAt(f0);slip.position.set(p.x,p.y,p.z);slip.scale.setScalar(sv*(1+2.2*sst(.06,.26,f0)))}}
+  const d=Math.min(drive(f0),drive(EN)),sc=mapScale(f),E=endPh(f0);
   // the fleet gets well out; the map itself never opens (f stays under .55)
   fleet.forEach(t=>{t.g.visible=f>.001;if(t.g.visible){place3(t.g,posFn(t),t.base+d);t.g.scale.setScalar(sc)}});
   trafficAt(performance.now()/1000,f,sc,d);
   if(E>0){const P=getEnd(),c=P.c,s0=8;
    // a little more road, the turn, a breath in the left slot, then nose from 15% to 92% and on off the right edge
-   const s=lin(E,[[0,s0],[.3,P.sTurn],[.48,P.sTurn],[.9,P.sTurn+.77*c.W],[1,P.sTurn+1.15*c.W]]);
+   const s=E<=.48?s0+drive(f0)-DRV.D:lin(E,[[.48,P.sTurn],[.9,P.sTurn+.77*c.W],[1,P.sTurn+1.15*c.W]]);
    place3(lead.g,q=>P.path.at(q),s);lead.g.scale.setScalar(1);
-   fleet.forEach(t=>{if(t!==lead)t.g.visible=E<.25})}
+   // the others keep driving at the lead's pace (so it never runs into one that has stopped) and shrink away as the page comes
+   const dd=drive(f0);fleet.forEach(t=>{if(t===lead)return;const k=1-sst(0,.1,E);t.g.visible=k>.01;if(t.g.visible){place3(t.g,posFn(t),t.base+dd);t.g.scale.setScalar(sc*k)}})}
   TRK.scale.setScalar(f0>0?sc:1);
   const lines=sst(.6,.8,f),wide=sst(.72,.82,f),sea=sst(.58,.8,f),gone=1;thinM.opacity=lines*(1-wide);wideM.opacity=wide;caseM.opacity=sst(.8,.88,f);outM.opacity=caseM.opacity;asph.opacity=(1-lines)*gone;paint.opacity=(1-lines)*gone;
   fwM.opacity=sea;fwLbl.material.opacity=sst(.72,.86,f);
@@ -1436,14 +1545,18 @@ try{
  T3.truckS=truckS;
  // screen x of the road's right edge beside the truck, so panels on the right never cover the road
  // screen x of the road's two edges (tarmac), for the terminal that turns into this road
+ // the straight's yellow dashes on screen: one dash's top and bottom and the spacing, for the 2D road the terminal becomes
+ T3.dashY=()=>{const r=GLC.getBoundingClientRect(),sy=z=>{const v=new THREE.Vector3(XA+RR,.03,z+runDash.position.z).project(cam);return r.top+(1-v.y)/2*r.height};
+  const k=Math.floor((TRK.position.z-RR-DP)/DP),z0=RR+DP+k*DP,a=sy(z0),b=sy(z0+DASH[0]),c=sy(z0+DP);
+  return {y:Math.min(a,b),len:Math.abs(b-a),per:Math.abs(c-a)}};
  T3.roadSpan=()=>{const r=GLC.getBoundingClientRect(),sx=x=>{const v=new THREE.Vector3(x,0,TRK.position.z).project(cam);return r.left+(v.x+1)/2*r.width};return [sx(XA+RR-4.8),sx(XA+RR+4.8)]};
  T3.roadLeftX=()=>{const v=new THREE.Vector3(XA+RR-4.8,0,TRK.position.z).project(cam),r=GLC.getBoundingClientRect();return r.left+(v.x+1)/2*r.width};
  T3.roadRightX=()=>{const v=new THREE.Vector3(XA+RR+4.8,0,TRK.position.z).project(cam),r=GLC.getBoundingClientRect();return r.left+(v.x+1)/2*r.width};
  T3.stopU=stopS.map(s=>{let a=.7,b=1;for(let k=0;k<40;k++){const m=(a+b)/2;if(truckS(m)<s)a=m;else b=m}return b+.002});
- const forkX=u=>key(u,[[0,-27],[.1,-27],[.16,PALLET0-.85],[.18,PALLET0-.85],[.25,BX0-.25],[.27,BX0-.25],[.32,-24],[1,-24]]);
+ const forkX=u=>key(u,[[0,-27],[.1,-27],[.16,PALLET0-.85],[.18,PALLET0-.85],[.25,BX0-.25],[.27,BX0-.25],[.32,-24],[.42,-80],[1,-80]]);   // after loading it backs away and keeps going, out of the shot before the warehouse is seen
  const forkY=u=>key(u,[[0,0],[.16,0],[.19,.45],[.21,BY0+.38],[.25,BY0+.38],[.26,BY0+.29],[.27,BY0+.2],[1,BY0+.2]]);
  function updateScene(u,f=0){
-  const fx=forkX(u),fy=forkY(u);F.position.set(fx,0,0);FC.position.y=fy;fWheels.forEach(w=>w.rotation.z=-fx/.33);
+  const fx=forkX(u),fy=forkY(u);F.position.set(fx,0,0);F.visible=u<.42;FC.position.y=fy;fWheels.forEach(w=>w.rotation.z=-fx/.33);
   let tr;if(f>0){place3(TRK,q=>spur.at(q),heroRun(f));tr={x:TRK.position.x,z:TRK.position.z,ha:-TRK.rotation.y}}else{tr=placeTruck(truckS(u));TRK.rotation.z=0}tWheels.forEach(w=>w.rotation.z=-truckS(u)/.5);
   // the pallet rides the forks, then stays inside the truck: reparented once, never copied
   if(u<.265){if(PB.parent!==S)S.add(PB);const held=u>=.17;PB.position.set(held?fx+.85:PALLET0,held?Math.max(0,fy-.08):0,0);PB.rotation.set(0,0,0)}
@@ -1456,7 +1569,7 @@ try{
   // the road keeps running on the straight, until the last stop is delivered
   const now=performance.now(),dt=Math.min(.1,(now-runT)/1000);runT=now;
   const run=f>0?0:sst(.72,.76,u)*(1-sst(0,.02,u-T3.stopU[T3.stopU.length-1]));T3.run=run;
-  runPos=(runPos+dt*9*run)%DP;runDash.position.z=f>0?0:-runPos;
+  runPos=(runPos+dt*9*run)%DP;runDash.position.z=(f>0||T3.finOn)?0:-runPos;
   return tr}
 
  /* ---------- updateCameraByProgress: the only place the camera is set ----------
@@ -1540,7 +1653,7 @@ const PH=HERO_VH/(HERO_VH+STORY_VH);
 // (slip already home, fleet still slow) costs less scroll than the rest, so the motion never seems to stall.
 const FIN_VH=560,KT=1;                                   // the finale now has its own section near the end (#fin)
 $('fin').style.height=(100+FIN_VH)+'vh';
-const FR=[0,1],FCOST=[1],FV=FR.map((_,i)=>FR.slice(0,i).reduce((s,_r,j)=>s+(FR[j+1]-FR[j])*FCOST[j],0));{const t=FV[FV.length-1];FV.forEach((v,i)=>FV[i]=v/t)}
+const FR=[0,.5,1],FCOST=[1,.55],FV=FR.map((_,i)=>FR.slice(0,i).reduce((s,_r,j)=>s+(FR[j+1]-FR[j])*FCOST[j],0));{const t=FV[FV.length-1];FV.forEach((v,i)=>FV[i]=v/t)}
 const finF=v=>pw(cl(v),FV,FR),finV=f=>pw(cl(f),FR,FV);
 $('trip').style.height=(100+HERO_VH+STORY_VH).toFixed(1)+'vh';
 const pw=(x,A,B)=>{for(let i=1;i<A.length;i++)if(x<=A[i])return mix(B[i-1],B[i],(x-A[i-1])/(A[i]-A[i-1]));return B[B.length-1]};
@@ -1581,8 +1694,12 @@ const SCR={
  '回單':{n:'已回單報表下載',b:'<div class="files"><div class="file"><i></i><span>已回單報表.xlsx</span></div></div><div class="cnt" style="margin-top:10px">一整個月擠在一個檔，欄位和舊系統對不上</div>',
   a:'<div class="files"><div class="file zip"><i></i><span>已回單_12月.zip</span></div><div class="file sub"><i></i><span>12-01.xlsx</span></div><div class="file sub"><i></i><span>12-02.xlsx</span></div><div class="file sub"><i></i><span>12-03.xlsx</span></div></div><div class="pin" style="margin-top:8px">欄位順序與舊系統一致</div>'}};
 // 採購 has no screen in v1; a small one from the same case (MOQ blocks the suggested order, then the rule lets it through)
+// 採購: MOQ blocks the suggested order, then the rule lets it through
 SCR['採購']={n:'請購單送出',b:'<table class="t"><tr><th>品項</th><th class="n">建議量</th><th class="n">MOQ</th><th class="n">請購量</th></tr><tr><td>冷門商品</td><td class="n">2</td><td class="n">10</td><td class="n">10</td></tr></table><ul class="chk" style="margin-top:10px"><li><i class="x">✕</i><span>超過建議量 2 倍</span><span class="badge bad">送主管審核</span></li><li><i class="x">✕</i><span>預計供貨天數超標</span><span class="badge bad">送主管審核</span></li></ul>',
  a:'<table class="t"><tr><th>品項</th><th class="n">建議量</th><th class="n">MOQ</th><th class="n">請購量</th></tr><tr><td>冷門商品</td><td class="n">2</td><td class="n">10</td><td class="n">10</td></tr></table><ul class="chk" style="margin-top:10px"><li><i class="y">✓</i><span>MOQ 造成的超量，不算異常</span><span class="badge ok">可以送出</span></li></ul>'};
+// 補貨: the light legend went from five lines of formula text to one scale of days
+SCR['補貨']={n:'請購建議 · 燈號說明',b:'<div class="ltip"><p><i class="ld" style="background:#d8433b"></i>紅燈（急需補貨：庫存＋在途 可覆蓋 &lt; 緊急燈號天數）</p><p><i class="ld" style="background:#e6b422"></i>黃燈（需注意：覆蓋介於 緊急～需補貨燈號天數）</p><p><i class="ld" style="background:#3aa655"></i>綠燈（覆蓋 ≥ 需補貨燈號天數，庫存充足）</p><p><i class="ld" style="background:#e8892b"></i>尚未設定警示天數（請先設定緊急／需補貨／備貨天數）</p><p><i class="ld" style="background:#e6e6e6"></i>無此商品需求預測，無法評估補貨</p></div>',
+ a:'<div class="lscale"><b>庫存（含在途）可覆蓋天數</b><div class="lchips"><span class="r">急需補貨</span><span class="o">需注意</span><span class="g">庫存充足</span></div><div class="lbar"><i class="r"></i><i class="o"></i><i class="g"></i></div><div class="lmark"><span>緊急門檻</span><span>補貨門檻</span></div><p><span class="tag o">尚未設定</span>請先完成緊急、需補貨及備貨天數設定。</p><p><span class="tag">無法評估</span>缺少商品需求預測資料。</p></div>'};
 const SB=$('scrBox');let scrK=null,scrT=0,scrF=0;
 const scrAfter=on=>SB.classList.toggle('after',on);
 // shows once the truck stands at a stop that has a screen: before first, then after wipes over it
@@ -1603,7 +1720,10 @@ function scrPlace(){const key=innerWidth+'x'+innerHeight;if(scrPlace.k===key)ret
   if(innerWidth<821){rt.style.zoom='';rt.style.maxWidth='';rt.style.left=''}
   else if(room>=320){rt.style.zoom='';rt.style.maxWidth=Math.min(460,room)+'px';rt.style.left=''}
   else{const z=Math.max(.6,room/320);rt.style.zoom=z.toFixed(3);rt.style.maxWidth='320px';rt.style.left=(L/z).toFixed(1)+'px'}
-  rt.style.top=(($('top').getBoundingClientRect().bottom+12)/(parseFloat(rt.style.zoom)||1)).toFixed(1)+'px'}
+  rt.style.top=(($('top').getBoundingClientRect().bottom+12)/(parseFloat(rt.style.zoom)||1)).toFixed(1)+'px';
+  // the panel just got narrower or wider: fit the two-line title to the new width again, or its end gets cut off
+  const mw=rt.style.maxWidth+'|'+rt.style.zoom,h=rt.querySelector('h2.two'),over=h&&h.clientWidth&&[...h.querySelectorAll('.g,.b')].some(l=>l.scrollWidth>h.clientWidth+1);
+  if(rt.dataset.mw!==mw||over){rt.dataset.mw=mw;fitTwo()}}
  if(T3.roadRightX)scrPlace.k=key}
 function drawScr(u,show){const i=rtN-1,s=RTL[i]&&SCR[RTL[i][1]],k=show&&s?i:null;
  if(k===scrK)return;scrK=k;clearTimeout(scrT);
@@ -1641,12 +1761,18 @@ function drawTrip(qq){
  // all four go on together; each card's own 60 ms delay staggers them (whole group under 0.5 s)
  const cdOn=u>.39&&u<.5;document.querySelectorAll('.cd').forEach(el=>{if(el.classList.contains('on')!==cdOn)el.classList.toggle('on',cdOn)});
  const ro=sst(.66,.71,u)*(lay.ph?1-c.down:1)*(1-sst(0,.08,f));$('rtTxt').style.opacity=ro.toFixed(3);reveal($('rtTxt').querySelector('h2'),ro>.3);
+ // while the list is on screen, its two-line title must fit the panel's current width (the panel narrows to keep clear of the road)
+ if(ro>.01){const h=$('rtTxt').querySelector('h2.two');if(h&&h.clientWidth&&[...h.querySelectorAll('.g,.b')].some(l=>l.scrollWidth>h.clientWidth+1))fitTwo()}
  drawRtList(u);drawCap(u,hand,f);drawScr(u,u>.72&&ro>.5&&!lay.ph);   // stays up while the truck drives on, then flips to the next stop's screen
 }
 // the one 3D canvas goes wherever it is needed: the trip, or the finale near the end (they are never on screen together)
 function canvasTo(stick,before){if(GLC.parentNode!==stick){stick.insertBefore(GLC,before||stick.firstChild);if(T3.ok)T3.resize()}}
 function drawFin(v){if(!T3.ok)return;const f=finF(v);canvasTo($('fin').querySelector('.stick'),$('finTxt'));GLC.style.opacity=1;
- T3.render(1,0,Math.max(f,.0001));$('finTxt').style.opacity=0}
+ T3.render(1,0,Math.max(f,.0001));
+ // the stop where the fleet comes down the spiral ramps: a card (the warehouse visit) in the empty top-right corner
+ {const FT=$('finTxt'),o=sst(.2,.25,f)*(1-sst(.41,.435,f));
+  FT.style.opacity=o.toFixed(3);FT.style.visibility=o>.01?'':'hidden';
+  if(o>.01){const tb=$('top').getBoundingClientRect().bottom;FT.style.top=(tb+18)+'px';FT.style.bottom='auto';FT.style.right=Math.max(16,innerWidth*.03)+'px';FT.style.maxWidth=Math.min(380,innerWidth-32)+'px'}}}
 addEventListener('pagehide',()=>{if(T3.ok)T3.dispose()});
 
 /* ---------- the plain-language formula beside the first step: same numbers as the simulator ---------- */
@@ -1777,12 +1903,18 @@ $('barR').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('b
    as it leaves, every stop turns green, and the thank-you fades in. */
 function drawEnd(now){const F=$('fin'),el=$('end');if(!T3.ok||!T3.endPose){return}
  const f0=finF(cl(sm.fin)),E=cl((f0-.64)/.36),on=vis(F)&&E>.34;
- el.style.opacity=(on?sst(.36,.48,E):0).toFixed(3);el.style.visibility=on?'':'hidden';reveal(el.querySelector('h2'),on&&E>.4);
+ el.style.opacity=(on?sst(.4,.5,E):0).toFixed(3);el.style.visibility=on?'':'hidden';
+ // the words come out behind the truck: one character at a time, as its tail goes past
+ {const W=$('endWord'),txt=(C.end&&((C.end.gray||'')+(C.end.black||'')))||'';
+  if(W.dataset.t!==txt){W.dataset.t=txt;W.innerHTML=[...txt].map(ch=>'<span>'+ch+'</span>').join('')}
+  if(on&&T3.tailAt){const t=T3.tailAt(),ww=W.offsetWidth,wh=W.offsetHeight;W.style.left=Math.max(16,(innerWidth-ww)/2)+'px';W.style.top=(t.y-wh/2)+'px';
+   [...W.children].forEach(sp=>{const b=sp.getBoundingClientRect(),o=E>.985?1:sst(b.right-10,b.right+70,t.x);sp.style.opacity=o.toFixed(3)})}
+  else [...W.children].forEach(sp=>sp.style.opacity=0)}
  const route=$('endRoute'),R=route.getBoundingClientRect(),nx=on?T3.noseX():-1e4,x=cl((nx-R.left)/R.width);
  route.querySelector('.ln i').style.setProperty('--f',cl((x-.1)/.8).toFixed(4));
  const L=[...$('endList').children];L.forEach((li,i)=>li.classList.toggle('on',x>=(i+.5)/L.length-.002));
- $('endList').classList.toggle('go',E>.86);$('thanks').classList.toggle('on',E>.88);
- setBarEnd(E>.92)}
+ $('endList').classList.toggle('go',E>.86);$('thanks').classList.toggle('on',E>.93);
+ setBarEnd(false)}
 
 /* ---------- stats count up with scroll ---------- */
 const stats=[...document.querySelectorAll('#statBox .big b')];
@@ -1803,9 +1935,9 @@ const AGL=(C.agent&&C.agent.lines)||[],agS={t0:-1,n:-1};
 function drawAgent(now){const r=$('term').getBoundingClientRect(),H=Math.min(r.height,innerHeight)||1,
   seen=cl((Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/H);
  if(agS.t0<0&&seen>=.6&&parseFloat($('term').style.opacity||'1')>.98)agS.t0=now;   // types only once the squares have built it
- // each line: the prompt, then 55 ms a character, then a 450 ms pause before the next
+ // each line: the prompt, then 22 ms a character, then a 250 ms pause before the next
  let left=agS.t0<0?0:reduce?1e9:now-agS.t0,out='',n=0;
- for(const ln of AGL){if(left<=0)break;const c=Math.min(ln.length,Math.floor(left/55));out+='<span class="p">$ </span>'+ln.slice(0,c);n+=c+1;left-=ln.length*55+450;if(c<ln.length||left<=0){break}out+='\n'}
+ for(const ln of AGL){if(left<=0)break;const c=Math.min(ln.length,Math.floor(left/22));out+='<span class="p">$ </span>'+ln.slice(0,c);n+=c+1;left-=ln.length*22+250;if(c<ln.length||left<=0){break}out+='\n'}
  if(n!==agS.n){agS.n=n;$('termBody').innerHTML=out+'<span class="cur"></span>'}}
 
 /* ---------- navigation: clicker / arrow keys glide to the next beat ---------- */
@@ -1813,7 +1945,7 @@ const navEl=$('nav');
 // the side nav follows the story, not the sections: the long opening is split into who-I-am and the route,
 // and the slip flying home is its own step (07), so the nav never moves backwards
 const NAVL=((window.CONTENT||{}).nav)||['自我介紹','路線','採購','判斷','數字','收穫','回單','下一站'];
-const NAVT=[()=>stopsOf($('trip'))[0],()=>stopsOf($('trip'))[2],()=>stopsOf($('buy'))[0],()=>$('judge').offsetTop,()=>$('nums').offsetTop,()=>$('agent').offsetTop,()=>stopsOf($('fin'))[0],()=>stopsOf($('fin'))[2]];
+const NAVT=[()=>stopsOf($('trip'))[0],()=>stopsOf($('trip'))[2],()=>stopsOf($('trip'))[5],()=>stopsOf($('buy'))[0],()=>$('judge').offsetTop,()=>$('nums').offsetTop,()=>$('agent').offsetTop,()=>stopsOf($('fin'))[1]];
 const NN=Math.min(NAVL.length,NAVT.length),navX=k=>((k+.5)/NN*100);
 NAVL.slice(0,NN).forEach((t,i)=>{const b=document.createElement('button');b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>'+t;b.style.left=navX(i)+'%';b.onclick=()=>jump(NAVT[i]());navEl.appendChild(b);
  const d=document.createElement('i');d.className='dot';d.style.left=navX(i)+'%';navEl.appendChild(d)});
@@ -1826,7 +1958,7 @@ const HOLDS={nums:[0,1],buy:[.035,.19,.31,.39,.6,.69,.81,.96]};
 const qOfU=u=>PH+unwarp(u)*(1-PH);
 HOLDS.trip=[0,.45*PH,qOfU(.1),qOfU(.255),qOfU(.44),qOfU(.715)].concat((T3.stopU||[.86,.88,.9,.92,.95,.98]).map(qOfU)).map(q=>q*KT);
 // the finale: a stop on the road the terminal turned into, then the slip flying home, then the fleet and the map
-HOLDS.fin=[0,finV(.29),finV(.815),finV(1)];   // parked, slip home, (fleet spirals down in one go) the last page, all six lit
+HOLDS.fin=[finV(.4),finV(1)];   // stop on the warehouse just before the fleet comes down the spiral (warehouse-visit card), then the big truck, then the thanks;   // a stop on the road with the truck, then one press runs store → slip home → fleet → the big truck;   // one press runs terminal → road → store → slip home → fleet down the spiral → the last page;   // (no stop on the road: one press runs terminal → road → store) slip home, (fleet spirals down in one go) the last page, all six lit
 function stopsOf(s){const r=s.offsetHeight-innerHeight,h=HOLDS[s.id];return h?h.map(u=>s.offsetTop+u*r):[s.offsetTop]}
 function stops(){return secs.flatMap(stopsOf).map(Math.round)}
 let tw=null;
@@ -1970,20 +2102,42 @@ SEAMS.forEach(s=>{s.on=false;s.fired=false});
 // its lines of text shrink into yellow lane dashes, then it stretches into the finale's road and hands over.
 const S4=$('seam4'),S4tx=S4.querySelector('.tx'),S4rd=S4.querySelector('.rd'),S4tm=S4.querySelector('.tm');let s4on=false;
 function drawSeam4(){const F=$('fin'),e=cl(1-F.getBoundingClientRect().top/innerHeight),T=$('term');
- if(!(e>.004&&e<1)){if(s4on){s4on=false;S4.style.display='none';T.style.opacity='';GLC.style.visibility=''}return}
+ // from the moment the finale starts coming up, the 3D dashes stand where the finale has them (not where the route run left them)
+ T3.finOn=F.getBoundingClientRect().top<innerHeight;
+ // once the truck is on screen it starts driving straight away, instead of waiting for the finale to begin
+ T3.pre=sst(.52,1,e);
+ const AT=$('agent').firstElementChild;
+ if(!(e>.004&&e<1)){if(s4on){s4on=false;S4.style.display='none';T.style.opacity='';GLC.style.visibility='';GLC.style.transform='';AT.style.opacity='';AT.style.transform='';const FS=F.querySelector('.stick');FS.style.overflow='';FS.style.background=''}return}
+ // the text beside the terminal leaves quickly (up and out) so it never sits over the road
+ {const k=sst(.02,.13,e);AT.style.opacity=(1-k).toFixed(3);AT.style.transform='translateY('+(-k*90).toFixed(1)+'px)'}
  if(!s4on){s4on=true;S4tx.style.cssText='display:flex;flex-direction:column;justify-content:center;gap:4px;padding:44px 7% 14px';const ls=$('termBody').innerText.split('\n').map(x=>x.replace(/^\$\s*/,'').trim()).filter(Boolean);
   S4tx.innerHTML=(ls.length?ls:['agent']).map(x=>'<div><b>$ </b>'+x.replace(/[<&]/g,'')+'</div>').join('')}
  const y0=F.offsetTop-innerHeight,a=T.getBoundingClientRect(),dy=scrollY-y0,b=finRoad().getBoundingClientRect();
  // two beats only: turn 90°, then stretch straight onto the finale's road, where the 3D truck takes over
- const r1=sst(.03,.4,e),r3=sst(.42,.88,e);
+ const r1=sst(.02,.16,e),r3=sst(.17,.4,e);   // turned and stretched in the first half; the road then rides up with the finale
  // turned 90°, the box's own width becomes the road's length: so it grows to (screen height × road width), about the road's centre
- const cx=mix(a.left+a.width/2,b.left+b.width/2,r3),cy=mix(a.top+dy+a.height/2,b.top+b.height/2,r3),W=mix(a.width,b.height,r3),H=mix(a.height,b.width,r3);
+ // while it turns, it shrinks just enough that, standing on end, it fits between the top bar and the bottom of the screen
+ const tb=$('top').getBoundingClientRect().bottom,av=innerHeight-tb-48,kf=mix(1,Math.min(1,av/a.width),r1),
+  ax=a.left+a.width/2,ay=mix(a.top+dy+a.height/2,(tb+innerHeight)/2,r1*(a.width>av?1:0));
+ // the 2D road fills the screen; the 3D canvas is held at the top of the screen while its section comes up,
+ // so when it takes over, its road is exactly where the 2D one is
+ const fy=0,ftop=Math.max(0,F.getBoundingClientRect().top),FS=F.querySelector('.stick');GLC.style.transform=ftop>0?'translateY('+(-ftop).toFixed(1)+'px)':'';
+ FS.style.overflow=ftop>0?'visible':'';FS.style.background=ftop>0?'transparent':'';
+ const cx=mix(ax,b.left+b.width/2,r3),cy=mix(ay,fy+b.height/2,r3),W=mix(a.width*kf,b.height,r3),H=mix(a.height*kf,b.width*9.2/9.6,r3);
  Object.assign(S4.style,{display:'block',left:(cx-W/2)+'px',top:(cy-H/2)+'px',width:W+'px',height:H+'px',transform:'rotate('+(90*r1).toFixed(2)+'deg)',
-  opacity:(sst(0,.02,e)*(1-sst(.92,.995,e))).toFixed(3)});
+  opacity:(sst(0,.02,e)*(1-sst(.4,.52,e))).toFixed(3)});
  S4tm.style.opacity=(1-sst(0,.4,r3)).toFixed(3);
- S4tx.style.opacity=(1-sst(0,.45,r3)).toFixed(3);S4rd.style.opacity=0;
- T.style.opacity=e>.01?0:'';GLC.style.visibility=e<.9?'hidden':''}
-function drawSeams(){if(reduce||lay.ph)return;drawSeam4();SEAMS.forEach(s=>{if(s.el===S4)return;const e=cl(1-s.sec.getBoundingClientRect().top/innerHeight),act=e>.004&&e<1;
+ S4tx.style.opacity=(1-sst(0,.45,r3)).toFixed(3);S4rd.style.opacity=sst(.3,.8,r3).toFixed(3);
+ // the dashes sit exactly where the 3D road's dashes are, so nothing jumps when the 3D road takes over
+ if(T3.ok&&T3.dashY){const d=T3.dashY(),cl4=S4rd.querySelector('.cl'),top=cy-W/2,ph=((d.y-top)%d.per+d.per)%d.per;
+  if(d.per>8){cl4.style.background='repeating-linear-gradient(to right,#FAF054 0 '+d.len.toFixed(1)+'px,transparent '+d.len.toFixed(1)+'px '+d.per.toFixed(1)+'px)';cl4.style.backgroundPosition=ph.toFixed(1)+'px 0'}}
+ // the box takes the 3D asphalt's tone as it becomes the road
+ {const g=Math.round(mix(11,21,sst(.3,.9,r3)));S4.style.background='rgb('+g+','+g+','+g+')'}
+ T.style.opacity=e>.01?0:'';GLC.style.visibility=e<.39?'hidden':''}
+function drawSeams(){if(reduce||lay.ph){
+  // no seams on a phone: if the screen just got narrow mid-seam, put everything the seams moved back
+  if(s4on){s4on=false;S4.style.display='none';$('term').style.opacity='';GLC.style.visibility='';GLC.style.transform='';const AT=$('agent').firstElementChild;AT.style.opacity='';AT.style.transform='';const FS=$('fin').querySelector('.stick');FS.style.overflow='';FS.style.background=''}
+  SEAMS.forEach(s=>{if(s.on){s.on=false;s.el.style.display='none';const A=s.a(),B=s.b();if(A)A.style.opacity='';if(B)B.style.opacity=''}});return}drawSeam4();SEAMS.forEach(s=>{if(s.el===S4)return;const e=cl(1-s.sec.getBoundingClientRect().top/innerHeight),act=e>.004&&e<1;
  const A=s.a(),B=s.b();if(!A||!B)return;
  if(e>.85&&!s.fired){s.fired=true;s.enter&&s.enter()}else if(e<.3)s.fired=false;
  if(!act){if(s.on){s.on=false;s.el.style.display='none';A.style.opacity='';B.style.opacity=''}return}
@@ -1999,7 +2153,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=reduc
  drawMorph();drawSpine(now);drawSeams();
  drawNums(now);drawWall();drawAgent(now);
  // the judgement cards face front again once you have gone back above them
- if(J.c&&$('judge').getBoundingClientRect().top>innerHeight){J.c=0;J.p=1;drawJudge()}
+ if(J.c&&$('judge').getBoundingClientRect().top>innerHeight){J.c=0;J.p=0;drawJudge()}
  // procurement
  if(vis($('buy'))){const u=cl(sm.buy),bi=BEAT(u);drawSim(u,now);
   // the old beat leaves just before the boundary and the new one arrives just after it: the card switches exactly at the boundary.
