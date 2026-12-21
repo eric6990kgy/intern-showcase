@@ -1949,6 +1949,8 @@ const NAVT=[()=>stopsOf($('trip'))[0],()=>stopsOf($('trip'))[2],()=>stopsOf($('t
 const NN=Math.min(NAVL.length,NAVT.length),navX=k=>((k+.5)/NN*100);
 NAVL.slice(0,NN).forEach((t,i)=>{const b=document.createElement('button');b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>'+t;b.style.left=navX(i)+'%';b.onclick=()=>jump(NAVT[i]());navEl.appendChild(b);
  const d=document.createElement('i');d.className='dot';d.style.left=navX(i)+'%';navEl.appendChild(d)});
+// the line runs from the first stop to the last: Ending is the end of the road, nothing after it (and nothing before 01)
+{const ln=navEl.querySelector('.ln');if(ln){ln.style.left=navX(0)+'%';ln.style.right=(100-navX(NN-1))+'%'}}
 const navTruck=document.createElement('div');navTruck.className='trk';navTruck.setAttribute('aria-hidden','true');
 navTruck.innerHTML='<svg viewBox="0 0 44 20" width="44" height="20"><rect x="1" y="2" width="29" height="13" fill="#fff" stroke="#0b0b0b" stroke-width="1.6"/><text x="15.5" y="12" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-size="8.5" font-weight="700" fill="#0b0b0b">ALP</text><path d="M30 6h7l5 5v4h-12z" fill="#0b0b0b"/><circle cx="8" cy="17" r="2.6" fill="#0b0b0b"/><circle cx="36" cy="17" r="2.6" fill="#0b0b0b"/></svg>';
 navEl.appendChild(navTruck);
@@ -2174,7 +2176,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=reduc
  // chrome: the side nav stays on screen the whole way (it blends with what is under it, so it reads on white, black and the 3D scene)
  {const y=scrollY+2,th=NAVT.map((f,i)=>i===1?(stopsOf($('trip'))[1]+f())/2:i<=1||i===7?f()-4:f()-innerHeight*.5);let cur=0;th.forEach((v,i)=>{if(y>=v)cur=i});
   const fr=cur<th.length-1?cl((y-th[cur])/Math.max(1,th[cur+1]-th[cur])):0,pos=navX(Math.min(NN-1,cur+fr)),W=navEl.clientWidth;
-  $('bar').style.width=pos.toFixed(2)+'%';navTruck.style.transform='translateX('+(pos/100*W).toFixed(1)+'px)';
+  $('bar').style.width=((pos-navX(0))/(navX(NN-1)-navX(0))*100).toFixed(2)+'%';navTruck.style.transform='translateX('+(pos/100*W).toFixed(1)+'px)';
   [...navEl.querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('on',i===cur);b.classList.toggle('dn',i<cur)});
   [...navEl.querySelectorAll('.dot')].forEach((d,i)=>d.classList.toggle('dn',i<=cur));}
  requestAnimationFrame(frame)}
