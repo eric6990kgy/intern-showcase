@@ -345,7 +345,7 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 
 /* 06 procurement: pinned, the simulator is scrubbed by scroll */
 #buy{height:760vh;position:relative}
-#buy .stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(20px,4vw,64px);align-items:center;padding:70px max(130px,8vw) 40px clamp(20px,6vw,96px);overflow:hidden}
+#buy .stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(20px,4vw,64px);align-items:center;padding:70px clamp(20px,6vw,96px) 40px;overflow:hidden}
 /* the three cases are real tabs: click one to go to its first step; one black bar slides under the active tab */
 #rail{display:flex;gap:28px;font:700 12px var(--mono);letter-spacing:.06em;margin:0 0 26px;position:relative;padding-bottom:9px;border-bottom:1px solid var(--g2)}
 #rail button{all:unset;cursor:pointer;color:var(--mute);padding:4px 0;transition:color .2s,transform .25s cubic-bezier(.34,1.56,.64,1)}
@@ -434,6 +434,16 @@ body.intro #heroArt{animation:hDrop .9s .45s cubic-bezier(.3,.7,.3,1) both}
 #ctl button{all:unset;cursor:pointer;font:700 12px var(--mono);background:var(--ink);color:#fff;padding:8px 12px;white-space:nowrap;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s}
 #ctl button:hover{background:#333}#ctl button:active{transform:scale(.96)}#ctl button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 #cap.man b{background:var(--hl);color:var(--ink)}
+/* the simulator's words grow with the screen, so a projector reads like the laptop; fitBeats() still keeps the card inside a short one */
+@media (min-width:821px){
+ .card .hd{font-size:clamp(13px,1.05vw,20px)}
+ #cap{font-size:clamp(17px,1.45vw,28px)}
+ #vals,#lgd{font-size:clamp(14px,1.15vw,22px)}
+ #fx,#ctl label,#ctl button{font-size:clamp(13px,1.03vw,20px)}
+ #ctl label b{font-size:clamp(14px,1.15vw,22px)}
+ .lt{font-size:clamp(14px,1.1vw,21px)}.lt b{font-size:clamp(16px,1.3vw,25px)}
+ #chart text{font-size:18px}
+}
 
 /* the HUD on the trip: mono read-outs that follow the scroll, so the long drive always says something */
 #spd{position:absolute;right:clamp(16px,3vw,40px);top:64px;opacity:0;background:var(--ink);color:#fff;padding:10px 14px;display:grid;gap:3px;min-width:230px;font:700 12px var(--mono);letter-spacing:.06em;pointer-events:none}
@@ -1070,7 +1080,12 @@ function fitMe(){const me=$('me');if(!me)return;const st=me.style;st.zoom=1;st.w
 // the procurement words on the left (title, plain formula, terms, rows) shrink together if a step would run off the screen
 function fitBeats(){const bs=$('beats'),st=document.querySelector('#buy .stick');if(!bs||!st)return;bs.style.zoom=1;bs.querySelectorAll('.beat').forEach(b=>b.style.zoom=1);const lc=st.firstElementChild;lc.style.paddingTop='';
  // the simulator card never runs off a short screen: it shrinks to the height left inside the pinned frame
- {const cd=st.querySelector('.card');cd.style.zoom=1;const cs=getComputedStyle(st),room=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(innerWidth<821?215:0),h=cd.offsetHeight;if(h>room)cd.style.zoom=(room/h).toFixed(3)}
+ {const cd=st.querySelector('.card');cd.style.zoom=1;const cs=getComputedStyle(st),room=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(innerWidth<821?215:0);let h=cd.offsetHeight;
+  // the tallest step decides, so no step runs off and the size stays the same from step to step
+  if(fitBeats.done&&simOn&&innerWidth>820){const on=simOn,m=man,s0=S0;man=null;
+   KF.forEach((f,i)=>{if(i&&KF[i-1][4]===f[4])return;showStep({item:f[1],Q:f[2],L:f[3],cap:f[4]},'fit');h=Math.max(h,cd.offsetHeight)});
+   showStep(on.s,on.k);if(m){man=m;S0=s0;ctlSet();manualDraw()}}
+  if(h>room)cd.style.zoom=(room/h).toFixed(3)}
  if(innerWidth<821)return;
  {const cd=st.querySelector('.card'),pt=cd.getBoundingClientRect().top-lc.getBoundingClientRect().top;if(pt>0)lc.style.paddingTop=Math.round(pt)+'px'}
  const top=bs.getBoundingClientRect().top-st.getBoundingClientRect().top,avail=innerHeight-top-24;
