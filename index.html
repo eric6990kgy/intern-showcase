@@ -1709,17 +1709,25 @@ const scrAfter=on=>SB.classList.toggle('after',on);
 function scrPlace(){const key=innerWidth+'x'+innerHeight;if(scrPlace.k===key)return;
  const edge=T3.roadRightX?T3.roadRightX():innerWidth*.55,nl=innerWidth-Math.max(24,innerWidth*.03),
   gap=Math.max(0,nl-edge),W=Math.max(280,Math.min(460,gap-64));
- SB.style.width=W+'px';SB.style.left=Math.round(edge+(gap-W)/2)+'px';SB.style.zoom=1;
+ SB.style.width=W+'px';SB.style.left=Math.round(edge+(gap-W)/2)+'px';SB.style.zoom=1;SB.style.top='';SB.style.bottom='';
  const keep=SB.innerHTML;let need=0;
  RTL.forEach(r=>{const x=SCR[r[1]];if(!x)return;SB.innerHTML='<div class="sh">系統畫面<b>'+x.n+'</b></div><div class="pane bf"><i>'+(x.bl||'改版前')+'</i><div class="pg">'+x.b+'</div></div><div class="arr">↓</div><div class="pane af"><i>'+(x.al||'改版後')+'</i><div class="pg">'+x.a+'</div></div>';
   const kids=[...SB.children];need=Math.max(need,kids.reduce((t,c)=>t+c.offsetHeight+(parseFloat(getComputedStyle(c).marginTop)||0),0)+10*(kids.length-1))});
- SB.innerHTML=keep;const room=SB.clientHeight,z=need>room?room/need:1;scrPlace.z=z<1?z.toFixed(3):'';
- // zoom scales the box's own left and width too, so give them pre-divided: on screen it stays W wide at the same spot
- if(z<1){SB.style.width=(W/z).toFixed(1)+'px';SB.style.left=((edge+(gap-W)/2)/z).toFixed(1)+'px'}
+ SB.innerHTML=keep;const room=SB.clientHeight;
+ // one scale for the whole panel: it is laid out W wide, then grows with a bigger screen (up to 1.6x, as wide as the
+ // gap beside the road allows) and shrinks when the tallest screen would not fit. So text keeps the same size relative
+ // to the screen: a projector or a big monitor shows what a small laptop shows, not a small panel lost in white space.
+ const zw=gap>W+64?Math.min(1.6,(gap-64)/W):1,z=Math.min(zw,need>0?room/need:1);scrPlace.z=Math.abs(z-1)>.005?z.toFixed(3):'';
+ // zoom scales the box's own insets and width too, so give them pre-divided: on screen it sits where it was meant to
+ if(scrPlace.z){const cs=getComputedStyle(SB),t=parseFloat(cs.top),b=parseFloat(cs.bottom),Wz=W*z;
+  SB.style.width=W+'px';SB.style.left=((edge+(gap-Wz)/2)/z).toFixed(1)+'px';SB.style.top=(t/z).toFixed(1)+'px';SB.style.bottom=(b/z).toFixed(1)+'px'}
  // the stop list on the left keeps clear of the road: narrower first, then scaled down if the screen is tight
  {const rt=$('rtTxt'),L=Math.min(64,Math.max(16,innerWidth*.04)),rl=T3.roadLeftX?T3.roadLeftX():innerWidth*.3,room=rl-28-L;
   if(innerWidth<821){rt.style.zoom='';rt.style.maxWidth='';rt.style.left=''}
-  else if(room>=320){rt.style.zoom='';rt.style.maxWidth=Math.min(460,room)+'px';rt.style.left=''}
+  // a taller screen (projector, big monitor) scales the card up with it, like the screens panel on the right
+  else if(room>=320){const zr=Math.max(1,Math.min(1.5,innerHeight/800,room/360));
+   if(zr>1.005){rt.style.zoom=zr.toFixed(3);rt.style.maxWidth=Math.min(460,room/zr).toFixed(1)+'px';rt.style.left=(L/zr).toFixed(1)+'px'}
+   else{rt.style.zoom='';rt.style.maxWidth=Math.min(460,room)+'px';rt.style.left=''}}
   else{const z=Math.max(.6,room/320);rt.style.zoom=z.toFixed(3);rt.style.maxWidth='320px';rt.style.left=(L/z).toFixed(1)+'px'}
   rt.style.top=(($('top').getBoundingClientRect().bottom+12)/(parseFloat(rt.style.zoom)||1)).toFixed(1)+'px';
   // the panel just got narrower or wider: fit the two-line title to the new width again, or its end gets cut off
