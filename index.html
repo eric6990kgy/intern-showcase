@@ -1151,12 +1151,13 @@ try{
  // screen (one dash period at a time, so it never shows a seam) to keep the road running
  const DASH=[2.4,2.6],DP=DASH[0]+DASH[1];ribbon(-.11,.11,.03,dashM,-70,XA+ARC,DASH);
  const runDash=ribbon(-.11,.11,.031,dashM,XA+ARC+DP,560,DASH);let runPos=0,runT=performance.now();
- // six stops, flat beside the road where it runs down the screen, like ALP cards
+ // the stops, flat beside the road where it runs down the screen, like ALP cards
  const stopsC=(C.route&&C.route.stops)||[];
  const signT=(t,on)=>tex(1024,320,(g,w,h)=>{g.fillStyle=on?'#FAF054':'#F2F2F2';g.fillRect(0,0,w,h);g.fillStyle=on?'#0b0b0b':'#FAF054';g.beginPath();g.arc(150,160,82,0,7);g.fill();
   g.fillStyle=on?'#FAF054':'#0b0b0b';g.font='700 76px Consolas,monospace';g.textAlign='center';g.fillText(t[0],150,186);g.textAlign='left';g.fillStyle='#0b0b0b';
   g.font='900 112px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillText(t[1],290,150);g.font='500 54px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillStyle='#555';g.fillText(t[2],294,246)});
- const SZ=i=>RR+22+16*i;
+ // the first and last stop keep their places on the straight, the rest share the distance between them, however many there are
+ const SZ=i=>RR+22+80/Math.max(1,stopsC.length-1)*i;
  const signs=stopsC.map((t,i)=>{const off=signT(t,0),on=signT(t,1),m=new THREE.Mesh(new THREE.PlaneGeometry(12,3.75),new THREE.MeshBasicMaterial({map:off}));
   m.rotation.x=-Math.PI/2;m.position.set(XA+RR+12.5,.04,SZ(i));S.add(m);box(1.6,.03,.2,M('#d5d5d5'),XA+RR+5.7,.03,SZ(i));return{m,off,on,z:SZ(i),lit:false}});
 
@@ -2043,10 +2044,10 @@ function magnet(){const b=$('barR');let tx=0,ty=0;
 
 /* ---------- one loop drives everything ---------- */
 let last=performance.now();layout();if(document.fonts)document.fonts.ready.then(layout);addEventListener('resize',layout);if(T3.ok)T3.render(0);
-// from the route to procurement: while the procurement section scrolls in, the checklist's 採購 row (yellow) grows from
+// from the route to procurement: while the procurement section scrolls in, the checklist's 採購 row (or 補貨, when there is no 採購 stop) grows from
 // where it sits into the simulator card, which then takes over. Both ends are read live, so it follows the scroll exactly.
-const MO=$('morph'),moRow=rtLis.findIndex(li=>/採購/.test(li.textContent)),moCard=document.querySelector('#buy .card');
-if(moRow>=0)MO.firstElementChild.textContent=RTL[moRow][0]+' '+RTL[moRow][1]+' · '+RTL[moRow][2];
+const MO=$('morph'),moRow=Math.max(RTL.findIndex(r=>r[1]==='採購'),RTL.findIndex(r=>r[1]==='補貨')),moCard=document.querySelector('#buy .card');
+if(moRow>=0)MO.firstElementChild.textContent=RTL[moRow][1]!=='採購'?(get('buy.cardTitle')||'').split(' · ')[0]:RTL[moRow][0]+' '+RTL[moRow][1]+' · '+RTL[moRow][2];
 function drawMorph(){if(moRow<0||!moCard)return;const top=$('buy').getBoundingClientRect().top,e=cl(1-top/innerHeight),row=rtLis[moRow];
  const on=e>0&&e<1&&!reduce&&+$('rtTxt').style.opacity>.5;
  row.classList.toggle('pick',e>0&&e<1);
