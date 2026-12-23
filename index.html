@@ -1303,14 +1303,17 @@ try{
   if(x%16===0){cyl(.09,7,sideM[0],0,3.5,0,g);box(1.5,.12,.3,sideM[1],.65,7,0,g);box(.7,.06,.24,sideM[2],1.05,6.91,0,g)}
   else{cyl(.1,.8,sideM[1],0,.4,0,g);cyl(.105,.16,sideM[2],0,.72,0,g)}
   g.position.z=-6;g.visible=false;sideRow.push({g,x})}
- let cruise=0,wallOff=0;
- // the warehouse goes by as well: during the trip the finale's building and ramps are put away and a longer dock wall stands in
- // their place. It repeats every BAY, so sliding it back one bay at a time looks like driving past it for ever
- const BAY=8.5,wallM=[],wm=(c,o)=>{const m=M(c,Object.assign({transparent:true},o));wallM.push(m);return m},wallG=new THREE.Group();S.add(wallG);
+ let cruise=0,travel=0;
+ // the scenery goes by as well. First the real thing: the end of the warehouse and its spiral ramp slide past (HOUSE), then a
+ // dock wall that starts at WSTART and never ends: it repeats every BAY, so it only ever slides back one bay at a time.
+ // A clipping plane keeps it to the right of where it starts, and a pier closes that end
+ const BAY=8.5,wallM=[],wm=(c,o)=>{const m=M(c,Object.assign({transparent:true},o));wallM.push(m);return m},wallG=new THREE.Group(),WSTART=62,wallCut=new THREE.Plane(new THREE.Vector3(1,0,0),0),pierG=new THREE.Group();S.add(wallG);S.add(pierG);
  {const a=-100,b=134.5,L=b-a,c=(a+b)/2,wt=wallT.clone();wt.needsUpdate=true;wt.repeat.set(L/BAY,1);
   const d=wm('#5c6066',{metalness:.3,roughness:.55}),y1=wm('#FAF054',{roughness:.5}),y2=wm('#c9b800');
   box(L,12,.6,wm('#fff',{map:wt,roughness:.9}),c,6,-11,wallG);box(L,1.2,3.2,wm('#d8d8d6',{roughness:.95}),c,.6,-9.3,wallG);
-  for(let x=-91.5;x<b-4;x+=BAY){box(3.6,3.6,.2,d,x,3.0,-10.65,wallG);box(4.8,.22,2.2,y1,x,5.25,-9.7,wallG);box(4.8,.08,2.2,y2,x,5.1,-9.7,wallG)}}
+  for(let x=-91.5;x<b-4;x+=BAY){box(3.6,3.6,.2,d,x,3.0,-10.65,wallG);box(4.8,.22,2.2,y1,x,5.25,-9.7,wallG);box(4.8,.08,2.2,y2,x,5.1,-9.7,wallG)}
+  R.localClippingEnabled=true;wallM.forEach(m=>m.clippingPlanes=[wallCut]);
+  const pm=wm('#d5d5d5',{roughness:.8});box(.5,12.3,1,pm,0,6.15,-11,pierG);box(.3,1.24,3.3,pm,0,.62,-9.3,pierG)}
  const TCX=0;                         // truck centre in its own coordinates (between the axles)
  const TRUCK_S0=0;                    // where it waits at the dock, on the road
 
@@ -1364,7 +1367,8 @@ try{
  const bridge=(x0,x1,z)=>{box(Math.abs(x1-x0),.6,7.4,rampEdge,(x0+x1)/2,RH-.3,z);box(Math.abs(x1-x0),.6,7.4,rampLane,(x0+x1)/2,RH+.01,z).scale.y=.05;
   [-1,1].forEach(sd=>box(Math.abs(x1-x0),1.1,.2,rampWall,(x0+x1)/2,RH+.55,z+sd*3.7))};
  bridge(BLD.x1,RC.x,RC.z-RL);bridge(LC.x,BLD.x0,LC.z+RL);
- const FG=S.children.slice(n0);
+ const FG=S.children.slice(n0),LANES=[],HOUSE=new THREE.Group(),houseM=new Set();S.add(HOUSE);
+ WALL0.concat(FG).forEach(m=>{HOUSE.add(m);[].concat(m.material).forEach(k=>houseM.add(k))});
  const rampR=mkPath(arc(RC.x+8+RL,-8,8,Math.PI,Math.PI/2,0,line({x:RC.x+RL,z:RC.z},{x:RC.x+RL,z:-8},helixPts(RC.x,RC.z,-4.5*Math.PI,line({x:-66,y:RH,z:RC.z-RL},{x:RC.x,y:RH,z:RC.z-RL},[]))))),SMR=RC.x+RL+8;
  const rampL=mkPath(arc(LC.x+8+RL,-8,8,Math.PI,Math.PI/2,0,line({x:LC.x+RL,z:LC.z},{x:LC.x+RL,z:-8},helixPts(LC.x,LC.z,-3.5*Math.PI,line({x:10,y:RH,z:LC.z+RL},{x:LC.x,y:RH,z:LC.z+RL},[]))))),SML=LC.x+RL+8;
 
@@ -1520,7 +1524,7 @@ try{
   [fleet.find(t=>t.ramp===rampR),fleet.find(t=>t.ramp===rampL)].filter(Boolean).forEach(t=>{const PF=posFn(t),v1=SC-LEAD;let v0=t.sm-t.ramp.len;
    for(let v=v0;v<v1;v+=1){if((PF(v).y||0)<.05&&(PF(v+6).y||0)<.05){v0=v;break}}
    if(v1-v0>2){const Pa=v=>{const q=PF(v),w=PF(v+1);return{x:q.x,z:q.z,a:Math.atan2(w.z-q.z,w.x-q.x)}};
-    FG.push(ribbonOn(Pa,v0,v1,-4.6,4.6,.021,asph),ribbonOn(Pa,v0,v1,4.1,4.25,.031,paint),ribbonOn(Pa,v0,v1,-4.25,-4.1,.031,paint))}});ribbonOn(PFh,0,e,4.1,4.25,.032,paint);ribbonOn(PFh,0,e,-4.25,-4.1,.032,paint);ribbonOn(PFh,0,e,-.11,.11,.033,dashM,[2.4,2.6])}
+    LANES.push(ribbonOn(Pa,v0,v1,-4.6,4.6,.021,asph),ribbonOn(Pa,v0,v1,4.1,4.25,.031,paint),ribbonOn(Pa,v0,v1,-4.25,-4.1,.031,paint))}});ribbonOn(PFh,0,e,4.1,4.25,.032,paint);ribbonOn(PFh,0,e,-4.25,-4.1,.032,paint);ribbonOn(PFh,0,e,-.11,.11,.033,dashM,[2.4,2.6])}
  T3.leadRoof=()=>{const v=new THREE.Vector3(.6,BY0+BH,0);lead.g.localToWorld(v);return{p:v,ha:-lead.g.rotation.y}};
  // finale beats (f0): slip home .06-.21 (boost), fleet out .17-.47, camera comes down over the lead truck .5-.64, last page .64-1
  const FD=[[0,0],[.17,.16],[.3,.5],[.47,.58],[.64,.62]],EN=.64,DUM=new THREE.Object3D();let endPose=null;
@@ -1609,10 +1613,14 @@ try{
   cruise+=v;runPos=(runPos+v)%DP;{const o=f>0||T3.finOn?0:runPos;runDash.position.z=-o;dashA.offset.x=o/DP}
   sideM.forEach(m=>m.opacity=side);
   sideRow.forEach(o=>{o.g.visible=side>.01;if(o.g.visible){const k=o.x-cruise-tr.x+SIDE/2;o.g.position.x=tr.x-SIDE/2+(k-Math.floor(k/SIDE)*SIDE)}});
-  // parked at the dock the wall settles back onto a whole bay, so the doors are where the loading left them
-  wallOff=run>0?(wallOff+v)%BAY:wallOff+((wallOff>BAY/2?BAY:0)-wallOff)*Math.min(1,dt*4);
-  const wo=f>0?0:1-sst(.54,.64,u);wallG.visible=wo>.01;wallG.position.x=-wallOff;wallM.forEach(m=>m.opacity=wo);
-  WALL0.forEach(m=>m.visible=f>0);FG.forEach(m=>m.visible=f>0);
+  // how far the scenery has slid back. Seen from above it starts over; back at the dock it settles: onto a whole bay when the
+  // endless wall is showing (the real dock has its doors in the same places), otherwise back to where it was
+  if(side>0)travel+=v;else if(run>0||f>0)travel=0;else if(travel>0){const g=travel>WSTART+50?Math.round(travel/BAY)*BAY:0;travel+=(g-travel)*Math.min(1,dt*5);if(Math.abs(g-travel)<.03)travel=0}
+  const wo=f>0?0:1-sst(.54,.62,u),cut=WSTART-travel;
+  wallG.visible=wo>.01&&travel>0;wallG.position.x=-(travel%BAY);wallCut.constant=-cut;wallM.forEach(m=>m.opacity=wo);
+  pierG.visible=wallG.visible&&cut>-60;pierG.position.x=cut;
+  HOUSE.visible=f>0||(wo>.01&&travel<140);HOUSE.position.x=f>0?0:-travel;
+  {const o=f>0?1:wo;houseM.forEach(m=>{m.transparent=o<1;m.opacity=o})}LANES.forEach(m=>m.visible=f>0);
   if(side>0){const ts=now/1000;TRK.position.y=side*(.018+.012*Math.sin(ts*11)+.006*Math.sin(ts*17.3))}
   return tr}
 
