@@ -43,7 +43,7 @@ window.CONTENT = {
     fields: [
       ["品名 ROLE",     "PdM 實習生"],
       ["期間 PERIOD",   "2026.01 – 至今"],
-      ["內容物 SKILLS", "Python · R · 數據分析 · Prototype"],   // 出發時就帶著的
+      ["內容物 SKILLS", "Python · R · 數據分析 · 機器學習"],   // 出發時就帶著的
       ["途中加裝 ADDED", "需求分析 · 功能設計 · UAT 測試"],      // 在 ALP 才學會的
       ["附件 EXTRA",    "SAS Hackathon 冠軍 · 政大黑客松亞軍"]
     ],
