@@ -1304,16 +1304,7 @@ try{
   else{cyl(.1,.8,sideM[1],0,.4,0,g);cyl(.105,.16,sideM[2],0,.72,0,g)}
   g.position.z=-6;g.visible=false;sideRow.push({g,x})}
  let cruise=0,travel=0;
- // the scenery goes by as well. First the real thing: the end of the warehouse and its spiral ramp slide past (HOUSE), then a
- // dock wall that starts at WSTART and never ends: it repeats every BAY, so it only ever slides back one bay at a time.
- // A clipping plane keeps it to the right of where it starts, and a pier closes that end
- const BAY=8.5,wallM=[],wm=(c,o)=>{const m=M(c,Object.assign({transparent:true},o));wallM.push(m);return m},wallG=new THREE.Group(),WSTART=62,wallCut=new THREE.Plane(new THREE.Vector3(1,0,0),0),pierG=new THREE.Group();S.add(wallG);S.add(pierG);
- {const a=-100,b=134.5,L=b-a,c=(a+b)/2,wt=wallT.clone();wt.needsUpdate=true;wt.repeat.set(L/BAY,1);
-  const d=wm('#5c6066',{metalness:.3,roughness:.55}),y1=wm('#FAF054',{roughness:.5}),y2=wm('#c9b800');
-  box(L,12,.6,wm('#fff',{map:wt,roughness:.9}),c,6,-11,wallG);box(L,1.2,3.2,wm('#d8d8d6',{roughness:.95}),c,.6,-9.3,wallG);
-  for(let x=-91.5;x<b-4;x+=BAY){box(3.6,3.6,.2,d,x,3.0,-10.65,wallG);box(4.8,.22,2.2,y1,x,5.25,-9.7,wallG);box(4.8,.08,2.2,y2,x,5.1,-9.7,wallG)}
-  R.localClippingEnabled=true;wallM.forEach(m=>m.clippingPlanes=[wallCut]);
-  const pm=wm('#d5d5d5',{roughness:.8});box(.5,12.3,1,pm,0,6.15,-11,pierG);box(.3,1.24,3.3,pm,0,.62,-9.3,pierG)}
+ // the warehouse goes by as well: its far end and the spiral ramp slide past once (HOUSE), then only the lamps are left
  const TCX=0;                         // truck centre in its own coordinates (between the axles)
  const TRUCK_S0=0;                    // where it waits at the dock, on the road
 
@@ -1577,7 +1568,7 @@ try{
  const placeTruck=s=>{const pf=P(s+3.35),pr=P(s-3.0),ha=Math.atan2(pf.z-pr.z,pf.x-pr.x);const x=pr.x+Math.cos(ha)*3.0,z=pr.z+Math.sin(ha)*3.0;
   TRK.position.set(x,0,z);TRK.rotation.y=-ha;return{x,z,ha}};
  // truck road position by progress: still while loading, slow start, steady through the cards, then the slow wide turn
- const truckS=u=>lin(u,[[0,0],[.33,0],[.36,1.5],[.56,46],[.66,54],[.71,58],[.83,XA+ARC+4],[1,XA+ARC+124]]);
+ const truckS=u=>lin(u,[[0,0],[.33,0],[.36,1.5],[.56,48],[.66,68],[.71,76],[.83,XA+ARC+4],[1,XA+ARC+124]]);
  // the HUD: which stop is next and how far along the road it is (a stop counts as reached where its sign lights)
  const stopS=signs.map(o=>sAtZ(o.z-4));
  T3.hud=u=>{const s=truckS(u),i=stopS.findIndex(v=>s<v);return{i,dist:i<0?0:stopS[i]-s,moving:u>.335,past:i<0?s-stopS[stopS.length-1]:0}};
@@ -1608,17 +1599,14 @@ try{
    o.vis=1-sst(.66,.7,u)});
   // the road keeps running on the straight, until the last stop is delivered
   const now=performance.now(),dt=Math.min(.1,(now-runT)/1000);runT=now;
-  // from the moment it pulls out, the truck never stands still: wheels, centre line, roadside and warehouse all keep going by
+  // from the moment it pulls out, the truck never stands still: wheels, centre line and roadside all keep going by
   const run=f>0||reduce?0:sst(.335,.38,u),side=run*(1-sst(.54,.62,u)),v=dt*mix(7,9,1-side)*run;T3.run=run;
   cruise+=v;runPos=(runPos+v)%DP;{const o=f>0||T3.finOn?0:runPos;runDash.position.z=-o;dashA.offset.x=o/DP}
   sideM.forEach(m=>m.opacity=side);
   sideRow.forEach(o=>{o.g.visible=side>.01;if(o.g.visible){const k=o.x-cruise-tr.x+SIDE/2;o.g.position.x=tr.x-SIDE/2+(k-Math.floor(k/SIDE)*SIDE)}});
-  // how far the scenery has slid back. Seen from above it starts over; back at the dock it settles: onto a whole bay when the
-  // endless wall is showing (the real dock has its doors in the same places), otherwise back to where it was
-  if(side>0)travel+=v;else if(run>0||f>0)travel=0;else if(travel>0){const g=travel>WSTART+50?Math.round(travel/BAY)*BAY:0;travel+=(g-travel)*Math.min(1,dt*5);if(Math.abs(g-travel)<.03)travel=0}
-  const wo=f>0?0:1-sst(.54,.62,u),cut=WSTART-travel;
-  wallG.visible=wo>.01&&travel>0;wallG.position.x=-(travel%BAY);wallCut.constant=-cut;wallM.forEach(m=>m.opacity=wo);
-  pierG.visible=wallG.visible&&cut>-60;pierG.position.x=cut;
+  // how far the warehouse has slid back; seen from above it starts over, and back at the dock it rolls in again
+  if(side>0)travel+=v;else if(run>0||f>0)travel=0;else if(travel>0){travel=Math.min(travel,90);travel-=travel*Math.min(1,dt*5);if(travel<.03)travel=0}
+  const wo=f>0?0:1-sst(.54,.62,u);
   HOUSE.visible=f>0||(wo>.01&&travel<140);HOUSE.position.x=f>0?0:-travel;
   {const o=f>0?1:wo;houseM.forEach(m=>{m.transparent=o<1;m.opacity=o})}LANES.forEach(m=>m.visible=f>0);
   if(side>0){const ts=now/1000;TRK.position.y=side*(.018+.012*Math.sin(ts*11)+.006*Math.sin(ts*17.3))}
@@ -1696,7 +1684,7 @@ let tWord='';
    of u costs. Kept short for a 10-minute talk: packing and loading (with the caption card), the role cards, the turn,
    and the six stops, which the truck now drives through in one go while the route card ticks them off. */
 const HERO_VH=.19*2220;                                 // the opening and the waybill: unchanged
-const WU=[0,.1,.33,.38,.5,.54,.7,.84,1],WF=[.35,.35,.4,.7,.6,.4,.95,2.2];   // the last stretch (the six stops) is long enough that each drive is felt
+const WU=[0,.1,.33,.38,.5,.54,.7,.84,1],WF=[.35,.35,.4,.7,.6,.28,.38,2.2];   // the last stretch (the six stops) is long enough that each drive is felt
 const WV=WU.map((_,i)=>WU.slice(0,i).reduce((s,_u,j)=>s+(WU[j+1]-WU[j])*WF[j],0)),WT=WV[WV.length-1];WV.forEach((v,i)=>WV[i]=v/WT);
 const STORY_VH=.81*2220*WT;
 const PH=HERO_VH/(HERO_VH+STORY_VH);
