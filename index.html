@@ -1135,10 +1135,11 @@ try{
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),M('#f1f1ef',{roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
  const wallT=tex(1024,256,(g,w,h)=>{g.fillStyle='#ececea';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){g.fillStyle='#f7f7f5';g.fillRect(x,0,5,h);g.fillStyle='#dededc';g.fillRect(x+5,0,4,h)}});
  wallT.wrapS=THREE.RepeatWrapping;wallT.repeat.set(10,1);
- const WALL_END=14;
+ const WALL_END=14,w0=S.children.length;
  box(WALL_END+70,8,.6,M('#fff',{map:wallT,roughness:.9}),(WALL_END-70)/2,4,-11);box(WALL_END+70,.4,.7,M('#d5d5d5'),(WALL_END-70)/2,8.1,-11);
  box(WALL_END+70,1.2,3.2,M('#d8d8d6',{roughness:.95}),(WALL_END-70)/2,.6,-9.3);
  for(let x=-66;x<WALL_END-4;x+=8.5){box(3.6,3.6,.2,M('#5c6066',{metalness:.3,roughness:.55}),x,3.0,-10.65);box(4.8,.22,2.2,M('#FAF054',{roughness:.5}),x,5.25,-9.7);box(4.8,.08,2.2,M('#c9b800'),x,5.1,-9.7)}
+ const WALL0=S.children.slice(w0);
  // the road: along +x, a wide quarter turn toward +z, then straight on (down the screen when seen from above)
  const XA=100,RR=20,ARC=Math.PI/2*RR;
  const P=s=>{if(s<=XA)return{x:s,z:0,a:0};if(s<=XA+ARC){const t=(s-XA)/RR;return{x:XA+RR*Math.sin(t),z:RR*(1-Math.cos(t)),a:t}}return{x:XA+RR,z:RR+(s-XA-ARC),a:Math.PI/2}};
@@ -1147,9 +1148,12 @@ try{
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));const m=new THREE.Mesh(g,mat);mat.side=THREE.DoubleSide;m.receiveShadow=true;S.add(m);return m};
  const asph=M('#1c1c1c',{roughness:.95}),paint=M('#f4f4f2',{roughness:.6}),dashM=new THREE.MeshBasicMaterial({color:'#FAF054'});
  ribbon(-4.6,4.6,.02,asph,-70,504);ribbon(4.1,4.25,.03,paint,-70,504);ribbon(-4.25,-4.1,.03,paint,-70,504);
- // the yellow centre line: fixed up to the end of the turn; on the long straight it is its own piece, which slides up the
+ // the yellow centre line: a running texture up to the end of the turn; on the long straight it is its own piece, which slides up the
  // screen (one dash period at a time, so it never shows a seam) to keep the road running
- const DASH=[2.4,2.6],DP=DASH[0]+DASH[1],sideDash=ribbon(-.11,.11,.03,dashM,-70,XA+ARC,DASH);
+ const DASH=[2.4,2.6],DP=DASH[0]+DASH[1];
+ const dashA=tex(500,4,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(0,0,w*DASH[0]/DP,h)});dashA.wrapS=THREE.RepeatWrapping;dashA.generateMipmaps=false;dashA.minFilter=THREE.LinearFilter;
+ {const s0=-70,s1=XA+ARC+DP,m=ribbon(-.11,.11,.03,new THREE.MeshBasicMaterial({color:'#FAF054',alphaMap:dashA,alphaTest:.5}),s0,s1),uv=[];
+  for(let s=s0;s<s1;s+=.8){const e=Math.min(s+.8,s1);[s,s,e,e].forEach(q=>uv.push((q-XA-ARC)/DP,.5))}m.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))}
  const runDash=ribbon(-.11,.11,.031,dashM,XA+ARC+DP,560,DASH);let runPos=0,runT=performance.now();
  // the stops, flat beside the road where it runs down the screen, like ALP cards
  const stopsC=(C.route&&C.route.stops)||[];
@@ -1299,7 +1303,14 @@ try{
   if(x%16===0){cyl(.09,7,sideM[0],0,3.5,0,g);box(1.5,.12,.3,sideM[1],.65,7,0,g);box(.7,.06,.24,sideM[2],1.05,6.91,0,g)}
   else{cyl(.1,.8,sideM[1],0,.4,0,g);cyl(.105,.16,sideM[2],0,.72,0,g)}
   g.position.z=-6;g.visible=false;sideRow.push({g,x})}
- let cruise=0;
+ let cruise=0,wallOff=0;
+ // the warehouse goes by as well: during the trip the finale's building and ramps are put away and a longer dock wall stands in
+ // their place. It repeats every BAY, so sliding it back one bay at a time looks like driving past it for ever
+ const BAY=8.5,wallM=[],wm=(c,o)=>{const m=M(c,Object.assign({transparent:true},o));wallM.push(m);return m},wallG=new THREE.Group();S.add(wallG);
+ {const a=-100,b=134.5,L=b-a,c=(a+b)/2,wt=wallT.clone();wt.needsUpdate=true;wt.repeat.set(L/BAY,1);
+  const d=wm('#5c6066',{metalness:.3,roughness:.55}),y1=wm('#FAF054',{roughness:.5}),y2=wm('#c9b800');
+  box(L,12,.6,wm('#fff',{map:wt,roughness:.9}),c,6,-11,wallG);box(L,1.2,3.2,wm('#d8d8d6',{roughness:.95}),c,.6,-9.3,wallG);
+  for(let x=-91.5;x<b-4;x+=BAY){box(3.6,3.6,.2,d,x,3.0,-10.65,wallG);box(4.8,.22,2.2,y1,x,5.25,-9.7,wallG);box(4.8,.08,2.2,y2,x,5.1,-9.7,wallG)}}
  const TCX=0;                         // truck centre in its own coordinates (between the axles)
  const TRUCK_S0=0;                    // where it waits at the dock, on the road
 
@@ -1509,7 +1520,7 @@ try{
   [fleet.find(t=>t.ramp===rampR),fleet.find(t=>t.ramp===rampL)].filter(Boolean).forEach(t=>{const PF=posFn(t),v1=SC-LEAD;let v0=t.sm-t.ramp.len;
    for(let v=v0;v<v1;v+=1){if((PF(v).y||0)<.05&&(PF(v+6).y||0)<.05){v0=v;break}}
    if(v1-v0>2){const Pa=v=>{const q=PF(v),w=PF(v+1);return{x:q.x,z:q.z,a:Math.atan2(w.z-q.z,w.x-q.x)}};
-    ribbonOn(Pa,v0,v1,-4.6,4.6,.021,asph);ribbonOn(Pa,v0,v1,4.1,4.25,.031,paint);ribbonOn(Pa,v0,v1,-4.25,-4.1,.031,paint)}});ribbonOn(PFh,0,e,4.1,4.25,.032,paint);ribbonOn(PFh,0,e,-4.25,-4.1,.032,paint);ribbonOn(PFh,0,e,-.11,.11,.033,dashM,[2.4,2.6])}
+    FG.push(ribbonOn(Pa,v0,v1,-4.6,4.6,.021,asph),ribbonOn(Pa,v0,v1,4.1,4.25,.031,paint),ribbonOn(Pa,v0,v1,-4.25,-4.1,.031,paint))}});ribbonOn(PFh,0,e,4.1,4.25,.032,paint);ribbonOn(PFh,0,e,-4.25,-4.1,.032,paint);ribbonOn(PFh,0,e,-.11,.11,.033,dashM,[2.4,2.6])}
  T3.leadRoof=()=>{const v=new THREE.Vector3(.6,BY0+BH,0);lead.g.localToWorld(v);return{p:v,ha:-lead.g.rotation.y}};
  // finale beats (f0): slip home .06-.21 (boost), fleet out .17-.47, camera comes down over the lead truck .5-.64, last page .64-1
  const FD=[[0,0],[.17,.16],[.3,.5],[.47,.58],[.64,.62]],EN=.64,DUM=new THREE.Object3D();let endPose=null;
@@ -1562,7 +1573,7 @@ try{
  const placeTruck=s=>{const pf=P(s+3.35),pr=P(s-3.0),ha=Math.atan2(pf.z-pr.z,pf.x-pr.x);const x=pr.x+Math.cos(ha)*3.0,z=pr.z+Math.sin(ha)*3.0;
   TRK.position.set(x,0,z);TRK.rotation.y=-ha;return{x,z,ha}};
  // truck road position by progress: still while loading, slow start, steady through the cards, then the slow wide turn
- const truckS=u=>lin(u,[[0,0],[.33,0],[.36,1.5],[.56,48],[.66,70],[.73,XA-4],[.83,XA+ARC+4],[1,XA+ARC+124]]);
+ const truckS=u=>lin(u,[[0,0],[.33,0],[.36,1.5],[.56,46],[.66,54],[.71,58],[.83,XA+ARC+4],[1,XA+ARC+124]]);
  // the HUD: which stop is next and how far along the road it is (a stop counts as reached where its sign lights)
  const stopS=signs.map(o=>sAtZ(o.z-4));
  T3.hud=u=>{const s=truckS(u),i=stopS.findIndex(v=>s<v);return{i,dist:i<0?0:stopS[i]-s,moving:u>.335,past:i<0?s-stopS[stopS.length-1]:0}};
@@ -1593,13 +1604,16 @@ try{
    o.vis=1-sst(.66,.7,u)});
   // the road keeps running on the straight, until the last stop is delivered
   const now=performance.now(),dt=Math.min(.1,(now-runT)/1000);runT=now;
-  const run=f>0?0:sst(.72,.76,u)*(1-sst(0,.02,u-T3.stopU[T3.stopU.length-1]));
-  // from the side (pulling out, the role cards) the truck cruises too: wheels turn, the roadside goes by, the body rides a little
-  const side=f>0||reduce?0:sst(.335,.38,u)*(1-sst(.54,.62,u));T3.run=Math.max(run,side);
-  cruise+=dt*7*side;sideDash.position.x=-(cruise%DP)*side;sideM.forEach(m=>m.opacity=side);
+  // from the moment it pulls out, the truck never stands still: wheels, centre line, roadside and warehouse all keep going by
+  const run=f>0||reduce?0:sst(.335,.38,u),side=run*(1-sst(.54,.62,u)),v=dt*mix(7,9,1-side)*run;T3.run=run;
+  cruise+=v;runPos=(runPos+v)%DP;{const o=f>0||T3.finOn?0:runPos;runDash.position.z=-o;dashA.offset.x=o/DP}
+  sideM.forEach(m=>m.opacity=side);
   sideRow.forEach(o=>{o.g.visible=side>.01;if(o.g.visible){const k=o.x-cruise-tr.x+SIDE/2;o.g.position.x=tr.x-SIDE/2+(k-Math.floor(k/SIDE)*SIDE)}});
+  // parked at the dock the wall settles back onto a whole bay, so the doors are where the loading left them
+  wallOff=run>0?(wallOff+v)%BAY:wallOff+((wallOff>BAY/2?BAY:0)-wallOff)*Math.min(1,dt*4);
+  const wo=f>0?0:1-sst(.54,.64,u);wallG.visible=wo>.01;wallG.position.x=-wallOff;wallM.forEach(m=>m.opacity=wo);
+  WALL0.forEach(m=>m.visible=f>0);FG.forEach(m=>m.visible=f>0);
   if(side>0){const ts=now/1000;TRK.position.y=side*(.018+.012*Math.sin(ts*11)+.006*Math.sin(ts*17.3))}
-  runPos=(runPos+dt*9*run)%DP;runDash.position.z=(f>0||T3.finOn)?0:-runPos;
   return tr}
 
  /* ---------- updateCameraByProgress: the only place the camera is set ----------
@@ -1674,7 +1688,7 @@ let tWord='';
    of u costs. Kept short for a 10-minute talk: packing and loading (with the caption card), the role cards, the turn,
    and the six stops, which the truck now drives through in one go while the route card ticks them off. */
 const HERO_VH=.19*2220;                                 // the opening and the waybill: unchanged
-const WU=[0,.1,.33,.38,.5,.54,.7,.84,1],WF=[.35,.35,.4,.7,.6,.4,.6,2.2];   // the last stretch (the six stops) is long enough that each drive is felt
+const WU=[0,.1,.33,.38,.5,.54,.7,.84,1],WF=[.35,.35,.4,.7,.6,.4,.95,2.2];   // the last stretch (the six stops) is long enough that each drive is felt
 const WV=WU.map((_,i)=>WU.slice(0,i).reduce((s,_u,j)=>s+(WU[j+1]-WU[j])*WF[j],0)),WT=WV[WV.length-1];WV.forEach((v,i)=>WV[i]=v/WT);
 const STORY_VH=.81*2220*WT;
 const PH=HERO_VH/(HERO_VH+STORY_VH);
